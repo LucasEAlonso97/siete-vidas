@@ -6,8 +6,9 @@
 <link rel="apple-touch-icon" href="/img/icono-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Siete vidas">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Siete vidas"><meta property="og:locale" content="es_AR"><meta property="og:title" content="Siesta de gatos"><meta property="og:description" content="Juego de lógica: acomodar gatos dormidos sobre una manta de retazos, uno por fila, columna y tela, sin que se toquen."><meta property="og:url" content="https://siete-vidas-tan.vercel.app/siesta/"><meta property="og:image" content="https://siete-vidas-tan.vercel.app/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Los siete gatos de Siete vidas"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Juego de lógica en español: acomodar gatos dormidos sobre una manta de retazos, uno por fila, columna y tela, sin que se toquen">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Grandstander:wght@700;800&display=swap">
+<link rel="stylesheet" href="/fuentes.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f8c63f,#271536);--slat:light-dark(#ffd766,#301b42);--ink:light-dark(#2d1640,#fbeed2);--panel:light-dark(#fff6dc,#3a2350);--line:#2d1640;--btn:light-dark(#2d1640,#f8c63f);--btnt:light-dark(#fff6dc,#2d1640);--hot:#d9265c;--soft:light-dark(#f3dfa5,#4d3266)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -22,7 +23,7 @@ button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.casa span{font-size:15px}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas, todos los juegos</a><span id="partidas"></span></nav><script src="/contador.js" data-juego="siesta"></script>
+</style></head><body><style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.casa span{font-size:15px;margin-right:4px}#v-bot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:flex-end}.v-n{font-size:15px;min-height:40px;padding:6px 12px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit}main #snd{display:none!important}@media(max-width:560px){.casa{gap:0 8px}#v-bot{flex:1}#partidas{width:100%;order:9;text-align:right;font-size:14px}}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas</a><div id="v-bot"><span id="partidas"></span></div></nav><script src="/contador.js" data-juego="siesta"></script><script src="/comun.js" data-juego="siesta"></script>
 <style>
 main{max-width:1120px;margin:auto;padding:20px max(16px,3vw) 40px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:20px 32px;align-items:start}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
@@ -156,11 +157,12 @@ let L,code='',lv,g,t=0,hints=0,done=false,run=false,H=[],hi=0,cells=[],tip=null,
 const two=x=>String(x).padStart(2,'0'),dc=d=>'H'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate()),back=x=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-x);return d};
 const fmt=s=>(s/60|0)+':'+two(s%60);
 const dayOf=c=>new Date(+c.slice(1,5),+c.slice(5,7)-1,+c.slice(7),12);
-const levelOf=c=>c[0]==='H'?'EFFMMDD'[dayOf(c).getDay()]:c[0];
+// Desde el 28/12/2026 el domingo es media y la experta pasa al sábado.
+const levelOf=c=>c[0]==='H'?(c<'H20261228'?'EFFMMDD':'MFFMMDE')[dayOf(c).getDay()]:c[0];
 const valid=c=>/^[FMDE]\d{1,6}$/.test(c)||/^H\d{8}$/.test(c)&&dc(dayOf(c))===c&&c<=dc(new Date());
 const catsOf=()=>new Set(g.flatMap((v,i)=>v===2?[i]:[]));
 
-function start(c){code=c;lv=levelOf(c);L=make(lv,+c.slice(1));const s=S.games[c],N=L.n*L.n;
+function start(c){code=c;lv=levelOf(c);L=make(lv,+c.slice(1));const N=L.n*L.n,s0=S.games[c],s=s0&&s0.g.length===N?s0:null;
   g=s&&s.g.length===N?[...s.g].map(Number):Array(N).fill(0);t=s?.t||0;hints=s?.hints||0;done=!!s?.done;run=t>0&&!done;H=[g.join('')];hi=0;cur=0;tip=null;
   const B=$('board');B.style.gridTemplateColumns=`repeat(${L.n},minmax(0,1fr))`;B.innerHTML='';shown=[];
   cells=L.z.map((q,i)=>{const b=E('button'),n=L.n;b.className='c';b.dataset.i=i;b.tabIndex=i?-1:0;b.style.setProperty('--f',COL[q]);
@@ -179,15 +181,15 @@ function draw(){const cs=catsOf(),ex=open(L,cs),bad=clashes(cs);
   document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(code[0]==='H'?(code===dc(new Date())?'H':''):lv)))}
 function say(h,p,bs=[]){$('mt').textContent=h;$('mp').textContent=p;$('mb').replaceChildren(...bs.map(([x,f,m])=>{const b=E('button');b.textContent=x;if(m)b.className='main';b.onclick=()=>f(b);return b}))}
 function intro(){say('Que duerman todos',`Poné un gato en cada fila, en cada columna y en cada tela. No pueden tocarse, ni siquiera en diagonal. El reloj arranca con tu primera jugada.`)}
-function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}if(!run&&!t)window.partida?.();run=true;after()}
+function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}if(!run&&!t)window.partida?.();window.Vidas?.tono(480,.05);run=true;after()}
 function after(){const cs=catsOf(),bad=clashes(cs);if(cs.size===L.n&&!bad.size&&!done){done=true;run=false;tip=null;
     if(code[0]==='H'&&!S.hist[code])S.hist[code]=code===dc(new Date())?1:2;
-    if(!hints&&(!S.best[lv]||t<S.best[lv]))S.best[lv]=t;draw();won();week()}
+    if(!hints&&(!S.best[lv]||t<S.best[lv]))S.best[lv]=t;window.Vidas?.fiesta();window.Vidas?.vibra([40,50,90]);if(!hints&&'DE'.includes(lv))window.Vidas?.avance('niebla',code);draw();won();week()}
   else{draw();if(S.o.warn&&bad.size){const[a,b]=[...bad].flatMap(x=>[...bad].filter(y=>L.att[x].has(y)).map(y=>[x,y]))[0],n=L.n;
-      say('¡Se despertaron!','Hay dos gatos '+((a/n|0)===(b/n|0)?'en la fila '+((a/n|0)+1):a%n===b%n?'en la columna '+(a%n+1):L.z[a]===L.z[b]?'en la tela '+FAB[L.z[a]]:'tocándose')+'.')}
+      window.Vidas?.tono(620,.4,0,330,'sawtooth',.05);window.Vidas?.vibra(60);say('¡Se despertaron!','Hay dos gatos '+((a/n|0)===(b/n|0)?'en la fila '+((a/n|0)+1):a%n===b%n?'en la columna '+(a%n+1):L.z[a]===L.z[b]?'en la tela '+FAB[L.z[a]]:'tocándose')+'.')}
     else if(!tip)intro()}
   save()}
-function won(){const me=code;say('Todos duermen',`Terminaste en ${fmt(t)}${hints?` con ${hints} ${hints>1?'pistas':'pista'}`:' y sin pistas'}. ${code[0]==='H'?'':`Pasale el código ${code} a alguien para que juegue la misma manta.`}`,[['Otra manta',()=>start(fresh(code[0]==='H'?'M':lv)),1],['Copiar resultado',async b=>{const x=`Siesta de gatos ${me[0]==='H'?`del ${+me.slice(7)}/${+me.slice(5,7)}`:me} (${LV[lv].name.toLowerCase()}): ${fmt(t)}, ${hints?hints+(hints>1?' pistas':' pista'):'sin pistas'}`;try{await navigator.clipboard.writeText(x);b.textContent='Copiado'}catch{$('mp').textContent=x}}]])}
+function won(){const me=code;say('Todos duermen',`Terminaste en ${fmt(t)}${hints?` con ${hints} ${hints>1?'pistas':'pista'}`:' y sin pistas'}. ${code[0]==='H'?'':`Pasale el código ${code} a alguien para que juegue la misma manta.`}${window.Vidas?.comparo(me,t)||''}`,[['Otra manta',()=>start(fresh(code[0]==='H'?'M':lv)),1],...(window.Vidas?[['Desafiar a alguien',b=>Vidas.desafiar(b,'siesta',me,t)]]:[]),['Copiar resultado',async b=>{const x=`Siesta de gatos ${me[0]==='H'?`del ${+me.slice(7)}/${+me.slice(5,7)}`:me} (${LV[lv].name.toLowerCase()}): ${fmt(t)}, ${hints?hints+(hints>1?' pistas':' pista'):'sin pistas'}`;try{await navigator.clipboard.writeText(x);b.textContent='Copiado'}catch{$('mp').textContent=x}}]])}
 const fresh=l=>l+(1000+Math.random()*9000|0);
 function clearTip(){if(tip){tip=null}}
 function set(i,v){g[i]=v}
@@ -226,7 +228,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input')||e.altKey)return;con
 setInterval(()=>{if(run&&!done&&!document.hidden){t++;$('clock').textContent=fmt(t);if(t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&L)save()});
 const boot=d=>{load();if(d?.S)S=d.S;for(const x of['auto','pat','warn']){$('o-'+x).checked=S.o[x];$('o-'+x).onchange=e=>{S.o[x]=e.target.checked;skin();draw();save()}}
-  const c=S.cur;start(c&&valid(c)&&!S.games[c]?.done&&(c[0]!=='H'||c===dc(new Date()))?c:dc(new Date()))};
+  const c=S.cur,R=window.Vidas?.reto;start(R&&valid(R.c)?R.c:c&&valid(c)&&!S.games[c]?.done&&(c[0]!=='H'||c===dc(new Date()))?c:dc(new Date()))};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{save();return{S}});hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
 </script>

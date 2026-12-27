@@ -38,3 +38,13 @@ y abrí `http://localhost:8000`.
 ## Contador de partidas
 
 `contador.js` suma cada partida en Supabase y muestra los totales. Cada navegador se identifica con un número al azar: no se guardan nombres, correos ni direcciones. En `localhost` no se cuenta nada.
+
+## Lo que comparten los juegos
+
+`comun.js` tiene el botón de sonido, la vibración, el álbum de gatos, los desafíos por enlace, la guía de la primera vez y la tabla de récords. `sw.js` guarda el sitio para jugar sin conexión.
+
+- **Álbum:** se guarda en cada navegador.
+- **Desafíos:** el enlace lleva el código de la partida y el resultado a superar.
+- **Récords:** Gato en la mesada y el modo sin fin de Las siete de la mañana. El servidor abre cada partida y rechaza puntajes imposibles para el tiempo jugado.
+
+Las fuentes están en `fuentes/` con licencia SIL Open Font License.

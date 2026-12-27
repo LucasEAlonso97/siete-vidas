@@ -2,13 +2,14 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Siete vidas, juegos de gatos</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Siete vidas"><meta property="og:locale" content="es_AR"><meta property="og:title" content="Siete vidas, juegos de gatos"><meta property="og:description" content="Siete gatos, siete juegos, siete vidas. Gratis, en el navegador y sin registrarse."><meta property="og:url" content="https://siete-vidas-tan.vercel.app/"><meta property="og:image" content="https://siete-vidas-tan.vercel.app/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Los siete gatos de Siete vidas"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Me gustan los gatos, y por eso todos mis juegos son de gatos. Lógica, truco, reflejos, encastre, misterio, caos y puntería, gratis y en el navegador.">
 <meta name="theme-color" content="#b7a4f7">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icono-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Siete vidas">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="/fuentes.css">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#b7a4f7,#2a1c50);--floor:light-dark(#ffffff,#150c2c);--ink:light-dark(#1f1238,#f4edff);--wood:light-dark(#ff7a59,#c9502f)}
 *{box-sizing:border-box;min-width:0}
@@ -46,8 +47,16 @@ h1{font-size:clamp(58px,10.5vw,132px);line-height:.9}.top p{font-size:clamp(18px
 footer{padding-block:4px 44px;font-size:16px}
 </style>
 <main class="w juegos"><h2>Elegí tu juego</h2><p id="totales" aria-live="polite"></p><ul id="g"></ul></main>
+<style>
+#album{background:var(--sky);padding-block:clamp(32px,5vw,56px)}#a{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;list-style:none;margin:0;padding:0}
+#a a{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;height:100%;background:#fff;color:#1f1238;border:4px solid #1f1238;border-radius:20px;padding:12px 16px 12px 10px;text-decoration:none}
+#a svg{width:86px;height:86px}#a .no svg{filter:brightness(0);opacity:.28}#a .si a{background:#ffd84a}#a h3{font-size:22px}#a p{font-size:15px;line-height:1.35}
+#a i{display:block;height:9px;border-radius:5px;background:#1f123822;overflow:hidden;margin-top:7px}#a i u{display:block;height:100%;background:#5b4a86}#ap{margin:-10px 0 20px}
+footer{padding-top:34px!important}
+</style>
+<section id="album"><div class="w"><h2>Tu álbum</h2><p id="ap"></p><ul id="a"></ul></div></section>
 <footer class="w"><p>Si falta un gato en tu casa, buscalo en una caja de cartón.</p></footer>
-<script src="/contador.js"></script>
+<script src="/contador.js"></script><script src="/comun.js"></script>
 <script>
 {
 // Para sumar un juego: una línea acá, su vista previa en /img y su id en la tabla privado.juegos de Supabase. La grilla se acomoda sola.
@@ -72,6 +81,11 @@ const box=document.getElementById('cats');
 box.innerHTML=C.map(([n,a,b,c,l],i)=>{const t=l?'M34 168C72 170 78 120 60 96 48 78 66 62 74 74':'M34 160q26 2 24-18',y=[0,14,5,20,2,16,10][i];
 return`<button aria-pressed="false" data-i="${i}"><svg viewBox="-70 ${-2-y} 150 ${192+y}" aria-hidden="true"><path d="${t}" fill="none" stroke="${I}" stroke-width="19" stroke-linecap="round"/><path d="${t}" fill="none" stroke="${b}" stroke-width="11" stroke-linecap="round"/><path d="M-34 188C-50 130-32 88 0 88s50 42 34 100Z" fill="${a}" ${O}/><path d="M-15 188c-6-38 2-58 15-58s21 20 15 58Z" fill="${c}"/><ellipse cx="-17" cy="184" rx="16" ry="10" fill="${c}" ${O}/><ellipse cx="17" cy="184" rx="16" ry="10" fill="${c}" ${O}/><g transform="translate(0 62) scale(1.12)"><path d="M-40 2-42-44l25 16h34l25-16-2 46C43 26 24 36 0 36S-43 26-40 2Z" fill="${a}" ${O}/><path d="M-35-32l12 8-11 8ZM35-32l-12 8 11 8Z" fill="#ff8fa9"/><path d="M-8-26H8L0-8Z" fill="${b}"/><ellipse cy="19" rx="15" ry="11" fill="${c}"/><circle cx="-15" r="10" fill="#fff" ${O}/><circle cx="15" r="10" fill="#fff" ${O}/><g class="p"><circle cx="-15" r="4.500" fill="${I}"/><circle cx="15" r="4.500" fill="${I}"/></g><path d="M-5 11H5l-5 6Z" fill="#e2456b"/><path d="M-7 22q4 5 7 0 3 5 7 0" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"/><path d="M-26 15l-20-3M-25 21l-19 5M26 15l20-3M25 21l19 5" stroke="${I}" stroke-width="2.500" stroke-linecap="round"/></g></svg><span>${n}</span></button>`}).join('');
 box.onclick=e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const s=document.createElement('span');s.textContent=C[b.dataset.i][0]+': '+C[b.dataset.i][5];document.getElementById('say').replaceChildren(s)};
+// Álbum: cada gato se gana jugando. Los que ya tenés usan corona.
+{const V=window.Vidas,ids=['mora','tito','pelusa','carbon','fideo','niebla','noqui'];if(V){let k=0;const bs=[...box.querySelectorAll('button')];
+document.getElementById('a').innerHTML=ids.map((id,i)=>{const a=V.ALBUM[id],n=V.van(id),ok=n>=a.g;if(ok){k++;bs[i].querySelector('svg').insertAdjacentHTML('beforeend','<path d="M-24 8l-5-27 16 11L0-25l13 17 16-11-5 27Z" fill="#ffd84a" '+O+'/>')}
+return`<li class="${ok?'si':'no'}"><a href="/${a.j}/"><svg viewBox="-54 -8 108 116" aria-hidden="true">${bs[i].querySelector('g').outerHTML}</svg><div><h3>${a.n}</h3><p>${ok?'“'+C[i][5]+'”':a.m}</p>${ok?'':`<i role="img" aria-label="${n} de ${a.g}"><u style="width:${n/a.g*100}%"></u></i><p>${n} de ${a.g}</p>`}</div></a></li>`}).join('');
+document.getElementById('ap').textContent=k===7?'Los siete. Ya sos parte de la casa.':k?`Tenés ${k} de 7 gatos. Cada uno se gana jugando a lo suyo.`:'Cada gato se gana jugando a lo suyo. Cuando lo conseguís, se pone la corona.'}else document.getElementById('album').hidden=true}
 // Te siguen con la mirada.
 const ps=[...box.querySelectorAll('.p')];let q=0;
 const look=(x,y)=>{if(q)return;q=requestAnimationFrame(()=>{q=0;const r=ps.map(p=>p.closest('svg').getBoundingClientRect());ps.forEach((p,i)=>{const dx=x-r[i].left-r[i].width/2,dy=y-r[i].top-r[i].height*.33,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/60)*5;p.setAttribute('transform',`translate(${dx/d*k} ${dy/d*k})`)})})};

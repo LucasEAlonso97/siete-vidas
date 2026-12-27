@@ -6,8 +6,9 @@
 <link rel="apple-touch-icon" href="/img/icono-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Siete vidas">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Siete vidas"><meta property="og:locale" content="es_AR"><meta property="og:title" content="Gato en la mesada"><meta property="og:description" content="Juego de reflejos: la gata Pelusa empuja tazas, huevos, cactus y ollas desde la mesada mientras la humana cocina de espaldas."><meta property="og:url" content="https://siete-vidas-tan.vercel.app/mesada/"><meta property="og:image" content="https://siete-vidas-tan.vercel.app/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Los siete gatos de Siete vidas"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Juego de reflejos en español: la gata Pelusa empuja tazas, huevos, cactus y ollas desde la mesada mientras la humana cocina de espaldas">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Titan+One&display=swap">
+<link rel="stylesheet" href="/fuentes.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#141c46);--ink:light-dark(#17204f,#fff4d6);--panel:light-dark(#fff8e3,#26316c);--btn:light-dark(#17204f,#ffd23f);--btnt:light-dark(#fff8e3,#17204f);--hot:#ef4a3c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -19,9 +20,9 @@ button.main{background:var(--btn);color:var(--btnt);font-size:18px;padding:10px 
 button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.casa span{font-size:15px}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas, todos los juegos</a><span id="partidas"></span></nav><script src="/contador.js" data-juego="mesada"></script>
+</style></head><body><style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.casa span{font-size:15px;margin-right:4px}#v-bot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:flex-end}.v-n{font-size:15px;min-height:40px;padding:6px 12px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit}main #snd{display:none!important}@media(max-width:560px){.casa{gap:0 8px}#v-bot{flex:1}#partidas{width:100%;order:9;text-align:right;font-size:14px}}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas</a><div id="v-bot"><span id="partidas"></span></div></nav><script src="/contador.js" data-juego="mesada"></script><script src="/comun.js" data-juego="mesada"></script>
 <style>
-main{height:calc(100% - 46px);min-height:560px;max-width:1140px;margin:auto;padding:12px max(12px,2vw) 14px;display:flex;flex-direction:column;gap:10px}
+body{display:flex;flex-direction:column}.casa{width:100%;flex:none}main{width:100%;flex:1;min-height:560px;max-width:1140px;margin:auto;padding:12px max(12px,2vw) 14px;display:flex;flex-direction:column;gap:10px}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}h1{font-size:clamp(25px,4vw,40px)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 #hud{display:grid;grid-template-columns:1.3fr .8fr 1fr 1.1fr;gap:4px 12px;align-items:end}#hud span{font-size:14px;display:block}#hud .big{font-size:clamp(20px,3.4vw,28px);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -84,9 +85,10 @@ try{Object.assign(opt,JSON.parse(localStorage.getItem(KEY)))}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(opt))}catch{}};
 // ---------- sonido ----------
 let A=null,nextNote=0,ni=0;
-const audio=()=>{if(!opt.snd)return;try{A=A||new(window.AudioContext||webkitAudioContext)();if(A.state==='suspended')A.resume()}catch{}};
-function tone(f,d,t=0,type='sine',g=.08,f2=f){if(!A||!opt.snd)return;const o=A.createOscillator(),v=A.createGain(),n=A.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);v.gain.setValueAtTime(.0001,n);v.gain.exponentialRampToValueAtTime(g,n+.02);v.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(v).connect(A.destination);o.start(n);o.stop(n+d+.02)}
-function noise(d,f,g){if(!A||!opt.snd)return;const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**3;const s=A.createBufferSource(),q=A.createBiquadFilter(),v=A.createGain();q.type='highpass';q.frequency.value=f;v.gain.value=g;s.buffer=b;s.connect(q).connect(v).connect(A.destination);s.start()}
+const hayS=()=>window.Vidas?Vidas.sonido:opt.snd;
+const audio=()=>{if(!hayS())return;try{A=A||new(window.AudioContext||webkitAudioContext)();if(A.state==='suspended')A.resume()}catch{}};
+function tone(f,d,t=0,type='sine',g=.08,f2=f){if(!A||!hayS())return;const o=A.createOscillator(),v=A.createGain(),n=A.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);v.gain.setValueAtTime(.0001,n);v.gain.exponentialRampToValueAtTime(g,n+.02);v.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(v).connect(A.destination);o.start(n);o.stop(n+d+.02)}
+function noise(d,f,g){if(!A||!hayS())return;const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**3;const s=A.createBufferSource(),q=A.createBiquadFilter(),v=A.createGain();q.type='highpass';q.frequency.value=f;v.gain.value=g;s.buffer=b;s.connect(q).connect(v).connect(A.destination);s.start()}
 const SC=[523,587,659,784,880,1047];
 function hum(){if(!A||G.phase!=='play'||G.h.s!=='back'||T<nextNote)return;ni=Math.max(0,Math.min(5,ni+[-1,1,1,-2,2][Math.random()*5|0]));tone(SC[ni],.22,0,'sine',.035,SC[ni]*1.02);nextNote=T+(Math.random()<.3?.5:.25)}
 // ---------- dibujo ----------
@@ -156,11 +158,11 @@ function burst(k){const x=(W-400)/2+335;const D2=['M-9-7 8-9 6 8Z','M-8-8 9-3-4 
 function on(e){const x=(W-400)/2;({
   warn(){},look(){tone(330,.12,0,'square',.03)},
   close(){pops.push({s:'¡Por un pelo!',x:x+110,y:250,t:1.2,f:'#ef4a3c'});tone(660,.1,0,'triangle',.1);tone(990,.16,.09,'triangle',.1)},
-  drop(){pops.push({s:'+'+G.gain,x:x+330,y:370,t:1.2,z:34});tone(700,.5,0,'sine',.06,180);if(G.mult===8)near=1},
-  crash(){const k=G.fall.k;burst(k);shake=k==='olla'?12:7;if(k==='olla'){tone(240,.7,0,'square',.09,190);tone(367,.6,.05,'triangle',.1)}else if(k==='huevo')noise(.12,300,.25);else noise(.45,2200,.4);if(k!=='huevo'&&k!=='olla')for(let i=0;i<4;i++)tone(rr(2200,4200),.12,i*.05,'triangle',.05)},
+  drop(){window.Vidas?.avance('pelusa');pops.push({s:'+'+G.gain,x:x+330,y:370,t:1.2,z:34});tone(700,.5,0,'sine',.06,180);if(G.mult===8)near=1},
+  crash(){window.Vidas?.vibra(35);const k=G.fall.k;burst(k);shake=k==='olla'?12:7;if(k==='olla'){tone(240,.7,0,'square',.09,190);tone(367,.6,.05,'triangle',.1)}else if(k==='huevo')noise(.12,300,.25);else noise(.45,2200,.4);if(k!=='huevo'&&k!=='olla')for(let i=0;i<4;i++)tone(rr(2200,4200),.12,i*.05,'triangle',.05)},
   ouch(){pops.push({s:'¡Ay!',x:x+120,y:260,t:1,f:'#ef4a3c'});tone(900,.25,0,'sawtooth',.06,1300)},
   ring(){for(let i=0;i<4;i++)tone(i%2?1320:1050,.09,i*.1,'square',.04)},
-  caught(){shake=9;tone(300,.4,0,'sawtooth',.08,130)},
+  caught(){window.Vidas?.vibra([90,50,90]);shake=9;tone(300,.4,0,'sawtooth',.08,130)},
   time(){pops.push({s:'Terminó el desayuno',x:W/2,y:200,t:1.2,f:'#ef4a3c'});tone(400,.5,0,'triangle',.1,150)},
   clear(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,.25+i*.09,'triangle',.09))},round(){},
   over(){setTimeout(finish,1100)}})[e]()}
@@ -168,9 +170,9 @@ function on(e){const x=(W-400)/2;({
 const PAW=o=>`<svg class="${o?'':'off'}" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><ellipse cx="12" cy="16" rx="6.500" ry="5.500"/><circle cx="4.500" cy="10" r="2.600"/><circle cx="9.500" cy="6" r="2.700"/><circle cx="15" cy="6" r="2.700"/><circle cx="19.800" cy="10" r="2.600"/></svg>`;
 let lh='';function hud(){const s=[G.score,G.round,G.mult,G.lives].join();if(s!==lh){lh=s;$('sc').textContent=G.score.toLocaleString('es-AR');$('rd').textContent=G.round;$('mu').textContent='x'+G.mult;$('lives').innerHTML=[0,1,2].map(i=>PAW(i<G.lives)).join('')}$('bi').style.width=G.time/40*100+'%'}
 function card(h,p,b){$('oh').textContent=h;$('op').textContent=p;$('ob').textContent=b;$('ov').hidden=false}
-function finish(){if(G.phase!=='over')return;mode='end';const rec=G.score>opt.best;if(rec){opt.best=G.score;keep()}const L=Object.entries(G.broken).map(([k,n])=>n+' '+OBJ[k].n[n>1?1:0]),l=L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];
+function finish(){if(G.phase!=='over')return;mode='end';if(G.score)setTimeout(()=>mode==='end'&&window.Vidas?.record(G.score),700);const rec=G.score>opt.best;if(rec){opt.best=G.score;keep()}const L=Object.entries(G.broken).map(([k,n])=>n+' '+OBJ[k].n[n>1?1:0]),l=L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];
   card(rec?'¡Nuevo récord!':'Afuera de la cocina',`${G.score.toLocaleString('es-AR')} puntos. ${l?'Rompiste '+l+'.':'No rompiste nada. Una vergüenza felina.'} ${rec?'':'Tu récord es '+opt.best.toLocaleString('es-AR')+'.'}`,'Otra vez')}
-function begin(){audio();if(mode!=='pause'){window.partida?.();G=newG();floor=[];bits=[];pops=[]}mode='play';down=false;$('ov').hidden=true;st.focus({preventScroll:true})}
+function begin(){audio();if(mode!=='pause'){window.partida?.();window.Vidas?.sesion();G=newG();floor=[];bits=[];pops=[]}mode='play';down=false;$('ov').hidden=true;st.focus({preventScroll:true})}
 function pause(){if(mode!=='play'||G.phase==='over')return;mode='pause';down=false;card('En pausa','La taza te espera donde la dejaste.','Seguir')}
 $('ob').onclick=begin;$('pause').onclick=()=>mode==='play'?pause():mode==='pause'&&begin();
 $('snd').onclick=()=>{opt.snd=!opt.snd;$('snd').setAttribute('aria-pressed',opt.snd);audio();keep()};
