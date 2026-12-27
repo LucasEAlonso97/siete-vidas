@@ -33,3 +33,8 @@ y abrí `http://localhost:8000`.
 1. Poné el juego en una carpeta nueva con su `index.html`.
 2. Guardá su vista previa en `img/`, en formato WebP de 960 × 600.
 3. Agregá una línea a la lista `JUEGOS` de `index.html`. La grilla se acomoda sola.
+4. Para contar sus partidas, cargá `/contador.js` con `data-juego="id"`, llamá a `window.partida?.()` en la primera jugada y sumá el id a la tabla `privado.juegos` de Supabase.
+
+## Contador de partidas
+
+`contador.js` suma cada partida en Supabase y muestra los totales. Cada navegador se identifica con un número al azar: no se guardan nombres, correos ni direcciones. En `localhost` no se cuenta nada.

@@ -18,7 +18,7 @@ button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas, todos los juegos</a></nav>
+</style></head><body><style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.casa span{font-size:15px}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas, todos los juegos</a><span id="partidas"></span></nav><script src="/contador.js" data-juego="siesta"></script>
 <style>
 main{max-width:1120px;margin:auto;padding:20px max(16px,3vw) 40px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:20px 32px;align-items:start}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
@@ -175,7 +175,7 @@ function draw(){const cs=catsOf(),ex=open(L,cs),bad=clashes(cs);
   document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(code[0]==='H'?(code===dc(new Date())?'H':''):lv)))}
 function say(h,p,bs=[]){$('mt').textContent=h;$('mp').textContent=p;$('mb').replaceChildren(...bs.map(([x,f,m])=>{const b=E('button');b.textContent=x;if(m)b.className='main';b.onclick=()=>f(b);return b}))}
 function intro(){say('Que duerman todos',`Poné un gato en cada fila, en cada columna y en cada tela. No pueden tocarse, ni siquiera en diagonal. El reloj arranca con tu primera jugada.`)}
-function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}run=true;after()}
+function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}if(!run&&!t)window.partida?.();run=true;after()}
 function after(){const cs=catsOf(),bad=clashes(cs);if(cs.size===L.n&&!bad.size&&!done){done=true;run=false;tip=null;
     if(code[0]==='H'&&!S.hist[code])S.hist[code]=code===dc(new Date())?1:2;
     if(!hints&&(!S.best[lv]||t<S.best[lv]))S.best[lv]=t;draw();won();week()}
