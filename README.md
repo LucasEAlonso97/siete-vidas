@@ -10,7 +10,7 @@ Siete vidas es una colección de siete juegos originales para el navegador, con 
 | [Truco de gatos](truco/) | Truco argentino mano a mano contra rivales que mienten |
 | [Gato en la mesada](mesada/) | Reflejos con un solo botón |
 | [Mudanza de gatos](mudanza/) | Encastre, con 30 cajas y un generador sin límite |
-| [¿Quién se comió el atún?](atun/) | Deducción, con doce casos y uno que siempre miente |
+| [¿Quién se comió el atún?](atun/) | Deducción, con 30 casos y uno que siempre miente |
 | [Las siete de la mañana](desayuno/) | Colas de informática (FIFO, round robin, prioridades) servidas como desayuno |
 | [Salto a la heladera](salto/) | Puntería y física en 20 niveles |
 
@@ -41,7 +41,7 @@ y abrí `http://localhost:8000`.
 
 ## Lo que comparten los juegos
 
-`comun.js` tiene el botón de sonido, la vibración, el álbum de gatos, los desafíos por enlace, la guía de la primera vez y la tabla de récords. `sw.js` guarda el sitio para jugar sin conexión.
+`comun.js` tiene el botón de sonido, la vibración, el álbum de gatos, los desafíos por enlace y la tabla de récords. `ayuda.js` tiene las reglas ilustradas de cada juego, que se abren solas la primera vez. `sw.js` guarda el sitio para jugar sin conexión.
 
 - **Álbum:** se guarda en cada navegador.
 - **Desafíos:** el enlace lleva el código de la partida y el resultado a superar.

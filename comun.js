@@ -1,4 +1,4 @@
-// Lo que comparten todos los juegos: sonido, vibración, álbum, desafíos, guía inicial, récords y modo sin conexión.
+// Lo que comparten todos los juegos: sonido, vibración, álbum, desafíos, récords y modo sin conexión.
 {
 const juego=document.currentScript.dataset.juego||'',$=i=>document.getElementById(i),N=x=>x.toLocaleString('es-AR');
 const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},pon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -7,8 +7,7 @@ const est=nodo('style');est.textContent=`.v-aviso{position:fixed;z-index:60;left
 .v-d{width:min(94vw,430px);max-height:88vh;overflow:auto;border:4px solid #1f1238;border-radius:22px;padding:20px;background:#fff;color:#1f1238;font:500 16px/1.45 Figtree,system-ui,sans-serif}.v-d::backdrop{background:#1f1238aa}.v-d h2{font:400 26px/1.1 "Lilita One",Figtree,sans-serif;margin:0 0 10px;color:#1f1238}.v-d p{margin:0 0 12px}
 .v-d ol{list-style:none;margin:0 0 14px;padding:0}.v-d li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:7px 10px;border-radius:10px;font-variant-numeric:tabular-nums}.v-d li:nth-child(odd){background:#f2ecff}.v-d li.yo{background:#ffd84a;font-weight:700}
 .v-d form{display:flex;gap:8px;margin:0 0 12px}.v-d input{flex:1;width:100%;min-height:44px;font:inherit;font-size:16px;color:#1f1238;background:#fff;border:3px solid #1f1238;border-radius:12px;padding:6px 12px}
-.v-b{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:#1f1238;color:#fff;cursor:pointer}.v-b.s{background:#1f12381f;color:#1f1238}.v-f{display:flex;gap:8px;flex-wrap:wrap}
-.v-aro{position:fixed;z-index:50;border:5px solid #ffd84a;border-radius:18px;box-shadow:0 0 0 200vmax #1f1238b0;pointer-events:none}.v-g{position:fixed;z-index:51;width:min(92vw,340px);background:#fff;color:#1f1238;border:4px solid #1f1238;border-radius:18px;padding:14px 16px;font:500 16px/1.4 Figtree,system-ui,sans-serif}.v-g p{margin:0 0 10px}.v-tapa{position:fixed;inset:0;z-index:49}`;
+.v-b{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:#1f1238;color:#fff;cursor:pointer}.v-b.s{background:#1f12381f;color:#1f1238}.v-f{display:flex;gap:8px;flex-wrap:wrap}`;
 document.head.append(est);
 let av=0;const aviso=(t,ms=4200)=>{document.querySelector('.v-aviso')?.remove();const e=nodo('div','v-aviso',t);e.setAttribute('role','status');(document.querySelector('dialog[open]')||document.body).append(e);clearTimeout(av);av=setTimeout(()=>e.remove(),ms)};
 
@@ -35,13 +34,6 @@ const desafiar=async(b,_,c,v)=>{b=b.currentTarget||b;const url=`${location.origi
   async function copiar(){try{await navigator.clipboard.writeText(text+' '+url);aviso('Desafío copiado. Pegalo donde quieras.')}catch{const d=caja('Tu desafío');const i=nodo('input');i.value=url;i.readOnly=true;i.setAttribute('aria-label','Enlace del desafío');d.append(i);d.showModal();i.select()}}};
 if(reto&&RES[juego])addEventListener('load',()=>aviso(`Te desafiaron: alguien resolvió esta misma partida ${RES[juego](reto.r)}.`,7000));
 
-// ---------- guía de la primera vez ----------
-const guia=pasos=>{const k='siete-vidas-guia-'+juego;if(lee(k,0)||reto)return;let i=0;const T=nodo('div','v-tapa'),R=nodo('div','v-aro'),G=nodo('div','v-g'),p=nodo('p'),f=nodo('div','v-f'),b=nodo('button','v-b'),s=nodo('button','v-b s','Saltar');G.setAttribute('role','dialog');G.setAttribute('aria-label','Cómo se juega');f.append(b,s);G.append(p,f);
-  const pos=()=>{const e=document.querySelector(pasos[i][0]);if(!e)return;const r=e.getBoundingClientRect(),h=innerHeight,t=Math.max(6,r.top-6),bo=Math.min(h-6,r.bottom+6);Object.assign(R.style,{left:Math.max(4,r.left-6)+'px',top:t+'px',width:Math.min(innerWidth-8,r.width+12)+'px',height:Math.max(20,bo-t)+'px'});const g=G.offsetHeight;G.style.top=(h-bo>g+16?bo+12:t>g+16?t-g-12:h-g-14)+'px';G.style.left=Math.max(8,Math.min(innerWidth-G.offsetWidth-8,r.left))+'px'};
-  const fin=()=>{pon(k,1);T.remove();R.remove();G.remove();removeEventListener('resize',pos);removeEventListener('scroll',pos);removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')fin()};
-  const ver=()=>{p.textContent=pasos[i][1];b.textContent=i<pasos.length-1?'Siguiente':'¡A jugar!';document.querySelector(pasos[i][0])?.scrollIntoView({block:'nearest'});pos();b.focus({preventScroll:true})};
-  b.onclick=()=>++i<pasos.length?ver():fin();s.onclick=fin;T.onclick=()=>b.click();addEventListener('resize',pos);addEventListener('scroll',pos,{passive:true});addEventListener('keydown',esc);document.body.append(T,R,G);ver()};
-
 // ---------- récords ----------
 const caja=t=>{const d=nodo('dialog','v-d');d.append(nodo('h2','',t));d.onclose=()=>d.remove();d.onclick=e=>{if(e.target===d)d.close()};document.body.append(d);return d};
 const CON={mesada:'Gato en la mesada',desayuno:'Las siete de la mañana, sin fin'},red=()=>window.pedirVidas;let ses=null;
@@ -57,6 +49,6 @@ async function record(puntos){const d=caja(puntos?'Tabla de récords':CON[juego]
 
 // ---------- barra de cada juego ----------
 addEventListener('DOMContentLoaded',()=>{const n=$('v-bot');if(!n)return;const s=nodo('button','v-n'),t=()=>{s.textContent='Sonido: '+(son?'sí':'no');s.setAttribute('aria-pressed',son)};s.onclick=()=>{son=!son;pon('siete-vidas-sonido',son);t();tono(600)};t();if(CON[juego]){const r=nodo('button','v-n','Récords');r.onclick=()=>record(0);n.append(r)}n.append(s)});
-window.Vidas={get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,guia,sesion,record,aviso};
+window.Vidas={get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,sesion,record,aviso};
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
