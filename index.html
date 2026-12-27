@@ -4,7 +4,10 @@
 <title>Siete vidas, juegos de gatos</title>
 <meta name="description" content="Me gustan los gatos, y por eso todos mis juegos son de gatos. Lógica, truco, reflejos, encastre, misterio, caos y puntería, gratis y en el navegador.">
 <meta name="theme-color" content="#b7a4f7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z' fill='%235b4a86'/%3E%3Ccircle cx='22' cy='34' r='5' fill='%23fff'/%3E%3Ccircle cx='42' cy='34' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icono-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Siete vidas">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#b7a4f7,#2a1c50);--floor:light-dark(#ffffff,#150c2c);--ink:light-dark(#1f1238,#f4edff);--wood:light-dark(#ff7a59,#c9502f)}
@@ -24,9 +27,9 @@ h1{font-size:clamp(58px,10.5vw,132px);line-height:.9}.top p{font-size:clamp(18px
 #cats button{font:700 17px Figtree,system-ui,sans-serif;color:#1f1238;background:none;border:0;padding:0;cursor:pointer;display:grid}
 #cats svg{width:100%;display:block;overflow:visible;transition:transform .18s;transform-origin:50% 100%}#cats button:hover svg,#cats [aria-pressed=true] svg{transform:scale(1.07)}
 #cats span{background:var(--wood);border-top:5px solid #1f1238;padding:9px 0 11px;position:relative}
-@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}#cats{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:16px}#cats button{grid-column:span 3}#cats button:nth-child(n+5){grid-column:span 4}#cats button:nth-child(n+5) svg{width:75%;margin:auto}#cats button:nth-child(-n+4) span{border-bottom:5px solid #1f1238}}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}h1{font-size:min(19.4vw,132px);line-height:1;white-space:nowrap}h1 br{display:none}#cats{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:16px}#cats button{grid-column:span 3}#cats button:nth-child(n+5){grid-column:span 4}#cats button:nth-child(n+5) svg{width:75%;margin:auto}#cats button:nth-child(-n+4) span{border-bottom:5px solid #1f1238}}
 </style>
-<header class="hero"><div class="w"><div class="top"><h1>Siete<br>vidas</h1><p><b>Me gustan los gatos. Mucho.</b>Así que cuando me puse a hacer juegos, todos me salieron con bigotes. Siete gatos, siete juegos, siete vidas. Se juegan gratis, acá mismo y sin registrarse.</p></div>
+<header class="hero"><div class="w"><div class="top"><h1>Siete <br>vidas</h1><p><b>Me gustan los gatos. Mucho.</b>Así que cuando me puse a hacer juegos, todos me salieron con bigotes. Siete gatos, siete juegos, siete vidas. Se juegan gratis, acá mismo y sin registrarse.</p></div>
 <div id="say" aria-live="polite"><span>Tocá un gato. Si tiene ganas, te contesta.</span></div></div>
 <div id="cats" role="group" aria-label="El elenco"></div></header>
 <style>
