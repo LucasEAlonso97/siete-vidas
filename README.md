@@ -2,7 +2,7 @@
 
 Me gustan los gatos. Mucho. Así que cuando me puse a hacer juegos, todos me salieron con bigotes.
 
-Siete vidas es una colección de siete juegos originales para el navegador, con un mismo elenco de ocho gatos: Mora, Tito, Pelusa, Carbón, Canela, Fideo, Niebla y Ñoqui.
+Siete vidas es una colección de siete juegos originales para el navegador, con un mismo elenco de siete gatos: Mora, Tito, Pelusa, Carbón, Fideo, Niebla y Ñoqui.
 
 | Juego | De qué va |
 |---|---|
