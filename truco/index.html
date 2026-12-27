@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Truco de gatos</title>
+<meta name="description" content="Truco argentino mano a mano contra la computadora, en español">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c5c63;--deep:#083f46;--ink:#fff3dc;--card:#fff8e8;--dark:#10292d;--hot:#ff6847;--btn:#fff3dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--deep);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4vw,42px)}h2{font-size:21px}p{margin:0}
+button,summary{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:#ffffff24;font-weight:700;cursor:pointer}
+button.main{background:var(--btn);color:var(--dark)}button.hot{background:var(--hot);color:#2b0b04}
+button[aria-pressed=true]{background:var(--btn);color:var(--dark)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas, todos los juegos</a></nav>
+<style>
+main{max-width:1140px;margin:auto;padding:16px max(16px,3vw) 36px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px 26px;align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
+#who{display:flex;gap:6px}
+#mesa{position:relative;background:radial-gradient(ellipse at 50% 45%,#14828a,var(--bg) 70%);border:10px solid #7c3f2a;outline:3px solid #4f2417;border-radius:34px;padding:10px 14px 18px;display:grid;gap:10px;justify-items:center;overflow:hidden}
+#rival{display:grid;grid-template-columns:1fr minmax(120px,170px) 1fr;align-items:end;width:100%;gap:8px}
+#cat svg{width:100%;display:block;margin-bottom:-6px}
+.say{justify-self:start;align-self:center;background:var(--card);color:var(--dark);border-radius:18px 18px 18px 4px;padding:9px 14px;font-weight:700;font-size:17px;line-height:1.2;animation:pop .2s ease-out}
+.say.me{border-radius:18px 18px 4px 18px;background:var(--hot);color:#2b0b04}
+.say:empty{visibility:hidden}
+#backs{display:flex;justify-content:flex-end;align-self:end;padding-bottom:4px}#backs svg{width:42px;margin-left:-14px}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+#table{display:grid;grid-template-columns:repeat(3,minmax(0,92px));gap:6px clamp(10px,4vw,34px);width:100%;justify-content:center}
+.baza{position:relative;aspect-ratio:92/196;border-radius:14px;border:2px dashed #ffffff30}
+.baza svg{position:absolute;width:88%;left:6%;filter:none}
+.baza .t{top:3%}.baza .b{bottom:3%}.baza .win{z-index:2}.baza .lose{opacity:.55}
+.baza svg.new{animation:drop .25s ease-out}@keyframes drop{from{transform:translateY(20px) scale(1.15);opacity:0}}
+#hand{display:flex;justify-content:center;gap:8px;width:100%;min-height:150px;align-items:end}
+#hand button{background:none;padding:0;width:min(30%,104px);transition:transform .15s;border-radius:9px}
+#hand button:not(:disabled):hover,#hand button:not(:disabled):focus-visible{transform:translateY(-10px)}#hand button:disabled{cursor:default;opacity:.8}
+#hand svg{width:100%;display:block}
+#acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:96px;align-content:start}
+#info{text-align:center;font-weight:600;min-height:24px}
+aside{display:grid;gap:14px}.panel{background:#ffffff14;border-radius:18px;padding:16px;display:grid;gap:10px}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pts>div+div{border-left:2px solid #ffffff30;padding-left:12px}
+.pts .big{font-size:34px}.fos{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-content:start}.fos svg{width:32px;height:32px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.panel{padding-block:8px;display:block}#mini{display:none}ul,ol{margin:0 0 10px;padding-left:20px}li{margin-bottom:5px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:10px 10px 30px}header{padding-inline:4px}h1{font-size:28px}#mini{display:block;font-size:22px}#who{width:100%}#who button{flex:1;padding:8px 4px}#mesa{border-width:6px;border-radius:24px;padding:4px 8px 12px;gap:8px}#rival{grid-template-columns:1fr 104px 1fr}.say{font-size:15px;padding:7px 11px}#table{grid-template-columns:repeat(3,minmax(0,68px))}#hand{min-height:0}#hand button{width:min(27%,86px)}#backs svg{width:32px}aside{order:0}}
+</style>
+<main>
+<header><h1>Truco de gatos</h1><span id="mini" class="big"></span><div id="who" role="group" aria-label="Elegir rival"></div></header>
+<section id="mesa" aria-label="Mesa">
+<div id="rival"><div class="say" id="sr" aria-live="polite"></div><div id="cat"></div><div id="backs"></div></div>
+<div id="table"></div>
+<div class="say me" id="sm" style="justify-self:end"></div>
+<div id="hand"></div>
+<p id="info" aria-live="polite"></p>
+<div id="acts"></div>
+</section>
+<aside>
+<section class="panel"><div class="pts"><div><h2>Vos</h2><span class="big" id="p0"></span><div class="fos" id="f0"></div></div><div><h2 id="rn"></h2><span class="big" id="p1"></span><div class="fos" id="f1"></div></div></div>
+<p id="bio"></p><div class="row"><button data-t="15">A 15</button><button data-t="30">A 30</button><button id="new">Empezar de nuevo</button></div></section>
+<details class="panel"><summary>Qué mata a qué</summary><ol><li>1 de espadas</li><li>1 de bastos</li><li>7 de espadas</li><li>7 de oros</li><li>Los 3</li><li>Los 2</li><li>1 de copas y 1 de oros</li><li>12, después 11, después 10</li><li>7 de copas y 7 de bastos</li><li>6, después 5, después 4</li></ol></details>
+<details class="panel"><summary>Cómo se juega</summary><ul><li>Gana la mano quien se lleva dos de tres bazas. Si la primera es parda, decide la siguiente. Si todo es parda, gana el que es mano.</li><li>Envido: dos cartas del mismo palo suman 20 más sus números. Las figuras valen cero. Se canta antes de jugar tu primera carta, y en empate gana el mano.</li><li>Envido vale 2, real envido 3, y se suman. La falta vale lo que le falta al que va ganando para terminar el partido.</li><li>Truco vale 2, retruco 3, vale cuatro 4. Solo sube la apuesta quien dijo el último quiero.</li><li>Si te cantan truco en la primera, podés contestar envido: el envido está primero.</li><li>Se juega sin flor.</li></ul></details>
+</aside>
+</main>
+<script id="engine">
+// Carta: {n,s}. s: 0 espadas, 1 bastos, 2 oros, 3 copas. Jugadores: 0 persona, 1 gato.
+const DECK=[0,1,2,3].flatMap(s=>[1,2,3,4,5,6,7,10,11,12].map(n=>({n,s})));
+const pow=c=>c.n===1?[14,13,8,8][c.s]:c.n===7?[12,4,11,4][c.s]:{3:10,2:9,12:7,11:6,10:5,6:3,5:2,4:1}[c.n];
+const ev=c=>c.n>9?0:c.n;
+function envPts(h){let m=0;for(let i=0;i<3;i++){m=Math.max(m,ev(h[i]));for(let j=0;j<i;j++)if(h[i].s===h[j].s)m=Math.max(m,20+ev(h[i])+ev(h[j]))}return m}
+function deal(a,k=a.length){a=a.slice();for(let i=0;i<k;i++){const j=i+Math.random()*(a.length-i)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)}
+function handWinner(r,mano){const[a,b,c]=r;if(r.length<2)return null;if(r.length===2)return a===2?(b===2?null:b):b===2||a===b?a:null;return c!==2?c:a!==2?a:mano}
+const newGame=target=>newHand({score:[0,0],target,mano:Math.random()<.5?0:1,winner:null});
+function newHand(s){const d=deal(DECK,6);s.hands=[d.slice(0,3),d.slice(3)];s.orig=[d.slice(0,3),d.slice(3)];s.played=[[],[]];s.rounds=[];s.turn=s.mano;
+  s.env={st:'no',chain:[],by:0,said:[null,null]};s.tr={lvl:0,ask:0,by:0,own:null};s.over=null;return s}
+const actor=s=>s.env.st==='ask'?1-s.env.by:s.tr.ask?1-s.tr.by:s.turn;
+const canEnv=(s,p)=>s.env.st==='no'&&!s.tr.lvl&&s.tr.ask<2&&!s.played[p].length&&!s.rounds.length;
+const EV={envido:2,real:3};
+function envVal(s,ok){const c=ok?s.env.chain:s.env.chain.slice(0,-1);if(ok&&c.includes('falta'))return s.target-Math.max(...s.score);return c.reduce((a,x)=>a+EV[x],0)||1}
+function legal(s){if(s.over||s.winner!==null)return[];const p=actor(s),o=[];
+  if(s.env.st==='ask'){const c=s.env.chain;o.push('quiero','no');if(c.length===1&&c[0]==='envido')o.push('envido');if(!c.includes('real')&&!c.includes('falta'))o.push('real');if(!c.includes('falta'))o.push('falta');return o}
+  if(s.tr.ask){o.push('quiero','no');if(s.tr.ask<3)o.push('truco');if(canEnv(s,p))o.push('envido','real','falta');return o}
+  s.hands[p].forEach((_,i)=>o.push('c'+i));if(canEnv(s,p))o.push('envido','real','falta');if(s.tr.lvl<3&&(s.tr.own===null||s.tr.own===p))o.push('truco');o.push('mazo');return o}
+function add(s,p,n){s.score[p]=Math.min(s.target,s.score[p]+n);if(s.score[p]>=s.target)s.winner=p}
+function end(s,p,n,why){add(s,p,n);s.over={p,n,why}}
+// Aplica una jugada y devuelve lo que se dijo: [[jugador, texto], …]
+function act(s,m){const p=actor(s),q=1-p,T=['','Truco','Quiero retruco','Quiero vale cuatro'];
+  if(m[0]==='c'){const c=s.hands[p].splice(+m[1],1)[0];s.played[p].push(c);const r=s.rounds.length;
+    if(s.played[q].length>r){const a=pow(s.played[0][r]),b=pow(s.played[1][r]),w=a>b?0:b>a?1:2;s.rounds.push(w);s.turn=w===2?s.mano:w;const h=handWinner(s.rounds,s.mano);if(h!==null)end(s,h,s.tr.lvl+1,'')}else s.turn=q;return[]}
+  if(m==='mazo'){end(s,q,s.tr.lvl+1,'mazo');return[[p,'Me voy al mazo']]}
+  if(m==='envido'||m==='real'||m==='falta'){const pre=s.tr.ask&&s.env.st==='no'?'El envido está primero. ':'';s.env.st='ask';s.env.chain.push(m);s.env.by=p;return[[p,pre+{envido:'¡Envido!',real:'¡Real envido!',falta:'¡Falta envido!'}[m]]]}
+  if(m==='truco'){const n=(s.tr.ask||s.tr.lvl)+1;if(s.tr.ask){s.tr.lvl=s.tr.ask;s.env.st==='no'&&(s.env.st='fin')}s.tr.ask=n;s.tr.by=p;return[[p,(n>1?'¡':'¡')+T[n]+'!']]}
+  if(s.env.st==='ask'){s.env.st='fin';if(m==='no'){const v=envVal(s,false);s.env.res={p:q,n:v};add(s,q,v);return[[p,'No quiero']]}
+    const v=envVal(s,true),e=s.orig.map(envPts),a=s.mano,b=1-a,w=e[b]>e[a]?b:a;s.env.said[a]=e[a];if(w===b)s.env.said[b]=e[b];s.env.res={p:w,n:v};add(s,w,v);
+    return[[p,'Quiero'],[a,e[a]+' de mano'],[b,w===b?e[b]+' son mejores':'Son buenas']]}
+  if(m==='no'){const n=s.tr.ask;s.tr.ask=0;end(s,q,n,'no');return[[p,'No quiero']]}
+  s.tr.lvl=s.tr.ask;s.tr.ask=0;s.tr.own=p;if(s.env.st==='no')s.env.st='fin';return[[p,'¡Quiero!']]}
+// Mejor juego posible conociendo ambas manos: 1 si gana p.
+function sim(h,r,turn,open,mano,p){const w=handWinner(r,mano);if(w!==null)return w===p?1:0;let best=turn===p?0:1;
+  for(let i=0;i<h[turn].length;i++){const c=h[turn][i],g=[h[0],h[1]];g[turn]=h[turn].filter((_,j)=>j!==i);let v;
+    if(open){const a=pow(c),b=pow(open),k=a>b?turn:b>a?1-turn:2;v=sim(g,[...r,k],k===2?mano:k,null,mano,p)}else v=sim(g,r,1-turn,c,mano,p);
+    if(turn===p?v:!v)return v;}
+  return best}
+const ENV=(()=>{const a=Array(34).fill(0);for(let i=0;i<4000;i++)a[envPts(deal(DECK,3))]++;let t=0;return a.map(x=>{t+=x;return(t-x/2)/4000})})();
+// El gato solo usa lo que ve: sus cartas, las jugadas y los tantos cantados.
+function guess(s,p,N=140){const q=1-p,seen=[...s.orig[p],...s.played[q]],pool=DECK.filter(c=>!seen.some(x=>x.n===c.n&&x.s===c.s)),k=s.hands[q].length,out=[];
+  for(let t=0;t<N*12&&out.length<N;t++){const h=deal(pool,k);if(s.env.said[q]!==null&&t<N*11&&envPts([...h,...s.played[q]])!==s.env.said[q])continue;out.push(h)}return out}
+function brain(s,P){const p=actor(s),q=1-p,L=legal(s),R=Math.random,has=m=>L.includes(m),r=s.rounds.length,open=s.played[q].length>r?s.played[q][r]:null,mine=s.played[p].length>r?s.played[p][r]:null;
+  const need=s.target-s.score[q],e=ENV[envPts(s.orig[p])]+(s.mano===p?.03:-.02);
+  if(s.env.st==='ask'){const c=s.env.chain,risk=envVal(s,true);if(envVal(s,false)>=need)return has('falta')?'falta':'quiero';
+    if(c.includes('falta'))return e>.86-P.brave*.12?'quiero':'no';
+    if(e>.88&&has('real')&&R()<.6)return'real';if(e>.97&&has('falta')&&R()<.35)return'falta';if(e>.72&&has('envido')&&R()<.45)return'envido';if(e<.3&&has('real')&&R()<P.lie*.25)return'real';
+    return e>.5+risk*.035-P.brave*.12?'quiero':'no'}
+  if(has('envido')){if(e>.9&&R()<.35)return'real';if(e>.58&&R()<.75||R()<P.lie*.3)return'envido'}
+  const G=guess(s,p),mk=o=>p?[o,s.hands[1]]:[s.hands[0],o],turn=s.turn;
+  const val=h=>{const open2=turn===p?open:(mine||null);return sim(h,s.rounds,turn,open2,s.mano,p)};
+  const w=G.reduce((a,o)=>a+val(mk(o)),0)/G.length;
+  if(s.tr.ask){if(s.tr.ask>=need)return has('truco')&&w>.5?'truco':'quiero';if(has('truco')&&(w>.84&&R()<.7||w<.3&&R()<P.lie*.18))return'truco';return w>.47+s.tr.ask*.03-P.brave*.16?'quiero':'no'}
+  if(has('truco')&&(w>.72&&R()<.55||w>.93&&R()<.6||w<.35&&R()<P.lie*.35||need<=s.tr.lvl+1&&w<.5))return'truco';
+  let best='c0',bs=-1;s.hands[p].forEach((c,i)=>{const rest=s.hands[p].filter((_,j)=>j!==i);let v=0;for(const o of G){const h=p?[o,rest]:[rest,o];
+      if(open){const a=pow(c),b=pow(open),k=a>b?p:b>a?q:2;v+=sim(h,[...s.rounds,k],k===2?s.mano:k,null,s.mano,p)}else v+=sim(h,s.rounds,q,c,s.mano,p)}
+    v=v/G.length-pow(c)*.004;if(v>bs){bs=v;best='c'+i}});return best}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='truco-gatos-1',ST='stroke="#10292d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const CATS=[{id:'Mora',lie:.85,brave:.5,c:['#5b4a86','#3d2f63','#a08fd0'],bio:'Mora miente casi siempre. Si canta fuerte, dudá.'},{id:'Tito',lie:.08,brave:.15,c:['#f59a3e','#c96d1b','#ffe0b3'],bio:'Tito es prudente. Si te canta truco, algo tiene.'},{id:'Pelusa',lie:.4,brave:.75,c:['#fff7ea','#d9cbb8','#ffb199'],bio:'Pelusa quiere todo. Es difícil correrla con una mentira.'}];
+function catArt([a,b,c],m){const eyes={calm:'<path d="M55 86h26M99 86h26" fill="none" stroke-width="4"/><circle cx="70" cy="92" r="6" fill="#10292d"/><circle cx="112" cy="92" r="6" fill="#10292d"/>',sly:'<path d="M54 82l28 7M126 82l-28 7" fill="none" stroke-width="5"/><circle cx="72" cy="93" r="6" fill="#10292d"/><circle cx="108" cy="93" r="6" fill="#10292d"/>',wow:'<circle cx="68" cy="88" r="14" fill="#fff"/><circle cx="112" cy="88" r="14" fill="#fff"/><circle cx="68" cy="89" r="5" fill="#10292d"/><circle cx="112" cy="89" r="5" fill="#10292d"/>',happy:'<path d="M55 92q13-16 26 0M99 92q13-16 26 0" fill="none" stroke-width="5"/>',sad:'<path d="M55 86q13 12 26 4M99 90q13 8 26-4" fill="none" stroke-width="5"/>'}[m];
+const mouth={calm:'M80 116q5 5 10 0 5 5 10 0',sly:'M78 114q18 14 30-4',wow:'M84 118q6-8 12 0-6 8-12 0',happy:'M74 112q16 20 32 0Z',sad:'M78 122q12-10 24 0'}[m];
+return`<svg viewBox="0 0 180 176" role="img" aria-label="Rival"><g ${ST}><path d="M22 176c0-36 26-54 68-54s68 18 68 54Z" fill="${a}"/><path d="M66 134l24 14 24-14v24l-24-10-24 10Z" fill="#ff6847"/><path d="M34 88 30 22l38 24c14-5 30-5 44 0l38-24-4 66c2 30-22 48-56 48S32 118 34 88Z" fill="${a}"/></g><path d="M40 40l18 12-16 12ZM140 40l-18 12 16 12Z" fill="#f493a4"/><path d="M74 46c10-3 22-3 32 0L90 74Z" fill="${c}"/><path d="M36 100l16 4M37 112l15 0M144 100l-16 4M143 112l-15 0" stroke="${b}" stroke-width="5" stroke-linecap="round"/><ellipse cx="90" cy="112" rx="24" ry="17" fill="${c}"/><g stroke="${a==='#5b4a86'?'#0c0815':'#10292d'}" stroke-linecap="round" stroke-width="3">${eyes}<path d="M84 103h12l-6 7Z" fill="#e8506e"/><path d="${mouth}" fill="${m==='happy'?'#e8506e':'none'}"/></g></svg>`}
+const SUIT=['<path d="M12 1l3 4v11H9V5Z" fill="#4aa3d8"/><path d="M5 16h14v3H5Z" fill="#e2a92b"/><path d="M10.500 19h3v4h-3Z" fill="#9b4a2f"/>','<path d="M9 23 6 10C5 4 9 1 13 1s7 4 5 9l-4 13Z" fill="#4d9b52"/><path d="M8 9l-3-2M17 12l4-1M10 6h2" fill="none"/>','<circle cx="12" cy="12" r="10.500" fill="#f4bd3a"/><circle cx="12" cy="12" r="5.500" fill="#e58a2a"/>','<path d="M4 2h16c0 8-3 12-6 13v4h4v4H6v-4h4v-4C7 14 4 10 4 2Z" fill="#dc4438"/><path d="M5 6h14" fill="none"/>'];
+const pip=(s,x,y,w)=>`<svg x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" viewBox="0 0 24 24"><g stroke="#10292d" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round">${SUIT[s]}</g></svg>`;
+const POS={1:[[50,75,56]],2:[[50,46,36],[50,104,36]],3:[[50,37,30],[50,75,30],[50,113,30]],4:[[32,48,28],[68,48,28],[32,102,28],[68,102,28]],5:[[31,45,26],[69,45,26],[50,75,26],[31,105,26],[69,105,26]],6:[[33,40,25],[67,40,25],[33,75,25],[67,75,25],[33,110,25],[67,110,25]],7:[[33,40,23],[67,40,23],[33,75,23],[67,75,23],[33,110,23],[67,110,23],[50,57,20]]};
+const SC=['#4aa3d8','#4d9b52','#f4bd3a','#dc4438'],PAL=['espadas','bastos','oros','copas'];
+function fig(c){const k=SC[c.s];if(c.n===11)return`<g ${ST} stroke-width="2.500"><path d="M28 122c0-26 8-34 12-42l-16 6-6-11 22-22 4-12 10 9c18 4 26 24 24 72Z" fill="#b9764a"/><path d="M54 50c18 6 28 30 24 72h-9c2-30-4-52-15-72Z" fill="${k}"/><path d="M24 77l22-3" fill="none"/></g><circle cx="42" cy="64" r="2.500" fill="#10292d"/>`;
+  const hat=c.n===12?'<path d="M30 58 27 36l13 9 10-14 10 14 13-9-3 22Z" fill="#f4bd3a"/>':`<path d="M26 57c0-16 16-22 30-20 14 1 20 10 18 20Z" fill="${k}"/><path d="M68 42c8-12 16-10 18-6-2 8-8 12-16 12Z" fill="#fff8e8"/>`;
+  return`<g ${ST} stroke-width="2.500"><path d="M24 124c0-22 10-32 26-32s26 10 26 32Z" fill="${k}"/><path d="M28 74l-2-24 14 9h20l14-9-2 24c0 15-10 22-22 22S28 89 28 74Z" fill="${c.n===12?'#f0e3cd':'#f0a04b'}"/>${hat}<path d="M38 74q4 4 8 0M54 74q4 4 8 0M44 85q3 3 6 0 3 3 6 0" fill="none"/></g>`}
+// Pintas del marco: oros 0, copas 1, espadas 2, bastos 3 cortes.
+function card(c,cl=''){const n=[2,3,0,1][c.s],gaps=[...Array(n).keys()].map(i=>{const x=50+(i-(n-1)/2)*14-3;return`<path d="M${x} 9h6M${x} 141h6" stroke="#fff8e8" stroke-width="4"/>`}).join('');
+  return`<svg class="${cl}" viewBox="0 0 100 150" role="img" aria-label="${c.n} de ${PAL[c.s]}"><rect x="1.500" y="1.500" width="97" height="147" rx="9" fill="#fff8e8" stroke="#10292d" stroke-width="3"/><rect x="8" y="9" width="84" height="132" rx="4" fill="none" stroke="#10292d" stroke-width="1.500"/>${gaps}${c.n<8?POS[c.n].map(a=>pip(c.s,...a)).join(''):fig(c)+pip(c.s,79,24,20)}<g font-family="Lilita One,Figtree,sans-serif" font-size="21" fill="#10292d" stroke="#fff8e8" stroke-width="5" paint-order="stroke"><text x="12" y="30">${c.n}</text><text transform="rotate(180 50 75)" x="12" y="30">${c.n}</text></g></svg>`}
+const BACK='<svg viewBox="0 0 100 150" aria-hidden="true"><rect x="1.500" y="1.500" width="97" height="147" rx="9" fill="#ff6847" stroke="#10292d" stroke-width="3"/><rect x="11" y="11" width="78" height="128" rx="5" fill="none" stroke="#fff8e8" stroke-width="3"/><path d="M32 88V56l12 9h12l12-9v32c0 10-8 16-18 16s-18-6-18-16Z" fill="#fff8e8"/></svg>';
+const LN=['M6 4v24','M4 6h24','M26 4v24','M4 26h24','M6 26 26 6'],TIP=[[6,4],[28,6],[26,28],[4,26],[26,6]];
+const fos=n=>{let o='';for(let i=0;i<n;i+=5){const k=Math.min(5,n-i);o+='<svg viewBox="0 0 32 32" aria-hidden="true">'+LN.slice(0,k).map((d,j)=>`<path d="${d}" stroke="#f1cf98" stroke-width="2.600"/><circle cx="${TIP[j][0]}" cy="${TIP[j][1]}" r="2.600" fill="#ff6847"/>`).join('')+'</svg>'}return o};
+
+let s,ci=0,mood='calm',tk=0,busy=false,said=['',''],note='',was=0,mem={};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),nm=p=>p?CATS[ci].id:'Vos';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s,ci}))}catch{}};
+const LB={quiero:'Quiero',no:'No quiero',envido:'Envido',real:'Real envido',falta:'Falta envido',mazo:'Irme al mazo'};
+function draw(){const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?legal(s):[],C=CATS[ci];
+  $('cat').innerHTML=catArt(C.c,mood);$('backs').innerHTML=BACK.repeat(s.hands[1].length);
+  $('sr').textContent=said[1];$('sm').textContent=said[0];
+  const tot=s.played[0].length+s.played[1].length;
+  $('table').innerHTML=[0,1,2].map(r=>{const w=s.rounds[r],f=p=>{const c=s.played[p][r];if(!c)return'';const last=tot>was&&r===s.played[p].length-1&&(s.played[1-p].length<=r||s.lastP===p);return card(c,(p?'t':'b')+(w===p?' win':w===1-p?' lose':'')+(last?' new':''))};return`<div class="baza">${f(1)}${f(0)}</div>`}).join('');was=tot;
+  $('hand').innerHTML=s.hands[0].map((c,i)=>`<button data-m="c${i}" aria-label="Jugar ${c.n} de ${PAL[c.s]}" ${L.includes('c'+i)?'':'disabled'}>${card(c)}</button>`).join('');
+  let b='';if(s.winner!==null&&!busy)b='<button class="hot" data-m="rematch">Revancha</button>';else if(s.over&&!busy)b='<button class="main" data-m="deal">Repartir</button>';
+  else b=L.filter(m=>m[0]!=='c').map(m=>`<button data-m="${m}" class="${m==='truco'?'hot':m==='quiero'?'main':''}">${m==='truco'?['Truco','Retruco','Vale cuatro'][s.tr.ask||s.tr.lvl]:LB[m]}</button>`).join('');
+  $('acts').innerHTML=b;
+  const e=`Tu envido: ${envPts(s.orig[0])}`;
+  $('info').textContent=note||(s.winner!==null?(s.winner?`${C.id} ganó el partido`:'¡Ganaste el partido!'):s.over?`${s.over.p?C.id+' suma':'Sumás'} ${s.over.n} ${s.over.n>1?'puntos':'punto'}`:me?(s.env.st==='ask'||s.tr.ask?`Te toca responder. ${e}`:`Jugá una carta o cantá. ${!s.played[0].length?e+(s.mano?'':', sos mano'):''}`):`Piensa ${C.id}…`);
+  for(const p of[0,1]){$('p'+p).textContent=s.score[p];$('f'+p).innerHTML=fos(s.score[p])}
+  $('mini').textContent=`Vos ${s.score[0]}, ${C.id} ${s.score[1]}`;$('rn').textContent=C.id;$('bio').textContent=C.bio;
+  document.querySelectorAll('#who button').forEach((x,i)=>x.setAttribute('aria-pressed',i===ci));document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.t===s.target))}
+async function talk(lines,id){for(const[p,x]of lines){said[p]=x;said[1-p]=lines.length>1&&p!==lines[0][0]?said[1-p]:'';draw();if(lines.length>1)await wait(1000);if(id!==tk)return false}return true}
+async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.lastP=p;const lines=act(s,m);note='';
+  if(m[0]==='c')said=['',''];if(p&&m!=='no'&&m[0]!=='c')mood='sly';if(!p&&['truco','falta','real'].includes(m))mood='wow';else if(!p)mood='calm';
+  busy=true;if(lines.length){if(!await talk(lines,id))return}
+  if(s.env.res&&s.env.res!==e0){const r=s.env.res;note=`${r.p?CATS[ci].id+' se lleva':'Te llevás'} ${r.n} ${r.n>1?'puntos':'punto'} del envido`;mood=r.p?'happy':'sad';draw();await wait(1500);if(id!==tk)return;note=''}
+  if(s.rounds.length>r0&&!s.over){draw();await wait(500);if(id!==tk)return}
+  if(s.over||s.winner!==null)mood=(s.winner??s.over.p)?'happy':'sad';}
+async function run(){const id=tk;while(id===tk&&!s.over&&s.winner===null&&actor(s)===1){busy=true;draw();await wait(850);if(id!==tk)return;await move(brain(s,CATS[ci]),id)}
+  if(id!==tk)return;busy=false;draw();save()}
+async function play(m){if(busy)return;const id=tk;if(m==='rematch')return fresh();if(m==='deal'){s.mano=1-s.mano;newHand(s);said=['',''];mood='calm';was=0;return run()}
+  if(!legal(s).includes(m)||actor(s)!==0)return;await move(m,id);if(id===tk)run()}
+function fresh(t=s?.target||15){tk++;busy=false;s=newGame(t);said=['',''];note='';mood='calm';was=0;run()}
+$('who').innerHTML=CATS.map((c,i)=>`<button data-i="${i}">${c.id}</button>`).join('');
+$('who').onclick=e=>{const i=e.target.dataset.i;if(i!=null&&+i!==ci){ci=+i;fresh()}};
+$('mesa').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)play(b.dataset.m)};
+$('new').onclick=()=>fresh();document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(+b.dataset.t!==s.target)fresh(+b.dataset.t)});
+function boot(d){let o=d?.s?d:null;try{o=o||JSON.parse(localStorage.getItem(KEY))}catch{}if(o?.s?.hands){s=o.s;ci=CATS[o.ci]?o.ci:0;was=9;run()}else fresh(15)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,ci}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body></html>
