@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Panel de Siete vidas</title><link rel="icon" href="/icono.svg"><link rel="stylesheet" href="/fuentes.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150c2c);--ink:light-dark(#1f1238,#f4edff);--p:light-dark(#efe9ff,#2b2154);--ok:#2fa866;--no:#e2456b}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:20px max(14px,3vw) 50px;display:grid;gap:30px}
+h1,h2{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:34px}h2{font-size:24px;margin-bottom:12px}p{margin:0}
+#k{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}#k div{background:var(--p);border-radius:16px;padding:14px 16px}#k b{display:block;font:400 34px/1.1 "Lilita One",sans-serif;font-variant-numeric:tabular-nums}
+.s{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid #8884;white-space:nowrap}th:first-child,td:first-child{text-align:left;font-weight:700}
+.b{display:flex;height:14px;width:130px;border-radius:7px;overflow:hidden;background:#8883;margin-left:auto}.b i{background:var(--ok)}.b u{background:var(--no)}
+#d{display:flex;align-items:end;gap:6px;height:170px}#d div{flex:1;max-width:56px;display:grid;justify-items:center;gap:4px;font-size:13px}#d i{display:block;width:100%;background:#7a5fd0;border-radius:6px 6px 0 0}
+button{font:inherit;font-weight:700;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:none;color:inherit;padding:4px 12px;cursor:pointer}
+</style></head><body><main id="m"><h1>Panel de Siete vidas</h1><p id="e">Cargando…</p></main>
+<script src="/contador.js"></script><script>
+{
+const $=i=>document.getElementById(i),N=x=>(+x).toLocaleString('es-AR'),NOM={siesta:'Siesta',truco:'Truco',mesada:'Mesada',mudanza:'Mudanza',atun:'Atún',desayuno:'Desayuno',salto:'Salto'};
+const nivel=(j,n)=>({siesta:{F:'Fácil',M:'Media',D:'Difícil',E:'Experta',HF:'Del día, fácil',HM:'Del día, media',HD:'Del día, difícil',HE:'Del día, experta'}[n],truco:'Contra '+n,mesada:'Partida'}[j]||(n[0]==='F'?'Al azar '+(+n[1]+1):({atun:'Caso ',mudanza:'Caja ',desayuno:'Tanda ',salto:'Nivel '}[j]||'')+n.slice(1)));
+const k=location.hash.slice(1)||sessionStorage.getItem('panel')||'';
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const tabla=(T,F)=>{const d=h('div','s'),t=h('table'),r=h('tr');T.forEach(x=>r.append(h('th','',x)));t.append(r);F.forEach(f=>{const r=h('tr');f.forEach(x=>{const c=h('td');x instanceof Node?c.append(x):c.textContent=x;r.append(c)});t.append(r)});d.append(t);return d};
+const barra=(a,p,e)=>{const b=h('div','b'),i=h('i'),u=h('u');i.style.width=(e?Math.min(100,a/e*100):0)+'%';u.style.width=(e?Math.min(100,p/e*100):0)+'%';b.append(i,u);b.title=`${a} terminadas, ${p} perdidas, ${e} empezadas`;return b};
+const sec=(t,...n)=>{const s=h('section');s.append(h('h2','',t),...n);$('m').append(s)};
+const llama=(f,d)=>pedirVidas(f,{p_jugador:undefined,p_clave:k,...d});
+(async()=>{let D;try{D=await llama('panel',{})}catch{$('e').textContent='No hay conexión con la base. Si pasó mucho tiempo sin uso, puede estar pausada.';return}
+if(!D){$('e').textContent='Falta la clave. Entrá con el enlace completo.';return}sessionStorage.setItem('panel',k);history.replaceState(null,'',location.pathname);$('e').textContent='Cada jugador es un navegador. Los niveles y los días se cuentan desde el 28 de diciembre.';
+const c=h('div');c.id='k';for(const[a,b]of[[D.partidas,'partidas'],[D.jugadores,'jugadores'],[D.volvieron,'volvieron otro rato'],[D.una_sola,'jugaron una sola vez'],[D.mesas.con_rival,'mesas online con rival, último día']]){const x=h('div');x.append(h('b','',N(a)),h('span','',b));c.append(x)}$('m').append(c);
+sec('Los juegos',tabla(['Juego','Partidas','Jugadores','Con 3 o más','Terminan'],D.juegos.map(j=>[NOM[j.juego],N(j.partidas),N(j.jugadores),N(j.enganchados),barra(+j.termino,+j.perdio,+j.empezo)])),h('p','','Verde: partidas ganadas o terminadas. Rosa: perdidas. Gris: abandonadas.'));
+sec('Dónde se traban',D.trabas.length?tabla(['Nivel','Intentos','Jugadores','Nunca lo terminaron'],D.trabas.map(t=>[NOM[t.juego]+', '+nivel(t.juego,t.nivel).toLowerCase(),N(t.empezo),N(t.jugadores),N(t.sin_terminar)])):h('p','','Todavía no hay datos suficientes.'));
+if(D.dias.length){const g=h('div');g.id='d';const M=Math.max(...D.dias.map(x=>+x.partidas));for(const x of D.dias){const b=h('div'),i=h('i');i.style.height=Math.max(4,x.partidas/M*115)+'px';b.append(h('span','',N(x.partidas)),i,h('span','',x.dia.slice(8)+'/'+x.dia.slice(5,7)));b.title=x.jugadores+' jugadores';g.append(b)}sec('Partidas por día',g)}
+sec('Récords',D.records.length?tabla(['Apodo','Juego','Puntos',''],D.records.map(r=>{const b=h('button','','Borrar');b.onclick=async()=>{if(b.textContent==='Borrar'){b.textContent='¿Seguro?';return}b.disabled=true;let ok;try{ok=await llama('panel_borrar_record',{p_juego:r.juego,p_apodo:r.apodo,p_puntos:r.puntos})}catch{}if(ok)b.closest('tr').remove();else{b.disabled=false;b.textContent='No se pudo'}};return[r.apodo,NOM[r.juego],N(r.puntos),b]})):h('p','','Nadie guardó un récord todavía.'));
+})()}
+</script></body></html>

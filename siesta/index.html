@@ -183,7 +183,7 @@ function draw(){const cs=catsOf(),ex=open(L,cs),bad=clashes(cs);
   document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(code[0]==='H'?(code===dc(new Date())?'H':''):lv)))}
 function say(h,p,bs=[]){$('mt').textContent=h;$('mp').textContent=p;$('mb').replaceChildren(...bs.map(([x,f,m])=>{const b=E('button');b.textContent=x;if(m)b.className='main';b.onclick=()=>f(b);return b}))}
 function intro(){say('Que duerman todos',`Poné un gato en cada fila, en cada columna y en cada tela. No pueden tocarse, ni siquiera en diagonal. El reloj arranca con tu primera jugada.`)}
-function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}if(!run&&!t)window.partida?.();window.Vidas?.tono(480,.05);run=true;after()}
+function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}if(!run&&!t)window.partida?.((code[0]==='H'?'H':'')+lv,LV[lv].name.toLowerCase());window.Vidas?.tono(480,.05);run=true;after()}
 function after(){const cs=catsOf(),bad=clashes(cs);if(cs.size===L.n&&!bad.size&&!done){done=true;run=false;tip=null;
     if(code[0]==='H'&&!S.hist[code])S.hist[code]=code===dc(new Date())?1:2;
     if(!hints&&(!S.best[lv]||t<S.best[lv]))S.best[lv]=t;window.Vidas?.fiesta();window.Vidas?.premio({F:3,M:4,D:5,E:6}[lv],code);window.Vidas?.vibra([40,50,90]);if(!hints&&'DE'.includes(lv))window.Vidas?.avance('niebla',code);draw();won();week()}
@@ -230,7 +230,10 @@ addEventListener('keydown',e=>{if(e.target.matches('input')||e.altKey)return;con
 setInterval(()=>{if(run&&!done&&!document.hidden){t++;$('clock').textContent=fmt(t);if(t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&L)save()});
 const boot=d=>{load();if(d?.S)S=d.S;for(const x of['auto','pat','warn']){$('o-'+x).checked=S.o[x];$('o-'+x).onchange=e=>{S.o[x]=e.target.checked;skin();draw();save()}}
-  const c=S.cur,R=window.Vidas?.reto;start(R&&valid(R.c)?R.c:c&&valid(c)&&!S.games[c]?.done&&(c[0]!=='H'||c===dc(new Date()))?c:dc(new Date()))};
+  const c=S.cur,R=window.Vidas?.reto;
+  // Quien entra por primera vez arranca con una manta fácil, no con la del día.
+  if(!c&&!R&&!Object.keys(S.games).length){start('F1007');say('Tu primera manta','Siete gatos, siete telas. Es fácil, para agarrarle la mano. La partida del día te espera arriba, cuando quieras.');return}
+  start(R&&valid(R.c)?R.c:c&&valid(c)&&!S.games[c]?.done&&(c[0]!=='H'||c===dc(new Date()))?c:dc(new Date()))};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{save();return{S}});hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
 </script>

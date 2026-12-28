@@ -129,7 +129,7 @@ function lid(){const{w,h}=L;return`<g id="lid" transform="translate(${box.x} ${b
 const say=t=>$('ms').textContent=t;
 function status(){const n=at.filter(p=>!p).length,g=grid();if(won)return say('Entraron todos. Encintada y al camión.'+(window.Vidas?.comparo(cod(),hc)||''));if(n)return say(n===at.length?'Metelos a todos en la caja, sin dejar huecos. Un toque los gira.':`Falta${n>1?'n':''} ${n} gato${n>1?'s':''}.`);say('Entran, pero así no conviven. Mirá las mañas.')}
 function check(){if(!won&&at.every(Boolean)){const g=grid();if(L.r.every(r=>okRule(L,g,r))){won=true;window.Vidas?.avance('tito',cod());window.Vidas?.premio(3,cod());window.Vidas?.vibra([40,50,90]);if(typeof key==='number'){S.done[key]=1;save();map()}[523,659,784,1047].forEach((f,i)=>tone(f,.22,.1+i*.09))}else tone(260,.25,0,180)}status();render()}
-const push=()=>{if(!L.ct){L.ct=1;window.partida?.()}hist.push(JSON.stringify([at,rot]));if(hist.length>200)hist.shift()};
+const push=()=>{if(!L.ct){L.ct=1;window.partida?.(typeof key==='number'?'C'+(key+1):'F'+key[1],typeof key==='number'?'caja '+(key+1):'caja sorpresa')}hist.push(JSON.stringify([at,rot]));if(hist.length>200)hist.shift()};
 function put(i,x,y,r){push();at[i]={x,y,r};rot[i]=r;just=i;tone(420,.09,0,300);check()}
 function out(i){push();at[i]=null;tone(300,.08,0,380);check()}
 // ---------- arrastre ----------

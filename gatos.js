@@ -8,7 +8,7 @@ const IDS=Object.keys(SIETE),PELOS=['liso','atigrado','manchas','esmoquin','siam
 const mezcla=(x,y,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(x.slice(i,i+2),16)*(1-k)+parseInt(y.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 const luz=h=>(parseInt(h.slice(1,3),16)*3+parseInt(h.slice(3,5),16)*6+parseInt(h.slice(5,7),16))/2550;
 // Completa un gato propio, o el que llega de otra persona, y descarta lo que no sea válido.
-const arma=g=>{if(!g||!HEX.test(g.a)||!HEX.test(g.b))return null;const m=PELOS.includes(g.m)?g.m:'liso';return{n:String(g.n||'Tu gato').slice(0,14),a:g.a,b:g.b,c:m==='esmoquin'||m==='siames'?g.b:mezcla(g.a,'#ffffff',luz(g.a)>.85?.0:.5),m,l:g.l?1:0,o:HEX.test(g.o)?g.o:'',mio:1}};
+const arma=g=>{if(!g||!HEX.test(g.a)||!HEX.test(g.b))return null;const m=PELOS.includes(g.m)?g.m:'liso';return{n:String(g.n||'Tu gato').replace(/[<>&"'`]/g,'').slice(0,14)||'Tu gato',a:g.a,b:g.b,c:m==='esmoquin'||m==='siames'?g.b:mezcla(g.a,'#ffffff',luz(g.a)>.85?.0:.5),m,l:g.l?1:0,o:HEX.test(g.o)?g.o:'',mio:1}};
 const mio=()=>arma(lee('siete-vidas-mi-gato',null));
 const quien=x=>typeof x==='string'?SIETE[x]:typeof x==='number'?SIETE[IDS[x]]:x;
 // ---------- fechas ----------

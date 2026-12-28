@@ -10,7 +10,7 @@ window.pedirVidas=(f,d)=>local&&!window.contarLocal?Promise.reject(Error('local'
 // Truco online: el servidor reparte y manda a cada jugador solo lo que puede ver.
 const red=!local||window.contarLocal;
 window.mesaVidas=o=>red?fetch(URL_.replace('rest/v1/rpc/','functions/v1/truco'),{method:'POST',headers:{apikey:CLAVE,'Content-Type':'application/json'},body:JSON.stringify({jugador:yo,...o})}).then(async r=>({st:r.status,...await r.json()})):Promise.reject(Error('local'));
-window.versionMesa=id=>pedir('mesa_version',{p_id:id});
+window.pulsoMesa=id=>pedir('mesa_pulso',{p_id:id,p_jugador:yo}).then(r=>r?.[0]||null);
 window.partidas=async()=>{const[juegos,jugadores]=await Promise.all([pedir('resumen_partidas',{p_jugador:yo}),pedir('total_jugadores',{})]);return{juegos,jugadores}};
 if(juego){
   let total=null,mias=0;const N=x=>x.toLocaleString('es-AR');
@@ -18,6 +18,9 @@ if(juego){
   const leer=()=>window.partidas().then(({juegos})=>{const j=juegos.find(x=>x.juego===juego);if(j){total=j.total;mias=j.mias;ver()}}).catch(()=>{});
   leer();
   // Los juegos llaman a partida() con la primera jugada. En una computadora local no se cuenta.
-  window.partida=()=>{if(!local||window.contarLocal)pedir('sumar_partida',{p_juego:juego,p_jugador:yo}).then(leer).catch(()=>{})};
+  // nivel: letras y números. Sirve para saber dónde se traba la gente y para ofrecer «seguí donde estabas».
+  let niv='';try{const u=JSON.parse(localStorage.getItem('siete-vidas-ultimo'));if(u?.j===juego)niv=u.n||''}catch{} // partida retomada
+  window.anotarVidas=q=>{if(niv&&(!local||window.contarLocal))pedir('anotar',{p_juego:juego,p_jugador:yo,p_nivel:niv,p_que:q}).catch(()=>{})};
+  window.partida=(n='Libre',t='')=>{niv=n;try{localStorage.setItem('siete-vidas-ultimo',JSON.stringify({j:juego,t,n}))}catch{}anotarVidas('e');if(!local||window.contarLocal)pedir('sumar_partida',{p_juego:juego,p_jugador:yo}).then(leer).catch(()=>{})};
 }
 }
