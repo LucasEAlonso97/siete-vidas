@@ -50,11 +50,13 @@ aside{display:grid;gap:14px}.panel{background:#ffffff14;border-radius:18px;paddi
 .pts .big{font-size:34px}.fos{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-content:start}.fos svg{width:32px;height:32px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-details.panel{padding-block:8px;display:block}#mini{display:none}ul,ol{margin:0 0 10px;padding-left:20px}li{margin-bottom:5px}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:10px 10px 30px}header{padding-inline:4px}h1{font-size:28px}#mini{display:block;font-size:22px}#who{width:100%}#who button{flex:1;padding:8px 4px}#mesa{border-width:6px;border-radius:24px;padding:4px 8px 12px;gap:8px}#rival{grid-template-columns:1fr 104px 1fr}.say{font-size:15px;padding:7px 11px}#table{grid-template-columns:repeat(3,minmax(0,68px))}#hand{min-height:0}#hand button{width:min(27%,86px)}#backs svg{width:32px}aside{order:0}}
+details.panel{padding-block:8px;display:block}#tanto{display:none}ul,ol{margin:0 0 10px;padding-left:20px}li{margin-bottom:5px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:10px 10px 30px}header{padding-inline:4px}h1{font-size:28px}#tanto{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tanto>div{background:#ffffff17;border-radius:14px;padding:6px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}#tanto b{font-size:16px}#tanto .big{font-size:27px;grid-row:span 2}#tanto .fos{gap:3px;min-height:20px;flex-wrap:nowrap}#tanto .fos svg{width:17px;height:17px}.pts{display:none!important}#info{font-size:15px}#who{width:100%}#who button{flex:1;padding:8px 4px}#mesa{border-width:6px;border-radius:24px;padding:4px 8px 12px;gap:8px}#rival{grid-template-columns:1fr 92px 1fr}.say{font-size:15px;padding:7px 11px}#table{grid-template-columns:repeat(3,minmax(0,60px))}main{gap:8px}#acts{min-height:96px}#acts button{padding:8px 11px;font-size:15px}#hand{min-height:0}#hand button{width:min(24%,74px)}#backs svg{width:32px}aside{order:0}}
+@media(max-width:760px) and (max-height:750px){h1,#partidas{display:none!important}#table{grid-template-columns:repeat(3,minmax(0,50px))}#mesa{gap:6px;padding-bottom:8px}}
 </style>
 <main>
-<header><h1>Truco de gatos</h1><span id="mini" class="big"></span><div id="who" role="group" aria-label="Elegir rival"></div></header>
+<header><h1>Truco de gatos</h1><div id="who" role="group" aria-label="Elegir rival"></div></header>
+<div id="tanto" role="status" aria-label="Puntaje"></div>
 <section id="mesa" aria-label="Mesa">
 <div id="rival"><div class="say" id="sr" aria-live="polite"></div><div id="cat"></div><div id="backs"></div></div>
 <div id="table"></div>
@@ -164,9 +166,9 @@ function draw(){const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?lega
   else b=L.filter(m=>m[0]!=='c').map(m=>`<button data-m="${m}" class="${m==='truco'?'hot':m==='quiero'?'main':''}">${m==='truco'?['Truco','Retruco','Vale cuatro'][s.tr.ask||s.tr.lvl]:LB[m]}</button>`).join('');
   $('acts').innerHTML=b;
   const e=`Tu envido: ${envPts(s.orig[0])}`;
-  $('info').textContent=note||(s.winner!==null?(s.winner?`${C.id} ganó el partido`:'¡Ganaste el partido!'):s.over?`${s.over.p?C.id+' suma':'Sumás'} ${s.over.n} ${s.over.n>1?'puntos':'punto'}`:me?(s.env.st==='ask'||s.tr.ask?`Te toca responder. ${e}`:`Jugá una carta o cantá. ${!s.played[0].length?e+(s.mano?'':', sos mano'):''}`):`Piensa ${C.id}…`);
+  $('info').textContent=note||(s.winner!==null?(s.winner?`${C.id} ganó el partido`:'¡Ganaste el partido!'):s.over?`${s.over.p?C.id+' suma':'Sumás'} ${s.over.n} ${s.over.n>1?'puntos':'punto'}`:me?(s.env.st==='ask'||s.tr.ask?`Te toca responder. ${e}`:!s.played[0].length?`Jugá o cantá. ${e}${s.mano?'':', sos mano'}`:'Jugá una carta o cantá.'):`Piensa ${C.id}…`);
   for(const p of[0,1]){$('p'+p).textContent=s.score[p];$('f'+p).innerHTML=fos(s.score[p])}
-  $('mini').textContent=`Vos ${s.score[0]}, ${C.id} ${s.score[1]}`;$('rn').textContent=C.id;$('bio').textContent=C.bio;
+  $('tanto').innerHTML=[0,1].map(p=>`<div><b>${p?C.id:'Vos'}</b><span class="big">${s.score[p]}</span><div class="fos" >${fos(s.score[p])}</div></div>`).join('');$('rn').textContent=C.id;$('bio').textContent=C.bio;
   document.querySelectorAll('#who button').forEach((x,i)=>x.setAttribute('aria-pressed',i===ci));document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.t===s.target))}
 async function talk(lines,id){for(const[p,x]of lines){said[p]=x;said[1-p]=lines.length>1&&p!==lines[0][0]?said[1-p]:'';draw();if(lines.length>1)await wait(1000);if(id!==tk)return false}return true}
 async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.lastP=p;const lines=act(s,m);note='';m[0]==='c'?window.Vidas?.tono(260,.06,0,190):window.Vidas?.tono(p?330:440,.14,0,p?400:560);if(m==='truco'&&p)window.Vidas?.vibra(50);
