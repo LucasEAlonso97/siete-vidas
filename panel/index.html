@@ -14,7 +14,7 @@ button{font:inherit;font-weight:700;min-height:36px;border:2px solid var(--ink);
 <script src="/contador.js"></script><script>
 {
 const $=i=>document.getElementById(i),N=x=>(+x).toLocaleString('es-AR'),NOM={siesta:'Siesta',truco:'Truco',mesada:'Mesada',mudanza:'Mudanza',atun:'Atún',desayuno:'Desayuno',salto:'Salto'};
-const nivel=(j,n)=>({siesta:{F:'Fácil',M:'Media',D:'Difícil',E:'Experta',HF:'Del día, fácil',HM:'Del día, media',HD:'Del día, difícil',HE:'Del día, experta'}[n],truco:'Contra '+n,mesada:'Partida'}[j]||(n[0]==='F'?'Al azar '+(+n[1]+1):({atun:'Caso ',mudanza:'Caja ',desayuno:'Tanda ',salto:'Nivel '}[j]||'')+n.slice(1)));
+const nivel=(j,n)=>({siesta:{F:'Fácil',M:'Media',D:'Difícil',E:'Experta',HF:'Del día, fácil',HM:'Del día, media',HD:'Del día, difícil',HE:'Del día, experta'}[n],truco:'Contra '+n,mesada:'Partida',atun:n[0]==='H'?'Del día, '+['fácil','medio','difícil','imposible'][+n[1]]:''}[j]||(n[0]==='F'?'Al azar '+(+n[1]+1):({atun:'Caso ',mudanza:'Caja ',desayuno:'Tanda ',salto:'Nivel '}[j]||'')+n.slice(1)));
 const k=location.hash.slice(1)||sessionStorage.getItem('panel')||'';
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const tabla=(T,F)=>{const d=h('div','s'),t=h('table'),r=h('tr');T.forEach(x=>r.append(h('th','',x)));t.append(r);F.forEach(f=>{const r=h('tr');f.forEach(x=>{const c=h('td');x instanceof Node?c.append(x):c.textContent=x;r.append(c)});t.append(r)});d.append(t);return d};

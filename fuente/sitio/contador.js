@@ -21,6 +21,8 @@ if(juego){
   // nivel: letras y números. Sirve para saber dónde se traba la gente y para ofrecer «seguí donde estabas».
   let niv='';try{const u=JSON.parse(localStorage.getItem('siete-vidas-ultimo'));if(u?.j===juego)niv=u.n||''}catch{} // partida retomada
   window.anotarVidas=q=>{if(niv&&(!local||window.contarLocal))pedir('anotar',{p_juego:juego,p_jugador:yo,p_nivel:niv,p_que:q}).catch(()=>{})};
-  window.partida=(n='Libre',t='')=>{niv=n;dispatchEvent(new Event('partida'));try{const j=JSON.parse(localStorage.getItem('siete-vidas-jugados')||'{}');j[juego]=(j[juego]||0)+1;localStorage.setItem('siete-vidas-jugados',JSON.stringify(j));localStorage.setItem('siete-vidas-ultimo',JSON.stringify({j:juego,t,n}))}catch{}anotarVidas('e');if(!local||window.contarLocal)pedir('sumar_partida',{p_juego:juego,p_jugador:yo}).then(leer).catch(()=>{})};
+  const ultimo=(n,t)=>{niv=n;try{localStorage.setItem('siete-vidas-ultimo',JSON.stringify({j:juego,t,n}))}catch{}};
+  window.retoma=ultimo; // sigue una partida guardada: no se cuenta otra vez
+  window.partida=(n='Libre',t='')=>{ultimo(n,t);dispatchEvent(new Event('partida'));try{const j=JSON.parse(localStorage.getItem('siete-vidas-jugados')||'{}');j[juego]=(j[juego]||0)+1;localStorage.setItem('siete-vidas-jugados',JSON.stringify(j))}catch{}anotarVidas('e');if(!local||window.contarLocal)pedir('sumar_partida',{p_juego:juego,p_jugador:yo}).then(leer).catch(()=>{})};
 }
 }

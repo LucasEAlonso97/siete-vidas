@@ -231,6 +231,7 @@ setInterval(()=>{if(run&&!done&&!document.hidden){t++;$('clock').textContent=fmt
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&L)save()});
 const boot=d=>{load();if(d?.S)S=d.S;for(const x of['auto','pat','warn']){$('o-'+x).checked=S.o[x];$('o-'+x).onchange=e=>{S.o[x]=e.target.checked;skin();draw();save()}}
   const c=S.cur,R=window.Vidas?.reto;
+  if(!R&&new URLSearchParams(location.search).has('dia')){try{history.replaceState(null,'',location.pathname)}catch{}return start(dc(new Date()))}
   // Quien entra por primera vez arranca con una manta fácil, no con la del día.
   if(!c&&!R&&!Object.keys(S.games).length){start('F1007');say('Tu primera manta','Siete gatos, siete telas. Es fácil, para agarrarle la mano. La partida del día te espera arriba, cuando quieras.');return}
   start(R&&valid(R.c)?R.c:c&&valid(c)&&!S.games[c]?.done&&(c[0]!=='H'||c===dc(new Date()))?c:dc(new Date()))};
