@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#b7a4f7"/><path d="M0 418h512v94H0Z" fill="#ff7a59"/><path d="M0 418h512" stroke="#1f1238" stroke-width="16"/>
+<g stroke="#1f1238" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"><path d="M96 262 84 78l104 62h136l104-62-12 184c16 112-58 160-160 160S80 374 96 262Z" fill="#5b4a86"/><path d="M110 122l52 32-46 36ZM402 122l-52 32 46 36Z" fill="#ff8fa9" stroke="none"/>
+<path d="M214 166h82l-42 78" fill="none" stroke-width="50"/><path d="M214 166h82l-42 78" fill="none" stroke="#ffd84a" stroke-width="25"/>
+<ellipse cx="256" cy="344" rx="62" ry="43" fill="#a08fd0" stroke="none"/><circle cx="178" cy="274" r="41" fill="#fff"/><circle cx="334" cy="274" r="41" fill="#fff"/><circle cx="190" cy="268" r="18" fill="#1f1238" stroke="none"/><circle cx="322" cy="268" r="18" fill="#1f1238" stroke="none"/>
+<path d="M236 312h40l-20 23Z" fill="#e2456b" stroke-width="6"/><path d="M228 354q14 18 28 0 14 18 28 0" fill="none" stroke-width="11"/><path d="M142 338l-76-11M146 364l-70 18M370 338l76-11M366 364l70 18" fill="none" stroke-width="9"/></g></svg>

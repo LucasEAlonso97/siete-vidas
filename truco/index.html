@@ -164,7 +164,7 @@ function draw(){const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?lega
   const tot=s.played[0].length+s.played[1].length;
   $('table').innerHTML=[0,1,2].map(r=>{const w=s.rounds[r],f=p=>{const c=s.played[p][r];if(!c)return'';const last=tot>was&&r===s.played[p].length-1&&(s.played[1-p].length<=r||s.lastP===p);return card(c,(p?'t':'b')+(w===p?' win':w===1-p?' lose':'')+(last?' new':''))};return`<div class="baza">${f(1)}${f(0)}</div>`}).join('');was=tot;
   $('hand').innerHTML=s.hands[0].map((c,i)=>`<button data-m="c${i}" aria-label="Jugar ${c.n} de ${PAL[c.s]}" ${L.includes('c'+i)?'':'disabled'}>${card(c)}</button>`).join('');
-  let b='';if(s.winner!==null&&!busy)b='<button class="hot" data-m="rematch">Revancha</button>';else if(s.over&&!busy)b='<button class="main" data-m="deal">Repartir</button>';
+  let b='';if(s.winner!==null&&!busy)b='<button class="hot" data-m="rematch">Revancha</button>'+(s.winner===0&&window.Vidas?'<button data-m="tarjeta">Compartir</button>':'');else if(s.over&&!busy)b='<button class="main" data-m="deal">Repartir</button>';
   else b=L.filter(m=>m[0]!=='c').map(m=>`<button data-m="${m}" class="${m==='truco'?'hot':m==='quiero'?'main':''}">${m==='truco'?['Truco','Retruco','Vale cuatro'][s.tr.ask||s.tr.lvl]:LB[m]}</button>`).join('');
   if(net&&!s.over&&s.winner===null&&!busy&&actor(s)===1&&Date.now()-net.t>95e3)b='<button data-m="reclamar">Se fue. Ganar el partido</button>';
   $('acts').innerHTML=b;$('fr').hidden=!net;
@@ -184,7 +184,7 @@ async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.las
   if(s.winner===0){window.Vidas?.premio(6);window.Vidas?.fiesta();if(rival().id==='Mora')window.Vidas?.avance('mora','gane')}else if(s.winner===1){window.Vidas?.tono(300,.6,0,140);window.Vidas?.pierde()}}
 async function run(){const id=tk;while(id===tk&&!s.over&&s.winner===null&&actor(s)===1){busy=true;draw();await wait(850);if(id!==tk)return;await move(brain(s,CATS[ci]),id)}
   if(id!==tk)return;busy=false;draw();save()}
-async function play(m){if(net)return envia(m);if(busy)return;const id=tk;if(m==='rematch')return fresh();if(m==='deal'){s.mano=1-s.mano;newHand(s);said=['',''];mood='calm';was=0;return run()}
+async function play(m){if(m==='tarjeta'){const r=net?net.r.id:rival().id;return Vidas.tarjeta({gato:Gatos.mio()?'mio':'mora',grande:s.score.join(' a '),linea:'Truco de gatos',nota:'Le gané a '+r,texto:`Le gané ${s.score.join(' a ')} a ${r} en el Truco de gatos. ¿Quién sigue?`})}if(net)return envia(m);if(busy)return;const id=tk;if(m==='rematch')return fresh();if(m==='deal'){s.mano=1-s.mano;newHand(s);said=['',''];mood='calm';was=0;return run()}
   if(!legal(s).includes(m)||actor(s)!==0)return;if(!s.ct){s.ct=1;window.partida?.(CATS[ci].id,'contra '+CATS[ci].id)}await move(m,id);if(id===tk)run()}
 function fresh(t=s?.target||15){tk++;busy=false;s=newGame(t);said=['',''];note='';mood='calm';was=0;run()}
 $('who').innerHTML=CATS.map((c,i)=>`<button data-i="${i}">${c.id}</button>`).join('')+(window.mesaVidas?'<button id="on">Con un amigo</button>':'');

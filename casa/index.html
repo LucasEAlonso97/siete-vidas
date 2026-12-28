@@ -48,11 +48,14 @@ fideo:{j:'atun',J:'Atún',d:[['Edad','¡Casi dos!'],['Le gusta','¡Todo!'],['No 
 niebla:{j:'siesta',J:'Siesta',d:[['Edad','Es de mala educación preguntar.'],['Le gusta','El silencio bien hecho.'],['No soporta','Los puntos suspensivos.']],h:['Antes vivía en una biblioteca. Se fue porque había demasiado ruido.','Les pone puntaje a las siestas de los demás. La nota más alta fue un siete, para Carbón, un domingo de abril. No se lo dijo.','Todas las tardes mira por la ventana a la misma hora. Enfrente hay otra gata que hace lo mismo. Nunca se saludaron. Sería demasiado.','En su libreta hay un solo diez. Dice: «Lluvia. Los siete en el mismo sillón. Nadie habló». Al lado dibujó un corazón, y después lo tachó.']},
 noqui:{j:'salto',J:'Salto',d:[['Edad','Cuatro. Nació un 29.'],['Le gusta','La palabra «sobra».'],['No soporta','La puerta de la heladera.']],h:['Nació un 29 en la cocina de una fábrica de pastas. El nombre se lo puso la harina.','Intentó subir a la heladera ciento doce veces. En la ciento trece llegó. Estaba cerrada. Bajó, comió algo y volvió a intentar.','Siempre deja un bocado en el plato y dice que está lleno. Nunca está lleno. Es para Fideo, que come tan apurado que se queda con hambre.','No sube a la heladera por la comida. Desde ahí arriba se ve toda la casa. Se sienta, cuenta hasta siete y baja tranquilo.']}};
 const NEC=[0,1,3,8];
+const quieto=matchMedia('(prefers-reduced-motion:reduce)');
 let luz=true,canal=0,ret=0,roto=0,lleno=1;
-const E=.56,cat=(q,x,y,h)=>`<g role="button" tabindex="0" data-g="${typeof q==='string'?q:'mio'}" aria-label="${typeof q==='string'?SIETE[q].n:M.n}" transform="translate(${x} ${y}) scale(${E})">${h(q)}</g>`;
+// Escenas: esc dice qué gatos están fuera de su lugar. DON recuerda dónde estaba cada uno, para que caminen.
+let esc=null,DON={},ANT={};
+const E=.56,cat=(q,x,y,h)=>{const id=typeof q==='string'?q:'mio',e=esc?.g[id];if(e){x=e[0];y=e[1];h=e[2]||h}DON[id]=[x,y];return catg(q,x,y,h)},catg=(q,x,y,h)=>`<g role="button" tabindex="0" data-g="${typeof q==='string'?q:'mio'}" aria-label="${typeof q==='string'?SIETE[q].n:M.n}" transform="translate(${x} ${y}) scale(${E})">${h(q)}</g>`;
 const sen=(m='')=>q=>sentado(q,m,g),dor=q=>bollo(q,'zzz',g);
 const obj=(k,s)=>hay(k)?`<g role="button" tabindex="0" data-o="${k}" aria-label="${COSAS.find(c=>c.k===k).n}">${s}</g>`:'';
-function pinta(){const A=402,B=732,n=getComputedStyle(document.body).backgroundColor!=='rgb(143, 211, 232)';let o='';
+function pinta(){const A=402,B=732,foco=document.activeElement?.closest?.('#c [data-g],#c [data-o]'),fk=foco&&(foco.dataset.g?`[data-g="${foco.dataset.g}"]`:`[data-o="${foco.dataset.o}"]`);ANT=DON;DON={};const n=getComputedStyle(document.body).backgroundColor!=='rgb(143, 211, 232)';let o='';
   o+=`<path d="M0 760h760v40H0Z" fill="#5fae5b"/><path d="M0 760h760" ${O}/><path d="M600 60h50v-46h-50Z" fill="#c9502f" ${O}/><path d="M14 124 380 6l366 118Z" fill="#ff7a59" ${O}/><path d="M200 92h360M110 118h540" stroke="#c9502f" stroke-width="5" stroke-linecap="round"/><circle cx="380" cy="76" r="25" fill="#ffe9a8" ${O}/><path d="M380 51v50M355 76h50" ${O}/>`;
   o+=`<rect x="36" y="124" width="688" height="282" fill="${luz?'#ffe3b8':'#7a6a9e'}" ${O}/><path d="${Array.from({length:11},(_,i)=>`M${68+i*63} 130v268`).join('')}" stroke="${luz?'#ffd59a':'#6d5e92'}" stroke-width="16"/><rect x="36" y="${A}" width="688" height="22" fill="#a8653f" ${O}/>`;
   o+=`<rect x="36" y="424" width="688" height="310" fill="#c8ecdf" ${O}/><path d="${Array.from({length:6},(_,i)=>`M38 ${470+i*46}h684`).join('')}" stroke="#b3dfcf" stroke-width="4"/><rect x="28" y="${B}" width="704" height="30" fill="#8a5637" ${O}/>`;
@@ -79,11 +82,13 @@ function pinta(){const A=402,B=732,n=getComputedStyle(document.body).backgroundC
   o+=hay('caja')?`${cat('fideo',338,B-14,sen('wow'))}`+obj('caja',`<path d="M286 676h104v56H286Z" fill="#d49a5c" ${O}/><path d="M286 676l-20 16M390 676l20 16" ${O}/><path d="M330 676h16v56h-16Z" fill="#f4dcae"/>`):cat('fideo',338,B,sen('wow'));
   o+=obj('almohadon',`<path d="M430 716c-8-22 116-22 108 0 6 20-114 20-108 0Z" fill="#e2456b" ${O}/>`)+cat('carbon',486,hay('almohadon')?712:B,dor);
   o+=hay('rascador')?cat('tito',603,594,sen()):cat('tito',610,B,sen());
-  $('c').innerHTML=o;$('mon').textContent=`${S.s} ${S.s===1?'sobrecito':'sobrecitos'}`;tienda()}
+  $('c').innerHTML=o;if(fk)$('c').querySelector(fk)?.focus({preventScroll:true});
+  if(!quieto.matches)for(const id in DON){const a=ANT[id],b=DON[id];if(!a||a[0]===b[0]&&a[1]===b[1])continue;const p=(x,y)=>({transform:`translate(${x}px,${y}px) scale(${E})`}),alto=Math.min(a[1],b[1])-46,d=Math.hypot(a[0]-b[0],a[1]-b[1]);$('c').querySelector(`[data-g="${id}"]`)?.animate([p(...a),p((a[0]+b[0])/2,alto),p(...b)],{duration:Math.min(1500,500+d*2.4),easing:'ease-in-out'})}
+  $('mon').textContent=`${S.s} ${S.s===1?'sobrecito':'sobrecitos'}`;tienda()}
 function tienda(){$('t').innerHTML=COSAS.filter(c=>!c.mio||M).map(c=>{const y=hay(c.k),p=S.s>=c.p;return`<button data-k="${c.k}" class="${y?'ya':p?'si':''}" ${y?'disabled':''}>${c.n}<small>${y?'Ya está en la casa':p?`${c.p} sobrecitos`:`${c.p}, te faltan ${c.p-S.s}`}</small></button>`}).join('');
   $('yo').innerHTML=M?`<h2></h2><p>Vive acá desde que lo dibujaste.</p><a class="go" href="/mi-gato/">Cambiar su aspecto</a>`:`<h2>Falta un gato</h2><p>El tuyo. Elegí sus colores y su nombre, y se muda con los siete.</p><a class="go" href="/mi-gato/">Dibujar a tu gato</a>`;if(M)$('yo').firstChild.textContent=M.n;$('fn').hidden=!llena();const u=COSAS.filter(c=>!c.mio),y=u.filter(c=>hay(c.k)).length;$('pr').textContent=llena()?'La casa está completa.':`Tenés ${y} de ${u.length}. Cuando estén todas, pasa algo.`}
 const di=t=>$('d').textContent=t;
-$('t').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=COSAS.find(x=>x.k===b.dataset.k);if(hay(c.k))return;if(S.s<c.p){di(`Te faltan ${c.p-S.s} sobrecitos. Ganá una partida y volvé.`);V.tono(200,.15);return}S.s-=c.p;S.c.push(c.k);V.pon(KEY,S);V.fiesta();di(c.t);pinta();if(llena()&&!S.fin)setTimeout(final,1600);if(innerWidth<=820)$('c').scrollIntoView({behavior:'smooth',block:'start'})};
+$('t').onclick=e=>{const b=e.target.closest('button');if(!b)return;luego(12000);corta();const c=COSAS.find(x=>x.k===b.dataset.k);if(hay(c.k))return;if(S.s<c.p){di(`Te faltan ${c.p-S.s} sobrecitos. Ganá una partida y volvé.`);V.tono(200,.15);return}S.s-=c.p;S.c.push(c.k);V.pon(KEY,S);V.fiesta();di(c.t);pinta();if(llena()&&!S.fin)setTimeout(final,1600);if(innerWidth<=820)$('c').scrollIntoView({behavior:'smooth',block:'start'})};
 // Cuando la casa está completa, una noche de lluvia.
 const llena=()=>COSAS.every(c=>c.mio||hay(c.k));
 function noche(){const G2=(q,x,y,k,h)=>`<g transform="translate(${x} ${y}) scale(${k})">${h}</g>`;let ll='';for(let i=0;i<26;i++)ll+=`<path d="M${262+(i*53)%178} ${40+(i*37)%112}l-5 15"/>`;
@@ -92,12 +97,30 @@ function noche(){const G2=(q,x,y,k,h)=>`<g transform="translate(${x} ${y}) scale
   ${G2(0,206,212,.5,bollo('niebla'))}${G2(0,330,206,.5,bollo('pelusa'))}${G2(0,450,214,.5,bollo('tito'))}${G2(0,168,304,.68,bollo('mora'))}${G2(0,266,306,.68,bollo('carbon'))}${G2(0,372,304,.68,bollo('noqui'))}${G2(0,470,306,.68,bollo('fideo'))}${M?G2(0,322,386,.68,bollo(M)):''}<g fill="#f4edff" font-family="Lilita One,sans-serif"><text x="116" y="150" font-size="26">z</text><text x="136" y="122" font-size="36">z</text><text x="164" y="86" font-size="48">Z</text></g></svg>`}
 function final(){const d=V.caja('Un domingo de lluvia');d.classList.add('f','fin');d.insertAdjacentHTML('beforeend',noche());for(const t of['La casa ya tiene de todo. Hay un sillón, un almohadón, una caja y una hamaca, uno para cada gusto.','Y sin embargo, cuando empezó a llover, fueron llegando de a uno al mismo lugar. Primero Tito, con la manta. Después Fideo, que no dijo nada de los truenos.',`Mora juró que no estaba cómoda. Carbón le hizo un lugar. ${M?M.n+' se acomodó abajo, donde da el calorcito. ':''}Nadie rompió nada.`,'Niebla buscó su libreta, lo pensó un rato y no anotó nada. Hay cosas que no necesitan puntaje.'])d.append(V.nodo('p','',t));cierra(d);d.showModal();[392,330,294,262].forEach((f,i)=>V.tono(f,1.1,i*.5,f,'sine',.05));if(!S.fin){S.fin=1;V.pon(KEY,S)}}
 const FR={carbon:'Carbón abrió un ojo. Lo volvió a cerrar.',fideo:'¡Es una caja! ¡ES UNA CAJA!',mora:'Mora dice que el sillón es suyo desde 1998.',tito:'Tito va por la página cuatro de las instrucciones.',niebla:'Niebla vio pasar a la gata de enfrente. No la saludó.'};
-function toca(e){const q=e.target.closest('[data-g]'),k=e.target.closest('[data-o]')?.dataset.o;if(q)return ficha(q.dataset.g);if(!k)return;V.tono(500,.06);if(k==='heladera')return imanes();const c=COSAS.find(x=>x.k===k);
+// ---------- cosas que pasan solas ----------
+const A0=402,B0=732,ESC=[
+{si:()=>1,g:()=>({mora:[164,A0,sen('picaro')]}),t:()=>'Mora le contó un secreto a Niebla. Niebla ya lo sabía.'},
+{si:()=>1,g:()=>({fideo:[hay('almohadon')?500:496,(hay('almohadon')?712:B0)-34,dor]}),t:()=>'Fideo se durmió arriba de Carbón. Carbón hizo como que no lo notó.'},
+{si:()=>1,g:()=>({noqui:[102,520,sen('wow')]}),t:()=>'Ñoqui llegó arriba de la heladera. Ahora no sabe cómo bajar.'},
+{si:()=>1,g:()=>({tito:[hay('caja')?424:404,B0,sen()]}),t:()=>hay('caja')?'Tito midió la caja con Fideo adentro. Entra justo.':'Tito midió a Fideo. Dice que falta una caja.'},
+{si:()=>hay('sillon'),g:()=>({carbon:[462,352,dor],mora:[348,A0,sen('mal')]}),t:()=>'Carbón se quedó con el sillón. Mora está evaluando sus opciones.',f:'Mora recuperó el sillón. Nadie vio cómo.'},
+{si:()=>hay('florero')&&!roto,a:()=>{roto=1;V.tono(700,.4,0,180)},g:()=>({}),t:()=>'Pelusa tiró el florero. Fue sin querer, dice, mirándote.',f:'Tito lo pegó y le puso un cartel que dice «frágil». Pelusa lo leyó con interés.',z:()=>{roto=0},g2:()=>({tito:[404,B0,sen('mal')]})},
+{si:()=>hay('plato')&&lleno,g:()=>({fideo:[250,B0,sen('feliz')],noqui:[172,B0,sen('feliz')]}),t:()=>'Ñoqui dejó un bocado en el plato y se corrió. Fideo no preguntó nada.'},
+{si:()=>hay('tele'),a:()=>{canal=2},g:()=>({niebla:[582,A0,sen('wow')]}),t:()=>'Niebla vino a ver el puntito rojo. Por interés científico.',f:'Niebla volvió a su lugar. Pidió que no se comente.'},
+{si:()=>hay('lampara')&&luz,a:()=>{luz=false},g:()=>({}),t:()=>'Mora apagó la luz. Dice que así no se ven los pelos en el sillón.',z:()=>{luz=true},f:'Tito la prendió de nuevo. Estaba leyendo las instrucciones de la lámpara.'},
+{si:()=>M,g:()=>({mio:[437,B0,dor]}),t:()=>`${M.n} se durmió al lado de Carbón. Carbón le dejó un poco más de lugar.`},
+{si:()=>M&&hay('sillon'),g:()=>({mio:[392,350,sen('feliz')]}),t:()=>`${M.n} se sentó en el sillón. Mora no dijo nada. Eso ya es mucho.`}];
+let reloj=0,ult=-1;const luego=ms=>{clearTimeout(reloj);reloj=setTimeout(pasa,ms)};
+const corta=()=>{if(esc){esc.e.z?.();esc=null}};
+function pasa(){if(document.hidden||document.querySelector('dialog[open]'))return luego(4000);
+  if(esc){const e=esc.e;if(e.g2&&!esc.dos){e.z?.();esc={e:{...e,z:null},g:e.g2(),dos:1};pinta();di(e.f);return luego(6500)}corta();pinta();if(e.f&&!e.g2)di(e.f);return luego(9000)}
+  const L=ESC.map((e,i)=>i).filter(i=>i!==ult&&ESC[i].si());ult=L[Math.random()*L.length|0];const e=ESC[ult];e.a?.();esc={e,g:e.g()};pinta();di(e.t());luego(7500)}
+function toca(e){luego(12000);const q=e.target.closest('[data-g]'),k=e.target.closest('[data-o]')?.dataset.o;if(q)return ficha(q.dataset.g);if(!k)return;V.tono(500,.06);if(k==='heladera')return imanes();const c=COSAS.find(x=>x.k===k);
   if(k==='lampara'){luz=!luz;di(luz?'Con luz se ven mejor los pelos en el sillón.':'A oscuras, solo se ven los ojos de Carbón. Cerrados.')}
   else if(k==='tele'){canal=(canal+1)%3;di(['Canal de peces. Nadie parpadea.','Canal de ratones. Fideo se golpeó con la pantalla.','Canal del puntito rojo. Es el más visto.'][canal])}
   else if(k==='cuadro'){ret++;di('Cambió el retrato. Mora dice que ella pintó todos.')}
   else if(k==='plato'){lleno=1-lleno;di(lleno?'Plato lleno. Ñoqui te mira con amor.':'Duró cuatro segundos.')}
-  else if(k==='florero'){if(!roto){roto=1;di('Pelusa lo empujó. Tocá la casa y ponelo de nuevo, si tenés fe.');V.tono(700,.4,0,180);setTimeout(()=>{roto=0;pinta();di('Pusiste el florero de vuelta. Pelusa te agradece la oportunidad.')},3200)}}
+  else if(k==='florero'){if(!roto){corta();roto=1;di('Pelusa lo empujó. Tocá la casa y ponelo de nuevo, si tenés fe.');V.tono(700,.4,0,180);setTimeout(()=>{roto=0;pinta();di('Pusiste el florero de vuelta. Pelusa te agradece la oportunidad.')},3200)}}
   else di(FR[c.q]||c.t);pinta();$('c').querySelector(`[data-o="${k}"]`)?.focus({preventScroll:true})}
 $('c').onclick=toca;$('c').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toca(e)}};
 function ficha(id){V.tono(420,.08);if(id==='mio'){const d=V.caja(M.n);d.classList.add('f');d.insertAdjacentHTML('afterbegin',`<svg viewBox="-66 -66 132 132" aria-hidden="true">${cabeza(M,'feliz',g)}</svg>`);d.append(V.nodo('p','','Se mudó con los siete. Tito le prestó la manta la primera noche. Su historia la escribís vos.'));cierra(d);d.showModal();return}
@@ -105,7 +128,7 @@ function ficha(id){V.tono(420,.08);if(id==='mio'){const d=V.caja(M.n);d.classLis
   d.insertAdjacentHTML('beforeend',`<dl>${f.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`+f.h.map((h,i)=>w>=NEC[i]?`<h3>${['Cómo llegó','Lo que se sabe','Lo que no cuenta','El secreto'][i]}</h3><p>${h}</p>`:i&&w>=NEC[i-1]?`<p class="no">Falta ${['','','otra parte','el secreto'][i]||'más'}. ${NEC[i]-w>1?`Ganá ${NEC[i]-w} veces más`:'Ganá una vez más'} en <a href="/${f.j}/">${f.J}</a> para leer lo que sigue.</p>`:'').join(''));cierra(d);d.showModal();d.scrollTop=0}
 function imanes(){const d=V.caja('Imanes de la heladera');d.append(V.nodo('p','','Doce países. Los siete juran que fueron a todos. Nadie les vio nunca una valija.'));const u=V.nodo('div','ims');u.innerHTML=Imanes.L.map((m,i)=>`<div class="im"><svg viewBox="-3 -3 54 54" aria-hidden="true">${Imanes.svg(i)}</svg><div><b>${m.pais}</b><span>${m.nota}</span></div></div>`).join('');d.append(u);cierra(d);d.showModal();d.scrollTop=0}
 const cierra=d=>{const x=V.nodo('div','v-f'),b=V.nodo('button','v-b','Cerrar');b.onclick=()=>d.close();x.append(b);d.append(x)};
-$('lv').onclick=()=>V.llevar();$('fn').onclick=final;if(F)di(F.t);pinta();if(llena()&&!S.fin)setTimeout(final,900);
+$('lv').onclick=()=>V.llevar();$('fn').onclick=final;if(F)di(F.t);pinta();luego(5000);if(llena()&&!S.fin)setTimeout(final,900);window.escena=i=>{corta();ult=i;const e=ESC[i];if(!e.si())return 0;e.a?.();esc={e,g:e.g()};pinta();di(e.t());luego(1e6);return e.t()};
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',pinta);
 }
 </script></body></html>

@@ -55,3 +55,7 @@ Las fuentes están en `fuentes/` con licencia SIL Open Font License.
 - **Tu gato** (`mi-gato/`): un editor de colores y dibujo. Aparece en la casa, en Gato en la mesada y en el truco online. Se guarda en el navegador.
 - **Truco online:** el código está en `servidor/`, una función de Supabase que reparte, valida cada jugada y manda a cada jugador solo lo que puede ver. `node servidor/prueba.js` simula 60 partidos y revisa que no se filtren cartas.
 - **Fechas especiales:** están en `gatos.js`, en la función `fecha`.
+
+## Fuentes del sitio
+
+La carpeta `fuente/` tiene los originales con los que se arma lo que está publicado: los juegos sin la barra de arriba, la portada, la casa y lo compartido (`fuente/sitio/`), que no incluyen el servidor del truco, que está en `servidor/`. `fuente/armar.py` junta todo en `dist/`, saca las vistas previas con Chrome y revisa los enlaces. Antes de correrlo hay que ajustar la ruta `R` del principio y tener instalados Playwright, Pillow y las fuentes de `@fontsource`. Para cambiar algo, editá en `fuente/` y no en las carpetas publicadas, porque se pisan al armar.

@@ -3,11 +3,11 @@
 const juego=document.currentScript.dataset.juego||'',$=i=>document.getElementById(i),N=x=>x.toLocaleString('es-AR');
 const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},pon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const nodo=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const est=nodo('style');est.textContent=`.v-aviso{position:fixed;z-index:60;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,460px);background:#fff;color:#1f1238;border:4px solid #1f1238;border-radius:18px;padding:12px 18px;font:700 16px/1.35 Figtree,system-ui,sans-serif;box-shadow:0 6px 0 #1f123855}
+const est=nodo('style');est.textContent=`.v-aviso{position:fixed;z-index:60;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,460px);background:#fff;color:#1f1238;border:4px solid #1f1238;border-radius:18px;padding:12px 18px;font:700 16px/1.35 Figtree,system-ui,sans-serif;box-shadow:0 6px 0 #1f123855}
 .v-d{width:min(94vw,430px);max-height:88vh;overflow:auto;border:4px solid #1f1238;border-radius:22px;padding:20px;background:#fff;color:#1f1238;font:500 16px/1.45 Figtree,system-ui,sans-serif}.v-d::backdrop{background:#1f1238aa}.v-d h2{font:400 26px/1.1 "Lilita One",Figtree,sans-serif;margin:0 0 10px;color:#1f1238}.v-d p{margin:0 0 12px}
 .v-d ol{list-style:none;margin:0 0 14px;padding:0}.v-d li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:7px 10px;border-radius:10px;font-variant-numeric:tabular-nums}.v-d li:nth-child(odd){background:#f2ecff}.v-d li.yo{background:#ffd84a;font-weight:700}
 .v-d form{display:flex;gap:8px;margin:0 0 12px}.v-d input{flex:1;width:100%;min-height:44px;font:inherit;font-size:16px;color:#1f1238;background:#fff;border:3px solid #1f1238;border-radius:12px;padding:6px 12px}
-.v-b{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:#1f1238;color:#fff;cursor:pointer}.v-b.s{background:#1f12381f;color:#1f1238}.v-cod{font:400 38px/1.1 "Lilita One",monospace;letter-spacing:.06em;background:#ffd84a;border:3px solid #1f1238;border-radius:14px;text-align:center;padding:12px!important}.v-f{display:flex;gap:8px;flex-wrap:wrap}`;
+.v-b{font:700 16px Figtree,system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:#1f1238;color:#fff;cursor:pointer}.v-b.s{background:#1f12381f;color:#1f1238}.v-cod{font:400 38px/1.1 "Lilita One",monospace;letter-spacing:.06em;background:#ffd84a;border:3px solid #1f1238;border-radius:14px;text-align:center;padding:12px!important}.v-f{display:flex;gap:8px;flex-wrap:wrap}.v-ta{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 12px;border-radius:14px}.v-ta[hidden]{display:none}.v-inv{position:fixed;z-index:55;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(94vw,440px);display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;background:#fff;color:#1f1238;border:4px solid #1f1238;border-radius:20px;padding:12px 14px;font:500 16px/1.35 Figtree,system-ui,sans-serif;box-shadow:0 6px 0 #1f123855;box-sizing:border-box}.v-inv p{margin:0 0 10px;font-weight:700}.v-inv svg{width:72px}.v-inv a{text-decoration:none;display:inline-flex;align-items:center}`;
 document.head.append(est);
 let av=0;const aviso=(t,ms=4200)=>{document.querySelector('.v-aviso')?.remove();const e=nodo('div','v-aviso',t);e.setAttribute('role','status');(document.querySelector('dialog[open]')||document.body).append(e);clearTimeout(av);av=setTimeout(()=>e.remove(),ms)};
 
@@ -26,8 +26,8 @@ const avance=(c,clave,callado)=>{const a=lee('siete-vidas-album',{}),x=a[c]||(a[
 // ---------- sobrecitos y victorias ----------
 // Cada partida ganada suma para la casa. La misma caja, caso o nivel paga completo una sola vez.
 const gane=j=>lee('siete-vidas-gane',{})[j]||0;
-const pierde=()=>window.anotarVidas?.('p');
-const premio=(n,clave)=>{window.anotarVidas?.('t');const c=lee('siete-vidas-casa',{}),g=lee('siete-vidas-gane',{});c.v=c.v||[];const k=clave&&juego+':'+clave,rep=k&&c.v.includes(k);if(k&&!rep)c.v.push(k);const x=rep?1:n;c.s=(c.s||0)+x;if(!rep)g[juego]=(g[juego]||0)+1;pon('siete-vidas-casa',c);pon('siete-vidas-gane',g);setTimeout(()=>{if(!document.querySelector('.v-aviso'))aviso(`+${x} ${x>1?'sobrecitos':'sobrecito'} para la casa. Tenés ${c.s}.`,3200)},500)};
+const pierde=()=>{window.anotarVidas?.('p');invita()};
+const premio=(n,clave)=>{window.anotarVidas?.('t');invita();const c=lee('siete-vidas-casa',{}),g=lee('siete-vidas-gane',{});c.v=c.v||[];const k=clave&&juego+':'+clave,rep=k&&c.v.includes(k);if(k&&!rep)c.v.push(k);const x=rep?1:n;c.s=(c.s||0)+x;if(!rep)g[juego]=(g[juego]||0)+1;pon('siete-vidas-casa',c);pon('siete-vidas-gane',g);setTimeout(()=>{if(!document.querySelector('.v-aviso'))aviso(`+${x} ${x>1?'sobrecitos':'sobrecito'} para la casa. Tenés ${c.s}.`,3200)},500)};
 
 // ---------- desafíos ----------
 const q=new URLSearchParams(location.search),rc=q.get('reto')||'',rv=q.get('r')||'';
@@ -35,9 +35,35 @@ const reto=/^[A-Z0-9]{2,20}$/.test(rc)&&/^\d{1,5}$/.test(rv)?{c:rc,r:+rv}:null;
 if(q.has('reto'))try{history.replaceState(null,'',location.pathname)}catch{}
 const RES={siesta:r=>`en ${r/60|0}:${String(r%60).padStart(2,'0')}`,atun:r=>r?`con ${r} entre ayudas y errores`:'sin ayudas ni errores',mudanza:r=>r?`con ${r} ${r>1?'pistas':'pista'}`:'sin pistas',salto:r=>`en ${r} ${r>1?'saltos':'salto'}`};
 const comparo=(c,v)=>!reto||reto.c!==c?'':` Te desafiaron ${RES[juego](reto.r)}: ${v<reto.r?'¡ganaste!':v===reto.r?'empate.':'esta vez ganó la otra persona.'}`;
-const desafiar=async(b,_,c,v)=>{b=b.currentTarget||b;const url=`${location.origin}/${juego}/?reto=${c}&r=${v}`,text=`${document.title}: lo resolví ${RES[juego](v)}. ¿Te animás a la misma partida?`;
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Siete vidas',text,url})}catch(e){if(e.name!=='AbortError')copiar()}return}copiar();
-  async function copiar(){try{await navigator.clipboard.writeText(text+' '+url);aviso('Desafío copiado. Pegalo donde quieras.')}catch{const d=caja('Tu desafío');const i=nodo('input');i.value=url;i.readOnly=true;i.setAttribute('aria-label','Enlace del desafío');d.append(i);d.showModal();i.select()}}};
+const desafiar=(b,_,c,v)=>{const g={siesta:'niebla',atun:'fideo',mudanza:'tito',salto:'noqui'}[juego],nv=c[0]==='H'?'La partida del día':({atun:'Caso ',mudanza:'Caja ',salto:'Nivel '}[juego]&&/^C\d+$/.test(c)?{atun:'Caso ',mudanza:'Caja ',salto:'Nivel '}[juego]+(+c.slice(1)+1):'Partida '+c);tarjeta({gato:g,grande:GR[juego](v),linea:document.title,nota:nv,texto:`${document.title}: lo resolví ${RES[juego](v)}. ¿Te animás a la misma partida?`,url:`${location.origin}/${juego}/?reto=${c}&r=${v}`})};
+const GR={siesta:r=>`${r/60|0}:${String(r%60).padStart(2,'0')}`,atun:r=>r?`${r} ${r>1?'fallas':'falla'}`:'Sin fallas',mudanza:r=>r?`${r} ${r>1?'pistas':'pista'}`:'Sin pistas',salto:r=>`${r} ${r>1?'saltos':'salto'}`};
+
+// ---------- tarjeta para compartir ----------
+// Se dibuja en el navegador: no se sube ninguna imagen a ningún lado.
+const FONDO={siesta:'#ffc940',truco:'#5cc4c4',mesada:'#8fd0f5',mudanza:'#ff9478',atun:'#ff94b5',desayuno:'#ffa94d',salto:'#ff7d6e'};
+async function dibuja({gato,grande,linea,nota}){try{await Promise.all([document.fonts.load('400 90px "Lilita One"'),document.fonts.load('700 40px Figtree')])}catch{}
+  const G=window.Gatos,T='#1f1238',q=gato==='mio'?G.mio():gato,z=nodo('canvas');z.width=z.height=1080;const c=z.getContext('2d');c.fillStyle=FONDO[juego]||'#b7a4f7';c.fillRect(0,0,1080,1080);
+  c.fillStyle='#ffffff38';for(let i=0;i<9;i++)for(let k=0;k<9;k++)if((i+k)%2){const x=i*135,y=k*135;c.beginPath();c.ellipse(x,y+9,17,13,0,0,7);for(const a of[-17,0,17]){c.moveTo(x+a+7,y-13);c.ellipse(x+a,y-13+Math.abs(a)*.3,7,9,0,0,7)}c.fill()}
+  c.fillStyle='#fff';c.strokeStyle=T;c.lineWidth=12;c.beginPath();c.roundRect(60,560,960,400,56);c.fill();c.stroke();
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -196 220 200" width="880" height="800">${G.sentado(q,'feliz',G.fecha()?.g||'')}</svg>`,im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();c.drawImage(im,236,16,611,556);
+  c.textAlign='center';c.textBaseline='alphabetic';const t=(x,y,f,z0,max,col=T)=>{let k=z0;do{c.font=f.replace('#',k);k-=4}while(c.measureText(x).width>max&&k>20);c.fillStyle=col;c.fillText(x,540,y)};
+  t(nota,642,'700 #px Figtree,sans-serif',42,860,'#5b4a86');t(grande,798,'400 #px "Lilita One",sans-serif',168,860);t(linea,892,'700 #px Figtree,sans-serif',48,860);
+  t('Siete vidas, juegos de gatos',1030,'400 #px "Lilita One",sans-serif',46,900);return new Promise((s,n)=>z.toBlob(b=>b?s(b):n(),'image/png'))}
+async function tarjeta(o){const url=o.url||`${location.origin}/${juego}/`,text=o.texto+' '+url,d=caja('Para compartir'),im=nodo('img'),f=nodo('div','v-f'),p=nodo('p','','Dibujando…');im.alt=`${o.nota}. ${o.grande}. ${o.linea}`;im.hidden=true;im.className='v-ta';d.append(im,p,f);const ce=nodo('button','v-b s','Cerrar');ce.onclick=()=>d.close();
+  const li=nodo('button','v-b s','Copiar enlace');li.onclick=async()=>{try{await navigator.clipboard.writeText(text);aviso('Copiado. Pegalo donde quieras.')}catch{p.textContent=url}};f.append(li,ce);d.showModal();
+  let b;try{b=await dibuja(o)}catch{p.textContent='No pude dibujar la imagen, pero el enlace anda igual.';return}if(!d.isConnected)return;
+  const u=URL.createObjectURL(b),file=new File([b],'siete-vidas.png',{type:'image/png'});d.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(u),5000));im.src=u;im.hidden=false;p.textContent=o.url?'Con el enlace juegan exactamente la misma partida.':'Mandá la imagen con el enlace para que jueguen.';
+  const m=nodo('button','v-b');if(navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){m.textContent='Compartir';m.onclick=async()=>{try{await navigator.share({files:[file],text})}catch(e){if(e.name!=='AbortError')p.textContent='Este navegador no la quiso mandar. Mantené apretada la imagen para guardarla.'}}}
+  else{m.textContent='Descargar imagen';m.onclick=()=>{const a=nodo('a');a.href=u;a.download='siete-vidas.png';a.click()}}f.prepend(m)}
+
+// ---------- invitaciones ----------
+// Cada tres partidas terminadas, un gato te cuenta de un juego que probaste poco.
+const INV={siesta:['niebla','Niebla dice que hay una manta y siete lugares justos. Le falta alguien que la entienda.'],truco:['mora','Mora te vio jugar. Dice que al truco no le ganás.'],mesada:['pelusa','Pelusa vio una taza cerca del borde. Necesita un cómplice.'],mudanza:['tito','Tito tiene una caja a medio llenar y no le cierran las cuentas.'],atun:['fideo','¡Falta una lata de atún! ¡Fideo jura que no fue él!'],desayuno:['carbon','Son las siete, dice Carbón, y nadie sirvió el desayuno.'],salto:['noqui','Ñoqui lleva ciento doce saltos a la heladera. Dice que con vos llega.']};
+let fin=0,iv=0;const calla=()=>{clearTimeout(iv);document.querySelector('.v-inv')?.remove()};
+function invita(){if(!juego||!window.Gatos||++fin%3)return;const j=lee('siete-vidas-jugados',{}),g=lee('siete-vidas-gane',{}),h=new Date().toDateString(),y=lee('siete-vidas-invito',{}),L=Object.keys(INV).filter(k=>k!==juego&&y[k]!==h&&Math.max(j[k]||0,g[k]||0)<3).sort((a,b)=>Math.max(j[a]||0,g[a]||0)-Math.max(j[b]||0,g[b]||0)||Math.random()-.5);if(!L.length)return;calla();iv=setTimeout(()=>muestra(L[0],h),4300)}
+function muestra(k,h){if(document.querySelector('dialog[open]')){iv=setTimeout(()=>muestra(k,h),3000);return}const y=lee('siete-vidas-invito',{});y[k]=h;pon('siete-vidas-invito',y);document.querySelector('.v-aviso')?.remove();
+  const e=nodo('div','v-inv'),a=nodo('a','v-b','Ir'),x=nodo('button','v-b s','Ahora no');e.setAttribute('role','status');e.insertAdjacentHTML('afterbegin',`<svg viewBox="-48 -50 96 92" aria-hidden="true">${Gatos.cabeza(INV[k][0],'')}</svg>`);const t=nodo('div');t.append(nodo('p','',INV[k][1]));const f=nodo('div','v-f');a.href=`/${k}/`;x.onclick=calla;f.append(a,x);t.append(f);e.append(t);document.body.append(e);tono(660,.08);tono(880,.1,.09);iv=setTimeout(calla,14000)}
+addEventListener('partida',calla);
 if(reto&&RES[juego])addEventListener('load',()=>aviso(`Te desafiaron: alguien resolvió esta misma partida ${RES[juego](reto.r)}.`,7000));
 
 // ---------- récords ----------
@@ -54,7 +80,7 @@ async function record(puntos){const d=caja(puntos?'Tabla de récords':CON[juego]
   d.append(pie)}
 
 // ---------- llevarse el progreso ----------
-const MIAS=/^(siete-vidas-(jugador|sonido|album|casa|gane|mi-gato|apodo|ultimo|reglas-[a-z]+)|(siesta|mudanza|atun|desayuno|salto)-gatos-1|gato-mesada-1)$/;
+const MIAS=/^(siete-vidas-(jugador|sonido|album|casa|gane|mi-gato|apodo|ultimo|jugados|reglas-[a-z]+)|(siesta|mudanza|atun|desayuno|salto)-gatos-1|gato-mesada-1)$/;
 const junta=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MIAS.test(k))d[k]=localStorage.getItem(k)}}catch{}return d};
 const ERRC='No hay conexión. Probá de nuevo en un rato.';
 function llevar(){const d=caja('Llevate tu progreso'),p=nodo('p','','Te doy un código para seguir en otro teléfono o compu: la casa, tu gato, el álbum y los niveles. Dura 7 días.'),r=nodo('div'),f=nodo('div','v-f'),b=nodo('button','v-b','Crear mi código'),h=nodo('p','','¿Ya tenés uno?');h.style.margin='18px 0 6px';
@@ -69,6 +95,6 @@ async function traer(t){const c=String(t).toUpperCase().replace(/[^A-Z0-9]/g,'')
 
 // ---------- barra de cada juego ----------
 addEventListener('DOMContentLoaded',()=>{const n=$('v-bot');if(!n)return;const s=nodo('button','v-n'),t=()=>{s.textContent='Sonido: '+(son?'sí':'no');s.setAttribute('aria-pressed',son)};s.onclick=()=>{son=!son;pon('siete-vidas-sonido',son);t();tono(600)};t();if(CON[juego]){const r=nodo('button','v-n','Récords');r.onclick=()=>record(0);n.append(r)}n.append(s)});
-window.Vidas={premio,pierde,llevar,traer,gane,lee,pon,caja,nodo,get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,sesion,record,aviso};
+window.Vidas={tarjeta,premio,pierde,llevar,traer,gane,lee,pon,caja,nodo,get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,sesion,record,aviso};
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }

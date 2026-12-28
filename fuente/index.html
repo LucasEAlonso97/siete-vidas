@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siesta de gatos</title>
+<meta name="claude:search" content="Juego de lógica en español: acomodar gatos dormidos sobre una manta de retazos, uno por fila, columna y tela, sin que se toquen. Trae una partida diaria, partidas ilimitadas en cuatro dificultades, pistas explicadas, deshacer y códigos para compartir. Se ve como una manta colorida sobre un fondo amarillo de tarde. Género: puzzle de colocación tipo star battle o n reinas con zonas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Grandstander:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8c63f,#271536);--slat:light-dark(#ffd766,#301b42);--ink:light-dark(#2d1640,#fbeed2);--panel:light-dark(#fff6dc,#3a2350);--line:#2d1640;--btn:light-dark(#2d1640,#f8c63f);--btnt:light-dark(#fff6dc,#2d1640);--hot:#d9265c;--soft:light-dark(#f3dfa5,#4d3266)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:repeating-linear-gradient(168deg,var(--bg) 0 46px,var(--slat) 46px 78px)}
+h1,h2,.big{font-family:Grandstander,Figtree,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800}h2{font-size:21px}p{margin:0}
+button,input,summary{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--soft);font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button.main{background:var(--btn);color:var(--btnt)}
+button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:1120px;margin:auto;padding:20px max(16px,3vw) 40px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:20px 32px;align-items:start}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+#levels{display:flex;flex-wrap:wrap;gap:6px}
+#levels button{background:var(--panel)}#levels button[aria-pressed=true]{background:var(--btn)}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr);padding-top:14px}#levels{width:100%;flex-wrap:nowrap;gap:4px}#levels button{flex:auto;padding:8px 4px;font-size:14px}.bar{font-size:15px}.tools button{font-size:15px}}
+</style>
+<main>
+<header><h1>Siesta de gatos</h1><nav id="levels" aria-label="Elegir partida"></nav></header>
+<style>
+#play{max-width:82vh;width:100%;justify-self:center}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
+#clock{font-size:24px;font-variant-numeric:tabular-nums}
+#quilt{background:var(--hot);padding:clamp(8px,1.6vw,15px);border-radius:20px;box-shadow:0 12px 0 #2d164038;position:relative}
+#quilt::before{content:"";position:absolute;inset:4px;border:2px dashed #ffd9e4;border-radius:16px;pointer-events:none}
+#board{display:grid;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid var(--line);border-radius:7px;overflow:hidden;background:var(--line)}
+.c{appearance:none;aspect-ratio:1;min-height:0;padding:0;border-radius:0;border:0 solid var(--line);display:grid;place-items:center;position:relative;background-color:var(--f);background-size:25% 25%;background-clip:border-box;color:#2d1640}
+.c::after{content:"";position:absolute;inset:0;border:0 dashed #2d164030;border-width:0 1px 1px 0;pointer-events:none}
+.c:focus-visible{outline-offset:-4px;z-index:2}
+.c svg{width:100%;display:block;pointer-events:none}
+.c .cat{animation:plop .28s ease-out}.c.bad .cat{animation:shake .35s}
+.c.bad::before{content:"";position:absolute;inset:0;background:#d9265c80}
+.c.bad svg,.c .x{position:relative}
+.c .x{width:28%;opacity:.7}.c .x.auto{opacity:.2}
+.c.focus::before{content:"";position:absolute;inset:7%;border:3px solid #2d1640;border-radius:9px;background:#ffffff80}
+.c.target::before{content:"";position:absolute;inset:7%;border:4px solid #d9265c;border-radius:9px;background:#ffffffa6}
+@keyframes plop{from{transform:scale(.4)}70%{transform:scale(1.1)}}
+@keyframes shake{25%{transform:translateX(-6%)}50%{transform:translateX(6%)}75%{transform:translateX(-4%)}}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:24px}
+.tools button{background:var(--panel);padding:8px 4px}.tools .main{background:var(--btn)}
+</style>
+<section id="play" aria-label="Tablero">
+<div class="bar"><span id="label"></span><span id="count"></span><span id="clock">0:00</span></div>
+<div id="quilt"><div id="board" role="group" aria-label="Manta"></div></div>
+<div class="tools"><button id="undo">Deshacer</button><button id="redo">Rehacer</button><button id="reset">Limpiar</button><button id="hint" class="main">Pista</button></div>
+</section>
+<style>
+aside{display:grid;gap:14px}
+.card{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:12px}
+#msg{min-height:128px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+ul{margin:0;padding-left:20px}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#week button{padding:4px 0;min-height:60px;font-size:14px;display:grid;justify-items:center;align-content:center;background:none}
+#week button[aria-current=true]{background:var(--soft)}
+#week i{width:28px;height:28px;border-radius:50%;border:2px dashed currentColor;opacity:.45}#week svg{width:32px;height:28px}
+label.t{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}label.t input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+details.card:not([open]){padding-block:8px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+form{display:flex;gap:8px}form input{flex:1;width:100%;font-size:16px;border:2px solid var(--ink);border-radius:12px;background:transparent;padding:8px 12px;text-transform:uppercase}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}dt{font-size:14px}dd{margin:0;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+</style>
+<aside>
+<section class="card" id="msg" aria-live="polite"><h2 id="mt"></h2><p id="mp"></p><div class="row" id="mb"></div></section>
+<section class="card"><h2>Siestas de la semana</h2><div id="week"></div></section>
+<section class="card"><h2>Tus mejores tiempos</h2><dl id="best"></dl>
+<form id="cf"><input id="code" aria-label="Código de partida" placeholder="Código, ej. M4821" maxlength="9" autocomplete="off"><button class="main">Jugar</button></form></section>
+<details class="card"><summary>Opciones y controles</summary>
+<label class="t"><input type="checkbox" id="o-auto">Tachar solo lo que cada gato descarta</label>
+<label class="t"><input type="checkbox" id="o-pat">Estampados en las telas (ayuda si confundís colores)</label>
+<label class="t"><input type="checkbox" id="o-warn">Despertar a los gatos en conflicto</label>
+<ul><li>Un toque tacha, dos ponen un gato, tres vacían.</li><li>Arrastrá para tachar varias casillas.</li><li>Con mouse, el clic derecho pone un gato directo.</li><li>Con teclado: flechas, espacio para tachar, Enter para el gato, Z deshace, Y rehace, P pide pista.</li></ul></details>
+</aside>
+</main>
+<script id="engine">
+const FAB=['coral','celeste','verde','lila','amarilla','rosa','arena','blanca','turquesa','índigo'];
+const LV={F:{n:7,name:'Fácil',ok:g=>g.tier&&g.tier<=2},M:{n:8,name:'Media',ok:g=>g.hard>=1},D:{n:9,name:'Difícil',ok:g=>g.hard>=2},E:{n:10,name:'Experta',ok:g=>g.hard>=2}};
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,R){for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function side(n,i){const r=i/n|0,c=i%n,o=[];if(r)o.push(i-n);if(r<n-1)o.push(i+n);if(c)o.push(i-1);if(c<n-1)o.push(i+1);return o}
+// Todas las soluciones, hasta `limit`. Cada una es la columna del gato en cada fila.
+function solve(n,z,limit){const out=[],p=[];
+  (function go(r,cols,zs){if(r===n){out.push(p.slice());return}
+    for(let c=0;c<n&&out.length<limit;c++){const k=z[r*n+c];if(cols>>c&1||zs>>k&1||r&&Math.abs(p[r-1]-c)<2)continue;p[r]=c;go(r+1,cols|1<<c,zs|1<<k)}})(0,0,0);return out}
+function connected(n,z,k,skip){const s=[];for(let i=0;i<n*n;i++)if(z[i]===k&&i!==skip)s.push(i);if(!s.length)return false;
+  const seen=new Set([s[0]]),q=[s[0]];while(q.length)for(const j of side(n,q.pop()))if(z[j]===k&&j!==skip&&!seen.has(j)){seen.add(j);q.push(j)}return seen.size===s.length}
+function build(n,R){
+  let p;const place=r=>{if(r===n)return true;for(const c of shuffle([...Array(n).keys()],R)){if(p.includes(c)||r&&Math.abs(p[r-1]-c)<2)continue;p.push(c);if(place(r+1))return true;p.pop()}return false};
+  p=[];place(0);
+  const z=Array(n*n).fill(-1),w=shuffle([...Array(n).keys()],R).map(i=>.25+i/n*1.6);p.forEach((c,r)=>z[r*n+c]=r);
+  for(let left=n*n-n;left;){const i=R()*n*n|0;if(z[i]<0)continue;if(R()>w[z[i]]/1.9)continue;const f=side(n,i).filter(j=>z[j]<0);if(f.length){z[f[R()*f.length|0]]=z[i];left--}else if(!z.some((k,a)=>k>=0&&w[k]>.6&&side(n,a).some(j=>z[j]<0)))w.fill(1.9)}
+  // Mientras haya otra solución, mover una de sus casillas a la tela vecina.
+  for(let t=0;t<200;t++){const b=solve(n,z,2).find(s=>s.some((c,r)=>c!==p[r]));if(!b)return{n,z,sol:p.map((c,r)=>r*n+c)};
+    let moved=false;for(const r of shuffle([...Array(n).keys()],R)){if(b[r]===p[r])continue;const x=r*n+b[r],to=side(n,x).map(j=>z[j]).filter(k=>k!==z[x]);if(to.length&&connected(n,z,z[x],x)){z[x]=to[R()*to.length|0];moved=true;break}}
+    if(!moved)return null}
+  return null}
+function prep(L){const {n,z}=L,N=n*n,I=[...Array(n).keys()];
+  L.units=[...I.map(k=>({t:'fila',k,cells:I.map(c=>k*n+c)})),...I.map(k=>({t:'columna',k,cells:I.map(r=>r*n+k)})),...I.map(k=>({t:'tela',k,cells:[...Array(N).keys()].filter(i=>z[i]===k)}))];
+  L.att=[...Array(N).keys()].map(i=>{const s=new Set();for(let j=0;j<N;j++){const a=(i/n|0)-(j/n|0),b=i%n-j%n;if(j!==i&&(!a||!b||z[i]===z[j]||Math.abs(a)<2&&Math.abs(b)<2))s.add(j)}return s});return L}
+const nm=u=>'la '+u.t+' '+(u.t==='tela'?FAB[u.k]:u.k+1);
+const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+function* combos(a,k,s=0){if(!k){yield[];return}for(let i=s;i<=a.length-k;i++)for(const c of combos(a,k-1,i+1))yield[a[i],...c]}
+// Próxima deducción posible. can[i]: la casilla todavía admite gato; cats: gatos puestos.
+function step(L,can,cats){const act=L.units.filter(u=>!u.cells.some(i=>cats.has(i))).map(u=>({...u,o:u.cells.filter(i=>can[i])}));
+  for(const u of act)if(!u.o.length)return{tier:0,dead:u};
+  for(const u of act)if(u.o.length===1)return{tier:1,place:u.o[0],focus:u.cells,why:`En ${nm(u)} queda una sola casilla libre: ahí va un gato.`};
+  const of=t=>act.filter(u=>u.t===t),n=L.n,key={fila:i=>i/n|0,columna:i=>i%n,tela:i=>L.z[i]};
+  const pairs=[['tela','fila'],['tela','columna'],['fila','tela'],['columna','tela']];
+  for(const[a,b]of pairs)for(const u of of(a)){const ks=new Set(u.o.map(key[b]));if(ks.size>1)continue;const v=act.find(x=>x.t===b&&ks.has(x.k)),rm=v.o.filter(i=>!u.o.includes(i));
+    if(rm.length)return{tier:2,remove:rm,focus:u.o,why:`Todo lo que le queda a ${nm(u)} cae dentro de ${nm(v)}. El gato de ${nm(v)} sale de ahí, así que el resto se tacha.`}}
+  for(const u of [...act].sort((x,y)=>x.o.length-y.o.length)){const rm=[...L.att[u.o[0]]].filter(i=>can[i]&&!u.o.includes(i)&&u.o.every(j=>L.att[j].has(i)));
+    if(rm.length)return{tier:2,remove:rm,focus:u.o,why:`Un gato en ${rm.length>1?'cualquiera de las casillas marcadas':'la casilla marcada'} dejaría a ${nm(u)} sin lugar. Se ${rm.length>1?'tachan':'tacha'}.`}}
+  for(let k=2;k<=4;k++)for(const[a,b]of pairs)for(const g of combos(of(a).filter(u=>new Set(u.o.map(key[b])).size<=k),k)){const inn=g.flatMap(u=>u.o),ks=new Set(inn.map(key[b]));if(ks.size!==k)continue;
+    const vs=act.filter(x=>x.t===b&&ks.has(x.k)),rm=vs.flatMap(v=>v.o).filter(i=>!inn.includes(i));
+    if(rm.length)return{tier:3,remove:rm,focus:inn,why:`${lst(g.map(nm)).replace(/^l/,'L')} solo tienen lugar en ${lst(vs.map(nm))}. Son ${k} gatos para ${k} lugares: los ocupan todos y lo demás se tacha.`}}
+  return null}
+function open(L,cats){const can=Array(L.n*L.n).fill(true);for(const c of cats){can[c]=false;for(const j of L.att[c])can[j]=false}return can}
+function grade(L){const cats=new Set(),can=open(L,cats);let tier=0,hard=0;
+  while(cats.size<L.n){const s=step(L,can,cats);if(!s||!s.tier)return{tier:0,hard:0};tier=Math.max(tier,s.tier);if(s.tier===3)hard++;
+    if(s.remove)s.remove.forEach(i=>can[i]=false);else{cats.add(s.place);can[s.place]=false;L.att[s.place].forEach(i=>can[i]=false)}}
+  return{tier,hard}}
+// Determinista: el mismo código da siempre la misma manta.
+function make(lv,seed){const R=rng(Math.imul(seed,2654435761)^lv.charCodeAt(0)*7919);let best=null,bs=-1;
+  for(let t=0;t<400;t++){const L=build(LV[lv].n,R);if(!L)continue;prep(L);const g=grade(L);if(!g.tier)continue;L.g=g;if(LV[lv].ok(g))return L;
+    const s=lv==='F'?9-g.hard:g.hard;if(s>bs){bs=s;best=L}if(t>150&&best)break}
+  return best}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='siesta-gatos-1',E=document.createElement.bind(document);
+const COL=['#ffc9bd','#c3e6fa','#cbeccf','#ded0f8','#fff0bd','#fcd6e8','#eadcc6','#fbfaf6','#a9dcd6','#c3cbf2'];
+const k='#2d164012',PAT=[`radial-gradient(circle,${k} 24%,#0000 26%)`,`linear-gradient(90deg,${k} 40%,#0000 40%)`,`linear-gradient(45deg,${k} 25%,#0000 25% 50%,${k} 50% 75%,#0000 75%)`,`linear-gradient(${k} 40%,#0000 40%)`,`linear-gradient(${k} 50%,#0000 50%),linear-gradient(90deg,${k} 50%,#0000 50%)`,`radial-gradient(circle,#0000 28%,${k} 30% 46%,#0000 48%)`,`linear-gradient(-45deg,${k} 25%,#0000 25% 50%,${k} 50% 75%,#0000 75%)`,'none',`conic-gradient(${k} 25%,#0000 0 50%,${k} 0 75%,#0000 0)`,`linear-gradient(${k} 16%,#0000 16%),linear-gradient(90deg,${k} 16%,#0000 16%)`];
+// Mora, Tito, Pelusa, Carbón, Fideo, Niebla y Ñoqui
+const COAT=[['#5b4a86','#3d2f63','#a08fd0'],['#f59a3e','#c96d1b','#ffe0b3'],['#fff7ea','#d9cbb8','#ffb199'],['#454154','#2b2836','#7d7893'],['#ffe39a','#d9ab45','#fffaf0'],['#6f86a8','#48597a','#b9c8de'],['#f3d9c9','#c99a80','#ffffff']];
+// Qué gato va en cada tela, para que siempre contraste. Las siete primeras no se repiten.
+const DUO=[5,1,6,4,3,0,2,1,4,2];
+const cat=(z,up)=>{const i=DUO[z%10],[a,b,c]=COAT[i],s='stroke="#2d1640" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"',e=[0,3,5].includes(i)?'#fff6dc':'#2d1640';
+return`<svg class="cat" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="52" cy="86" rx="40" ry="8" fill="#2d164030"/><path d="M14 62C10 34 34 18 58 21c24 3 36 24 32 43-4 17-22 23-42 22C28 86 16 80 14 62ZM88 58c5 20-14 31-36 29M13 55 15 32l14 9c5-2 11-2 16 0l14-8 1 23" fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 62C10 34 34 18 58 21c24 3 36 24 32 43-4 17-22 23-42 22C28 86 16 80 14 62Z" fill="${a}" ${s}/><path d="M60 22c10 3 13 12 9 21-9 0-17-8-17-21Z" fill="${c}"/><path d="M78 34l9 7M83 47l7 3" stroke="${b}" stroke-width="5" stroke-linecap="round"/><path d="M88 58c5 20-14 31-36 29-9-1-9-12 0-12 13 1 22-4 23-15" fill="${b}" ${s}/><path d="M13 55 15 32l14 9c5-2 11-2 16 0l14-8 1 23c1 14-10 22-23 22S13 69 13 55Z" fill="${a}" ${s}/><path d="M19 38l6 5-6 4ZM55 39l-6 4 6 4Z" fill="#f58aa5"/><path d="M29 41c5-2 11-2 16 0l-8 10Z" fill="${c}"/>${up?`<g fill="#fff" ${s}><circle cx="26" cy="56" r="7"/><circle cx="48" cy="56" r="7"/></g><circle cx="27" cy="57" r="3" fill="#2d1640"/><circle cx="47" cy="57" r="3" fill="#2d1640"/><path d="M32 71q5-6 10 0" fill="none" stroke="${e}" stroke-width="3" stroke-linecap="round"/>`:`<path d="M20 56q6 6 11 0M43 56q6 6 11 0M32 67q3 3 5 0 2 3 5 0" fill="none" stroke="${e}" stroke-width="3" stroke-linecap="round"/>`}<path d="M34 62h6l-3 4Z" fill="#f0567f"/></svg>`};
+const X=a=>`<svg class="x${a?' auto':''}" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
+let S={o:{auto:true,pat:true,warn:true},games:{},hist:{},best:{},cur:''};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.games)S={...S,...d,o:{...S.o,...d.o}}}catch{}};
+const save=()=>{S.games[code]={g:g.join(''),t,hints,done};const ks=Object.keys(S.games);if(ks.length>40)delete S.games[ks.find(x=>x!==code)];S.cur=code;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let L,code='',lv,g,t=0,hints=0,done=false,run=false,H=[],hi=0,cells=[],tip=null,cur=0,shown=[];
+const two=x=>String(x).padStart(2,'0'),dc=d=>'H'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate()),back=x=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-x);return d};
+const fmt=s=>(s/60|0)+':'+two(s%60);
+const dayOf=c=>new Date(+c.slice(1,5),+c.slice(5,7)-1,+c.slice(7),12);
+// Desde el 28/12/2026 el domingo es media y la experta pasa al sábado.
+const levelOf=c=>c[0]==='H'?(c<'H20261228'?'EFFMMDD':'MFFMMDE')[dayOf(c).getDay()]:c[0];
+const valid=c=>/^[FMDE]\d{1,6}$/.test(c)||/^H\d{8}$/.test(c)&&dc(dayOf(c))===c&&c<=dc(new Date());
+const catsOf=()=>new Set(g.flatMap((v,i)=>v===2?[i]:[]));
+
+function start(c){code=c;lv=levelOf(c);L=make(lv,+c.slice(1));const N=L.n*L.n,s0=S.games[c],s=s0&&s0.g.length===N?s0:null;
+  g=s&&s.g.length===N?[...s.g].map(Number):Array(N).fill(0);t=s?.t||0;hints=s?.hints||0;done=!!s?.done;run=t>0&&!done;H=[g.join('')];hi=0;cur=0;tip=null;
+  const B=$('board');B.style.gridTemplateColumns=`repeat(${L.n},minmax(0,1fr))`;B.innerHTML='';shown=[];
+  cells=L.z.map((q,i)=>{const b=E('button'),n=L.n;b.className='c';b.dataset.i=i;b.tabIndex=i?-1:0;b.style.setProperty('--f',COL[q]);
+    b.style.borderRightWidth=i%n<n-1&&L.z[i+1]!==q?'3px':0;b.style.borderBottomWidth=i<N-n&&L.z[i+n]!==q?'3px':0;B.append(b);return b});
+  skin();draw();if(done)won();else intro();save();week()}
+function skin(){cells.forEach((b,i)=>b.style.backgroundImage=S.o.pat?PAT[L.z[i]]:'none')}
+function clashes(cs){const bad=new Set();for(const a of cs)for(const b of cs)if(L.att[a].has(b))bad.add(a);return bad}
+function draw(){const cs=catsOf(),ex=open(L,cs),bad=clashes(cs);
+  cells.forEach((b,i)=>{const w=S.o.warn&&bad.has(i),au=S.o.auto&&!g[i]&&!ex[i],st=g[i]===2?(w?'w':'c'):g[i]?'x':au?'a':'';
+    if(shown[i]!==st){shown[i]=st;b.innerHTML=st==='w'||st==='c'?cat(L.z[i],w):st?X(st==='a'):''}
+    b.className='c'+(w?' bad':'')+(tip?.target?.includes(i)?' target':tip?.focus?.includes(i)?' focus':'');
+    b.setAttribute('aria-label',`Fila ${(i/L.n|0)+1}, columna ${i%L.n+1}, tela ${FAB[L.z[i]]}: ${g[i]===2?(w?'gato en conflicto':'gato'):st?'tachada':'vacía'}`)});
+  $('count').textContent=`${cs.size}/${L.n} gatos`;$('clock').textContent=fmt(t);
+  $('undo').disabled=done||hi<1;$('redo').disabled=done||hi>=H.length-1;$('hint').disabled=done;$('reset').disabled=!g.some(Boolean);
+  $('label').textContent=code[0]==='H'?`Del día ${+code.slice(7)}/${+code.slice(5,7)}, ${LV[lv].name.toLowerCase()}`:`${LV[lv].name}, ${code}`;
+  document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(code[0]==='H'?(code===dc(new Date())?'H':''):lv)))}
+function say(h,p,bs=[]){$('mt').textContent=h;$('mp').textContent=p;$('mb').replaceChildren(...bs.map(([x,f,m])=>{const b=E('button');b.textContent=x;if(m)b.className='main';b.onclick=()=>f(b);return b}))}
+function intro(){say('Que duerman todos',`Poné un gato en cada fila, en cada columna y en cada tela. No pueden tocarse, ni siquiera en diagonal. El reloj arranca con tu primera jugada.`)}
+function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}if(!run&&!t)window.partida?.((code[0]==='H'?'H':'')+lv,LV[lv].name.toLowerCase());window.Vidas?.tono(480,.05);run=true;after()}
+function after(){const cs=catsOf(),bad=clashes(cs);if(cs.size===L.n&&!bad.size&&!done){done=true;run=false;tip=null;
+    if(code[0]==='H'&&!S.hist[code])S.hist[code]=code===dc(new Date())?1:2;
+    if(!hints&&(!S.best[lv]||t<S.best[lv]))S.best[lv]=t;window.Vidas?.fiesta();window.Vidas?.premio({F:3,M:4,D:5,E:6}[lv],code);window.Vidas?.vibra([40,50,90]);if(!hints&&'DE'.includes(lv))window.Vidas?.avance('niebla',code);draw();won();week()}
+  else{draw();if(S.o.warn&&bad.size){const[a,b]=[...bad].flatMap(x=>[...bad].filter(y=>L.att[x].has(y)).map(y=>[x,y]))[0],n=L.n;
+      window.Vidas?.tono(620,.4,0,330,'sawtooth',.05);window.Vidas?.vibra(60);say('¡Se despertaron!','Hay dos gatos '+((a/n|0)===(b/n|0)?'en la fila '+((a/n|0)+1):a%n===b%n?'en la columna '+(a%n+1):L.z[a]===L.z[b]?'en la tela '+FAB[L.z[a]]:'tocándose')+'.')}
+    else if(!tip)intro()}
+  save()}
+function won(){const me=code;say('Todos duermen',`Terminaste en ${fmt(t)}${hints?` con ${hints} ${hints>1?'pistas':'pista'}`:' y sin pistas'}. ${code[0]==='H'?'':`Pasale el código ${code} a alguien para que juegue la misma manta.`}${window.Vidas?.comparo(me,t)||''}`,[['Otra manta',()=>start(fresh(code[0]==='H'?'M':lv)),1],...(window.Vidas?[['Desafiar a alguien',b=>Vidas.desafiar(b,'siesta',me,t)]]:[]),['Copiar resultado',async b=>{const x=`Siesta de gatos ${me[0]==='H'?`del ${+me.slice(7)}/${+me.slice(5,7)}`:me} (${LV[lv].name.toLowerCase()}): ${fmt(t)}, ${hints?hints+(hints>1?' pistas':' pista'):'sin pistas'}`;try{await navigator.clipboard.writeText(x);b.textContent='Copiado'}catch{$('mp').textContent=x}}]])}
+const fresh=l=>l+(1000+Math.random()*9000|0);
+function clearTip(){if(tip){tip=null}}
+function set(i,v){g[i]=v}
+function tap(i){if(done)return;clearTip();const au=S.o.auto&&!g[i]&&!open(L,catsOf())[i];set(i,g[i]===2?0:g[i]===1||au?2:1);commit()}
+function put(i,v){if(done)return;clearTip();set(i,g[i]===v?0:v);commit()}
+function go(d){if(done||!H[hi+d])return;hi+=d;g=[...H[hi]].map(Number);clearTip();after()}
+function hint(){if(done)return;const cs=catsOf(),sol=new Set(L.sol),apply=(txt,f)=>[[txt,()=>{f();tip=null;commit()},1]];
+  hints++;run=true;const wrong=[...cs].filter(i=>!sol.has(i)),wx=L.sol.filter(i=>g[i]===1);
+  if(wrong.length){tip={target:wrong.slice(0,1)};draw();say('Este gato no va acá','Con él en ese lugar, la manta no se puede completar.',apply('Sacarlo',()=>set(wrong[0],0)))}
+  else if(wx.length){tip={target:[wx[0]]};draw();say('Tachaste de más','Esta casilla todavía puede tener un gato.',apply('Destachar',()=>set(wx[0],0)))}
+  else{const can=open(L,cs).map((v,i)=>v&&g[i]!==1),s=step(L,can,cs);if(!s||!s.tier)return;
+    const tg=s.remove||[s.place];tip={target:tg,focus:s.focus};draw();say(['','Lugar único','Descarte','Conjunto cerrado'][s.tier],s.why,apply(s.remove?'Tachar':'Poner el gato',()=>tg.forEach(i=>set(i,s.remove?1:2))))}
+  save();if(innerWidth<=680)$('msg').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function week(){
+  $('week').innerHTML=[6,5,4,3,2,1,0].map(x=>{const d=back(x),c=dc(d),y=S.hist[c];return`<button data-c="${c}" aria-current="${c===code}" aria-label="Siesta del ${d.getDate()}/${d.getMonth()+1}${y?', resuelta':''}">${y?cat(x):'<i></i>'}${x?['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]:'hoy'}</button>`}).join('');
+  $('best').innerHTML=Object.keys(LV).map(x=>`<div><dt>${LV[x].name}</dt><dd>${S.best[x]?fmt(S.best[x]):'–'}</dd></div>`).join('')}
+
+$('levels').innerHTML=[['H','Del día'],...Object.entries(LV).map(([a,b])=>[a,b.name])].map(([a,b])=>`<button data-l="${a}">${b}</button>`).join('');
+$('levels').onclick=e=>{const l=e.target.dataset.l;if(l)start(l==='H'?dc(new Date()):fresh(l))};
+$('week').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.c)};
+$('cf').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(valid(c)){$('code').value='';start(c)}else say('No encuentro esa manta','El código es una letra (F, M, D o E) seguida de números, por ejemplo M4821.')};
+$('undo').onclick=()=>go(-1);$('redo').onclick=()=>go(1);$('hint').onclick=hint;
+$('reset').onclick=()=>{g.fill(0);if(done){done=false;t=0;hints=0;H=[g.join('')];hi=0;run=false;draw();intro();save()}else{tip=null;commit()}};
+const B=$('board');let dr=null;
+const at=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.c');return c?+c.dataset.i:-1};
+B.onpointerdown=e=>{const i=at(e);if(i<0||done||dr)return;if(e.button===2){put(i,2);return}if(e.button)return;dr={i,id:e.pointerId,v:g[i]===1?0:1,mv:false};try{B.setPointerCapture(e.pointerId)}catch{}};
+B.onpointermove=e=>{if(!dr||e.pointerId!==dr.id)return;const i=at(e);if(i<0||!dr.mv&&i===dr.i)return;const p=j=>{if(g[j]===1-dr.v)set(j,dr.v)};if(!dr.mv){dr.mv=true;clearTip();p(dr.i)}p(i);draw()};
+B.onpointerup=e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;focus(d.i,true);d.mv?commit():tap(d.i)};
+B.onpointercancel=()=>{if(dr?.mv)commit();dr=null};
+B.oncontextmenu=e=>e.preventDefault();
+function focus(i,quiet){cells[cur].tabIndex=-1;cur=i;cells[i].tabIndex=0;cells[i].focus({preventScroll:true,focusVisible:!quiet})}
+B.onfocusin=e=>{const i=e.target.dataset.i;if(i!=null)cur=+i};
+B.onkeydown=e=>{const n=L.n,r=cur/n|0,c=cur%n,m={ArrowUp:r&&-n,ArrowDown:r<n-1&&n,ArrowLeft:c&&-1,ArrowRight:c<n-1&&1};
+  if(e.key in m){e.preventDefault();if(m[e.key])focus(cur+m[e.key])}else if(e.key===' '){e.preventDefault();put(cur,1)}else if(e.key==='Enter'){e.preventDefault();put(cur,2)}};
+addEventListener('keydown',e=>{if(e.target.matches('input')||e.altKey)return;const q=e.key.toLowerCase();if(q==='z'){e.preventDefault();go(e.shiftKey?1:-1)}else if(q==='y'){e.preventDefault();go(1)}else if(q==='p'&&!e.ctrlKey&&!e.metaKey)hint()});
+setInterval(()=>{if(run&&!done&&!document.hidden){t++;$('clock').textContent=fmt(t);if(t%5===0)save()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&L)save()});
+const boot=d=>{load();if(d?.S)S=d.S;for(const x of['auto','pat','warn']){$('o-'+x).checked=S.o[x];$('o-'+x).onchange=e=>{S.o[x]=e.target.checked;skin();draw();save()}}
+  const c=S.cur,R=window.Vidas?.reto;
+  // Quien entra por primera vez arranca con una manta fácil, no con la del día.
+  if(!c&&!R&&!Object.keys(S.games).length){start('F1007');say('Tu primera manta','Siete gatos, siete telas. Es fácil, para agarrarle la mano. La partida del día te espera arriba, cuando quieras.');return}
+  start(R&&valid(R.c)?R.c:c&&valid(c)&&!S.games[c]?.done&&(c[0]!=='H'||c===dc(new Date()))?c:dc(new Date()))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{save();return{S}});hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body></html>
