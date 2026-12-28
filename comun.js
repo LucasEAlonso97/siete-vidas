@@ -23,6 +23,11 @@ const van=c=>{const a=lee('siete-vidas-album',{})[c]||{};return Math.min(ALBUM[c
 // clave: para no contar dos veces lo mismo. Sin clave, suma uno.
 const avance=(c,clave,callado)=>{const a=lee('siete-vidas-album',{}),x=a[c]||(a[c]={}),L=ALBUM[c],antes=van(c);if(antes>=L.g)return;if(clave==null)x.n=(x.n||0)+1;else{x.k=x.k||[];if(x.k.includes(clave))return;x.k.push(clave)}pon('siete-vidas-album',a);if(van(c)>=L.g&&!callado){setTimeout(()=>{aviso(`¡${L.n} ya está en tu álbum! Pasá a verlo en la portada.`,6000);tono(880,.14);tono(1320,.25,.12);vibra([60,60,120])},900)}};
 
+// ---------- sobrecitos y victorias ----------
+// Cada partida ganada suma para la casa. La misma caja, caso o nivel paga completo una sola vez.
+const gane=j=>lee('siete-vidas-gane',{})[j]||0;
+const premio=(n,clave)=>{const c=lee('siete-vidas-casa',{}),g=lee('siete-vidas-gane',{});c.v=c.v||[];const k=clave&&juego+':'+clave,rep=k&&c.v.includes(k);if(k&&!rep)c.v.push(k);const x=rep?1:n;c.s=(c.s||0)+x;if(!rep)g[juego]=(g[juego]||0)+1;pon('siete-vidas-casa',c);pon('siete-vidas-gane',g);setTimeout(()=>{if(!document.querySelector('.v-aviso'))aviso(`+${x} ${x>1?'sobrecitos':'sobrecito'} para la casa. Tenés ${c.s}.`,3200)},500)};
+
 // ---------- desafíos ----------
 const q=new URLSearchParams(location.search),rc=q.get('reto')||'',rv=q.get('r')||'';
 const reto=/^[A-Z0-9]{2,20}$/.test(rc)&&/^\d{1,5}$/.test(rv)?{c:rc,r:+rv}:null;
@@ -49,6 +54,6 @@ async function record(puntos){const d=caja(puntos?'Tabla de récords':CON[juego]
 
 // ---------- barra de cada juego ----------
 addEventListener('DOMContentLoaded',()=>{const n=$('v-bot');if(!n)return;const s=nodo('button','v-n'),t=()=>{s.textContent='Sonido: '+(son?'sí':'no');s.setAttribute('aria-pressed',son)};s.onclick=()=>{son=!son;pon('siete-vidas-sonido',son);t();tono(600)};t();if(CON[juego]){const r=nodo('button','v-n','Récords');r.onclick=()=>record(0);n.append(r)}n.append(s)});
-window.Vidas={get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,sesion,record,aviso};
+window.Vidas={premio,gane,lee,pon,caja,nodo,get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,sesion,record,aviso};
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }

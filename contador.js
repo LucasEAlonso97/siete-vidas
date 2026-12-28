@@ -7,6 +7,10 @@ const nuevo=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15
 let yo;try{yo=localStorage.getItem('siete-vidas-jugador');if(!/^[0-9a-f-]{36}$/.test(yo||''))localStorage.setItem('siete-vidas-jugador',yo=nuevo())}catch{yo=yo||nuevo()}
 const pedir=(f,d)=>fetch(URL_+f,{method:'POST',keepalive:true,headers:{apikey:CLAVE,'Content-Type':'application/json'},body:JSON.stringify(d)}).then(r=>{if(!r.ok)throw Error(r.status);return r.status===204?null:r.json()});
 window.pedirVidas=(f,d)=>local&&!window.contarLocal?Promise.reject(Error('local')):pedir(f,{p_jugador:yo,...d});
+// Truco online: el servidor reparte y manda a cada jugador solo lo que puede ver.
+const red=!local||window.contarLocal;
+window.mesaVidas=o=>red?fetch(URL_.replace('rest/v1/rpc/','functions/v1/truco'),{method:'POST',headers:{apikey:CLAVE,'Content-Type':'application/json'},body:JSON.stringify({jugador:yo,...o})}).then(async r=>({st:r.status,...await r.json()})):Promise.reject(Error('local'));
+window.versionMesa=id=>pedir('mesa_version',{p_id:id});
 window.partidas=async()=>{const[juegos,jugadores]=await Promise.all([pedir('resumen_partidas',{p_jugador:yo}),pedir('total_jugadores',{})]);return{juegos,jugadores}};
 if(juego){
   let total=null,mias=0;const N=x=>x.toLocaleString('es-AR');

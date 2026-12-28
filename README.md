@@ -48,3 +48,10 @@ y abrí `http://localhost:8000`.
 - **Récords:** Gato en la mesada y el modo sin fin de Las siete de la mañana. El servidor abre cada partida y rechaza puntajes imposibles para el tiempo jugado.
 
 Las fuentes están en `fuentes/` con licencia SIL Open Font License.
+
+## La casa, tu gato y el truco online
+
+- **La casa** (`casa/`): se compra con los sobrecitos que se ganan jugando. Tocando a cada gato se lee su historia, que se abre a medida que ganás en su juego.
+- **Tu gato** (`mi-gato/`): un editor de colores y dibujo. Aparece en la casa, en Gato en la mesada y en el truco online. Se guarda en el navegador.
+- **Truco online:** el código está en `servidor/`, una función de Supabase que reparte, valida cada jugada y manda a cada jugador solo lo que puede ver. `node servidor/prueba.js` simula 60 partidos y revisa que no se filtren cartas.
+- **Fechas especiales:** están en `gatos.js`, en la función `fecha`.
