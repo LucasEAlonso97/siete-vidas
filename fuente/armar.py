@@ -2,7 +2,7 @@
 import os,re,shutil,glob,sys
 from playwright.sync_api import sync_playwright as P
 R='/home/claude/siesta';D=R+'/dist';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/img')
-J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','mudanza':R+'/mudanza/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html'}
+J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','mudanza':R+'/mudanza/index.html','mudanza/clasica':R+'/mudanza/clasica/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html'}
 CAB='''<link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icono-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,7 +13,8 @@ def fuentes(s):return re.sub(r'<link rel="stylesheet" href="https://fonts.google
 NAV='''<style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.casa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}.casa span{font-size:15px;margin-right:4px}#v-bot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:flex-end}@media(max-width:560px){.v-n{padding:6px 7px!important;font-size:13px!important}#v-bot{gap:4px 5px!important}.casa a{font-size:15px;gap:5px!important}}.v-n{font-size:15px;min-height:40px;padding:6px 12px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit}main #snd{display:none!important}@media(max-width:560px){.casa{gap:0 8px}#v-bot{flex:1}#partidas{width:100%;order:9;text-align:right;font-size:14px}}.casa a{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:inherit;text-decoration:none}.casa a:hover{text-decoration:underline}.casa svg{width:24px;height:24px}@media(hover:none) and (max-width:820px){.casa{padding-top:20px}}@media(display-mode:standalone) and (hover:none){.casa{padding-top:34px}}</style><nav class="casa"><a href="/"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M8 34 6 6l16 11h20L58 6l-2 28c2 16-10 24-24 24S6 50 8 34Z"/></svg>Siete vidas</a><div id="v-bot"><span id="partidas"></span></div></nav>'''
 for k,p in J.items():
     s=open(p).read();d=re.search(r'<meta name="claude:search" content="([^"]*)">\n?',s);s=s.replace(d[0],'<meta name="description" content="%s">\n'%d[1].split('. ')[0])
-    s=s.replace('</head><body>','</head><body>'+NAV+f'<script src="/contador.js" data-juego="{k}"></script><script src="/comun.js" data-juego="{k}"></script><script src="/gatos.js"></script>'+('<script src="/imanes.js"></script>' if k in('mesada','salto') else '')+f'<script src="/ayuda.js" data-juego="{k}"></script>',1)
+    u,k=k,k.split('/')[0]
+    s=s.replace('</head><body>','</head><body>'+NAV+f'<script src="/contador.js" data-juego="{k}"></script><script src="/comun.js" data-juego="{k}"></script><script src="/gatos.js"></script>'+('<script src="/imanes.js"></script>' if k in('mesada','salto') else '')+f'<script src="/ayuda.js" data-juego="{u.split("/")[-1]}"></script>',1);k=u
     if k=='mesada':s=s.replace('main{height:100%;','body{display:flex;flex-direction:column}.casa{width:100%;flex:none}main{width:100%;flex:1;',1)
     s=fuentes(s).replace('</title>','</title>\n'+CAB+'\n'+og(re.search('<title>(.*?)</title>',s)[1],d[1].split('. ')[0].replace(' en español','')+'.',f'/{k}/'),1);os.makedirs(D+'/'+k);open(D+'/'+k+'/index.html','w').write(s)
 x=fuentes(open(R+'/sitio/index.html').read());open(D+'/index.html','w').write(x.replace('</title>','</title>\n'+og('Siete vidas, juegos de gatos','Siete gatos, siete juegos, siete vidas. Gratis, en el navegador y sin registrarse.','/'),1));shutil.copy(R+'/sitio/contador.js',D+'/contador.js')
@@ -40,7 +41,7 @@ from PIL import Image
 with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');er=[]
     def page(w,h,cs='light'):
-        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','mudanza','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
+        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','mudanza','clasica','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
     def crop(g,sel,k,pad=0,cy=.5,fit=0):
         g.evaluate('document.fonts.ready');g.wait_for_timeout(500);r=g.locator(sel).first.bounding_box();g.screenshot(path='/tmp/c.png');im=Image.open('/tmp/c.png').convert('RGB')
         x,y,w,h=r['x']-pad,r['y']-pad,r['width']+2*pad,r['height']+2*pad
@@ -64,9 +65,9 @@ with P() as p:
             if g.locator(s).count():g.locator(s).first.click();break
     crop(g,'#mesa','truco',cy=0.02)
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/mesada/');g.click('#ob');g.wait_for_timeout(2500);g.keyboard.down('Space');g.wait_for_timeout(1100);crop(g,'#stage canvas','mesada')
-    g=page(1300,1000);g.goto('http://127.0.0.1:8123/mudanza/');g.click('[data-n="16"]')
-    for _ in range(5):g.click('#hi')
-    crop(g,'#st','mudanza',cy=.5)
+    g=page(1300,1000);g.goto('http://127.0.0.1:8123/mudanza/');g.click('[data-m="1"]');g.click('[data-n="12"]')
+    for i in range(3):g.keyboard.press('Space') if i else g.locator('#st').press('Space');g.wait_for_timeout(1300)
+    crop(g,'#st','mudanza',cy=.78)
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/atun/');g.click('[data-n="11"]');g.click('[data-c="4"]');g.evaluate('scrollTo(0,0)');crop(g,'#st','atun',pad=-4,cy=.2)
     g=page(1260,1000);g.goto('http://127.0.0.1:8123/desayuno/');g.click('[data-t="4"]');g.click('#ob button');g.evaluate('document.fonts.ready')
     k=0
@@ -81,6 +82,7 @@ with P() as p:
     for n,w,cs in(('d',1200,'light'),('m',375,'dark')):
         g=page(w,860,cs);g.goto('http://127.0.0.1:8123/');g.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')");g.wait_for_timeout(900);g.locator('#cats button').nth(2).click();g.wait_for_timeout(300);g.screenshot(path=f'/tmp/h{n}.png',full_page=True);print(n,g.evaluate("[document.documentElement.scrollWidth,[...document.images].every(i=>i.naturalWidth)]"))
         for k in J:
+            if '/' in k:continue
             g.goto('http://127.0.0.1:8123/');g.click(f'#g a[href="/{k}/"]');g.wait_for_timeout(250);assert g.locator('.casa a').count()==1 and f'/{k}/' in g.url;assert g.evaluate('document.documentElement.scrollWidth')<=w,k
     print('errores',er)
 for f in sorted(glob.glob(D+'/**/*.*',recursive=True)):print(os.path.getsize(f),f[len(D):])
