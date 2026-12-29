@@ -1,1 +1,1 @@
-{"crons": [{"path": "/api/vivo", "schedule": "17 11 * * *"}], "redirects": [{"source": "/mudanza/:resto*", "destination": "/puntito/", "permanent": false}]}
+{"crons": [{"path": "/api/vivo", "schedule": "17 11 * * *"}], "redirects": [{"source": "/mudanza(/.*)?", "destination": "/puntito/", "permanent": false}]}
