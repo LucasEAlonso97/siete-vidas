@@ -2,7 +2,7 @@
 import os,re,shutil,glob,sys
 from playwright.sync_api import sync_playwright as P
 R='/home/claude/siesta';D=R+'/dist';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/img')
-J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','mudanza':R+'/mudanza/index.html','mudanza/clasica':R+'/mudanza/clasica/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html'}
+J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','mudanza':R+'/mudanza/index.html','mudanza/clasica':R+'/mudanza/clasica/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html','desayuno/colas':R+'/desayuno/colas/index.html'}
 CAB='''<link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icono-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -41,7 +41,7 @@ from PIL import Image
 with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');er=[]
     def page(w,h,cs='light'):
-        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','mudanza','clasica','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
+        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','mudanza','clasica','colas','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
     def crop(g,sel,k,pad=0,cy=.5,fit=0):
         g.evaluate('document.fonts.ready');g.wait_for_timeout(500);r=g.locator(sel).first.bounding_box();g.screenshot(path='/tmp/c.png');im=Image.open('/tmp/c.png').convert('RGB')
         x,y,w,h=r['x']-pad,r['y']-pad,r['width']+2*pad,r['height']+2*pad
@@ -69,12 +69,11 @@ with P() as p:
     for i in range(3):g.keyboard.press('Space') if i else g.locator('#st').press('Space');g.wait_for_timeout(1300)
     crop(g,'#st','mudanza',cy=.78)
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/atun/');g.click('[data-n="11"]');g.click('[data-c="4"]');g.evaluate('scrollTo(0,0)');crop(g,'#st','atun',pad=-4,cy=.2)
-    g=page(1260,1000);g.goto('http://127.0.0.1:8123/desayuno/');g.click('[data-t="4"]');g.click('#ob button');g.evaluate('document.fonts.ready')
-    k=0
-    for ms,c in((5600,4),(3300,2),(2600,1),(1500,0)):
-        g.wait_for_timeout(ms)
-        for _ in range(min(c,g.locator('[data-d]').count())):g.locator('[data-d]').first.click();g.locator('[data-go]').nth(k%3).click();k+=1
-    g.keyboard.press('Space');g.wait_for_timeout(200);g.evaluate("document.querySelector('#ov').hidden=true");crop(g,'#play','desayuno',fit=1,pad=8)
+    g=page(1260,1000);g.goto('http://127.0.0.1:8123/desayuno/');g.click('[data-n="11"]');g.click('#ob button');g.evaluate('document.fonts.ready')
+    for ms in(1500,1700,1700,1400,2600):
+        g.wait_for_timeout(ms);t=g.evaluate("(()=>{const o=[...document.querySelectorAll('.k')];for(const c of o){const f=c.getAttribute('aria-label').split('quiere ')[1];const p=[...document.querySelectorAll('.pla')].find(p=>p.getAttribute('aria-label').startsWith('Plato de '+f)&&/libre/.test(p.getAttribute('aria-label')));if(p)return[c.dataset.id,p.dataset.p]}})()")
+        if t:g.locator(f'[data-id="{t[0]}"]').click();g.locator(f'[data-p="{t[1]}"]').click()
+    g.wait_for_timeout(500);crop(g,'#play','desayuno',cy=.3)
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/salto/');g.click('[data-n="9"]');g.wait_for_timeout(300);r=g.locator('#st').bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2;q=1 if g.evaluate('LEVELS[9].g[0]>LEVELS[9].p[0][1]') else -1;g.mouse.move(x,y);g.mouse.down();g.mouse.move(x+q*110,y-190,steps=4);crop(g,'#st canvas','salto',cy=.72)
     g=b.new_page(viewport={'width':1200,'height':630});g.add_init_script('window.SIN_FECHA=1');g.goto('http://127.0.0.1:8123/');g.evaluate('document.fonts.ready')
     g.add_style_tag(content='.hero{height:630px;padding-top:44px!important;display:flex;flex-direction:column;justify-content:space-between}.hero>.w{width:100%}#say,.top p{display:none!important}h1{font-size:170px!important;text-align:center;line-height:1!important}h1 br{display:none}.top{display:block!important}.top::after{content:"Siete juegos de gatos";display:block;text-align:center;font:700 38px Figtree}#cats span{font-size:26px}body{overflow:hidden}')

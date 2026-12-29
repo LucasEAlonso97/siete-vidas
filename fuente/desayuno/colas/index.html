@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Las siete de la mañana, las colas</title>
+<meta name="claude:search" content="Juego de gestión en tiempo real en español: siete gatos quieren desayunar y hay que formarlos en filas antes de que pierdan la paciencia. Funciona como las colas en informática, con orden de llegada, varias filas, turnos cortos y prioridades. Tiene cinco tandas, modo sin fin, pausa y sonido. Se ve como una cocina naranja con piso a cuadros.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Luckiest+Guy&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffa432,#2e1420);--tile:light-dark(#ffb04a,#371a27);--ink:light-dark(#3a1509,#ffeeda);--panel:light-dark(#fffaf0,#4d2734);--btn:light-dark(#3a1509,#ffc27a);--btnt:light-dark(#fffaf0,#3a1509);--dim:light-dark(#3a15091c,#ffffff1f);--blue:#2f5bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;background:conic-gradient(var(--tile) 25%,var(--bg) 0 50%,var(--tile) 0 75%,var(--bg) 0) 0 0/96px 96px}
+h1,h2{font-family:"Luckiest Guy",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:23px}p{margin:0}
+button,summary{font:inherit;font-weight:700;color:inherit}button{min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--panel);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button.main,button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:1120px;margin:auto;padding:12px max(12px,2.5vw) 34px;display:grid;gap:12px}
+header,.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}header{justify-content:space-between}
+#tan button{min-width:44px;padding:8px 10px}
+#top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border-radius:18px;padding:10px 16px}
+#bed{width:clamp(150px,26vw,230px);display:block}#nums{display:flex;gap:6px 26px;flex-wrap:wrap}#nums b{display:block;font:400 25px/1.1 "Luckiest Guy",Figtree,sans-serif}#nums span{font-size:14px}
+#play{display:grid;gap:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none;position:relative}
+.z{border-radius:18px;padding:10px;border:4px solid #3a1509;background:#c96b2c}.z>p{font-weight:700;color:#fffaf0;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px}
+.z button.o{color:#3a1509;background:#fffaf0}
+.sl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.e,.k{height:clamp(104px,15vw,136px);border-radius:12px;background:#0000001f;padding:0;position:relative;width:100%;min-height:0}
+.k{background:#ffd9a3;color:#3a1509;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;touch-action:none;overflow:hidden}
+.k svg{height:calc(100% - 38px);width:100%;display:block}.k b{font-size:14px;line-height:18px;white-space:nowrap}
+.k i{display:block;width:84%;height:8px;border-radius:4px;background:#3a150930;overflow:hidden;margin:2px 0 8px}.k i u{display:block;height:100%;background:var(--blue)}.k.m1 i u{background:#f08a00}.k.m2 i u{background:#d81e3f}.k.m2{animation:sh .3s infinite}
+@keyframes sh{50%{transform:translateX(2px)}}
+.k.sel{outline:5px solid #fff;background:#fff}.dots{position:absolute;top:4px;left:5px;display:grid;gap:3px}.dots s{width:8px;height:8px;border-radius:50%;background:#8a3d10}
+#lanes{display:grid;gap:10px}.lane{background:#5b7cff;cursor:pointer}.can .lane,.lane.over{box-shadow:0 0 0 5px #fff}.lane .sl{grid-template-columns:1.25fr repeat(3,minmax(0,1fr))}
+.lane .sl>:first-child{background:#fff;border:3px solid #3a1509}.lane .k:first-child i u{background:#2ca35c}
+#ghost{position:fixed;z-index:9;pointer-events:none;width:84px;margin:-60px 0 0 -42px}
+#ov{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:10px;justify-items:start;border:4px solid var(--ink)}#ov p{max-width:62ch}
+details{background:var(--panel);border-radius:18px;padding:4px 16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}ul{margin:0 0 12px;padding-left:20px}li{margin-bottom:5px}
+@media(min-width:860px){#play.on{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}#play.on #door .sl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){header .row{width:100%;gap:5px}#top{padding:8px 12px}.z{padding:7px}.sl{gap:4px}.k b{font-size:13px}#nums b{font-size:20px}.z>p{font-size:15px}}
+</style>
+<main>
+<header><h1>Las colas clásicas</h1><div class="row"><div class="row" id="tan" role="group" aria-label="Tandas"></div><button id="pa">Pausa</button><button id="snd"></button></div></header>
+<section id="top"><div id="nums"><div><b id="n0">0</b><span>puntos</span></div><div><b id="n1">0</b><span>atendidos</span></div><div><b id="n2">0</b><span>por llegar</span></div></div><svg id="bed" viewBox="0 0 230 84" role="img"></svg></section>
+<section id="ov" aria-live="polite"><h2 id="oh"></h2><p id="op"></p><p id="os"></p><div class="row" id="ob"></div></section>
+<section id="play"><div class="z" id="door"><p><span id="dh">En la puerta</span><button class="o" id="out" hidden>Ya comiste</button></p><div class="sl" id="ds"></div></div><div id="lanes"></div></section>
+<details><summary>Cómo se juega</summary><ul><li>Tocá un gato de la puerta y después una fila. También podés arrastrarlo.</li><li>Come solo el primero de cada fila. En cada fila entran cuatro.</li><li>Los puntos marrones dicen cuánto tarda en comer. La barra es su paciencia.</li><li>Si un gato se queda sin paciencia o la puerta se llena, hay maullido. Con tres maullidos se despierta la humana.</li><li>Desde la tanda 3, tocá un gato formado para que se adelante un lugar. Al que pasan no le gusta nada.</li><li>Si Mora viene con migas en la boca, ya comió. Elegila y tocá “Ya comiste”.</li><li>En pausa podés seguir acomodando.</li><li>Con teclado: 1 a 5 eligen un gato, Q, W y E eligen la fila y la barra espaciadora pausa.</li></ul></details>
+</main>
+<script id="engine">
+// eat: segundos que tarda en comer. pat: paciencia.
+const K=[{n:'Mora',eat:3.6,pat:20},{n:'Tito',eat:7.2,pat:30},{n:'Pelusa',eat:4.5,pat:19},{n:'Carbón',eat:3.6,pat:12},{n:'Fideo',eat:1.8,pat:18},{n:'Niebla',eat:5.4,pat:21},{n:'Ñoqui',eat:2.7,pat:22}];
+const CAP=4,DOOR=5,Q=2.2;
+// l: filas, n: gatos, gap: segundos entre llegadas, ks: quiénes vienen, mv: se pueden adelantar, rr: turnos cortos (1 fijo, 2 a elección), rep: Mora repite
+const W=[{l:1,n:9,gap:2.7,pf:.62,ks:[1,2,4,6,4],t:'Una sola fila',d:'Hay un solo plato. El que se forma primero come primero. Elegí bien a quién hacés entrar.',e:'Esto es una cola FIFO: el primero que entra es el primero que sale. Justa, pero alcanza con un Tito adelante para que esperen todos.'},
+{l:2,n:16,gap:1.75,pf:.52,ks:[0,1,2,4,5,6],t:'Dos platos',d:'Ahora hay dos filas. Repartí la carga: la fila más corta no siempre es la más rápida.',e:'Dos platos, dos procesos a la vez. Eso es balanceo de carga: importa cuánto trabajo hay en cada cola y no cuántos esperan.'},
+{l:2,n:18,gap:1.7,pf:.54,ks:[0,1,2,4,5,6,1],mv:1,rep:1,t:'Permiso, permiso',d:'Tocá a un gato formado y se adelanta un lugar. Ojo con Mora: si trae migas, ya comió.',e:'Pasar primero a los que comen rápido baja la espera promedio. Se llama “el más corto primero”, y su problema es la inanición: Tito puede no comer nunca.'},
+{l:2,n:20,gap:1.65,pf:.5,ks:[0,1,1,2,4,5,6],mv:1,rr:1,rep:1,t:'Un ratito cada uno',d:'Cada gato come un par de segundos y vuelve al final de su fila. Mientras come, recupera paciencia.',e:'Esto es round robin: turnos cortos y repetidos. Nadie queda olvidado, aunque todos tardan un poco más en terminar. Tu computadora hace lo mismo con los programas.'},
+{l:3,n:32,gap:1.25,pf:.72,ks:[0,1,2,3,3,4,5,6],mv:1,rr:2,rep:1,t:'Todos juntos',d:'Tres platos y Carbón con su remedio: tiene muy poca paciencia. Vos elegís qué filas van por turnos cortos.',e:'Con Carbón armaste una cola con prioridades: lo urgente pasa antes. Combinar colas con reglas distintas es lo que hace un sistema operativo de verdad.'},
+{l:3,n:9999,gap:1.6,pf:.8,ks:[0,1,2,3,4,5,6],mv:1,rr:2,rep:1,t:'Sin fin',d:'Llegan cada vez más rápido y no paran. ¿Cuántos podés atender?',e:'Cuando llegan más rápido de lo que podés atender, no hay cola que aguante. Se llama saturación.'}];
+function newG(w,R=Math.random){const c=W[w];return{w,t:0,next:.4,left:c.n,door:[],lanes:Array.from({length:c.l},()=>({q:[],rr:c.rr===1,s:0})),str:0,score:0,served:0,sum:0,max:0,id:1,end:0,bag:[]}}
+function arrive(G,R=Math.random){const c=W[G.w];if(!G.bag.length)G.bag=c.ks.slice();const k=G.bag.splice(R()*G.bag.length|0,1)[0],b=K[k],rep=!!(c.rep&&k===0&&R()<.5);return{id:G.id++,k,eat:b.eat,tot:b.eat,pat:b.pat*c.pf,max:b.pat*c.pf,rep,w:0}}
+const put=(G,id,l)=>{const i=G.door.findIndex(c=>c.id===id),L=G.lanes[l];if(i<0||!L||L.q.length>=CAP)return false;L.q.push(G.door.splice(i,1)[0]);return true};
+const ahead=(G,l,i)=>{const q=G.lanes[l].q;if(!W[G.w].mv||i<2||!q[i])return false;[q[i-1],q[i]]=[q[i],q[i-1]];q[i].pat-=2;return true};
+function meow(G,ev){G.str++;ev.push('meow');if(G.str>=3&&!G.end){G.end=2;ev.push('lose')}}
+function kick(G,id,ev){const i=G.door.findIndex(c=>c.id===id);if(i<0)return;const c=G.door.splice(i,1)[0];if(c.rep){G.score+=60;ev.push('caught')}else meow(G,ev)}
+function step(G,dt,R=Math.random){const ev=[],c=W[G.w];if(G.end)return ev;G.t+=dt;
+  if(G.left>0&&(G.next-=dt)<=0){const x=arrive(G,R);G.left--;G.next=(c.n>999?Math.max(.85,c.gap-G.t*.004):c.gap)*(.7+R()*.6);if(G.door.length>=DOOR){if(x.rep)ev.push('bye');else meow(G,ev)}else{G.door.push(x);ev.push('in')}}
+  G.door=G.door.filter(x=>{x.w+=dt;x.pat-=dt*1.15;if(x.pat>0)return true;x.rep?ev.push('bye'):meow(G,ev);return false});
+  for(const L of G.lanes){L.q=L.q.filter((x,i)=>{if(!i)return true;x.w+=dt;x.pat-=dt;if(x.pat>0)return true;x.rep?ev.push('bye'):meow(G,ev);return false});const h=L.q[0];if(!h){L.s=0;continue}
+    h.eat-=dt;L.s+=dt;h.pat=Math.min(h.max,h.pat+dt*1.6);if(h.eat<=0){L.q.shift();L.s=0;if(h.rep)ev.push('fooled');else{G.served++;G.sum+=h.w;G.max=Math.max(G.max,h.w);G.score+=50+Math.round(50*h.pat/h.max);ev.push('ate')}}
+    else if(L.rr&&L.s>=Q&&L.q.length>1){L.q.push(L.q.shift());L.s=0;ev.push('turn')}}
+  if(!G.left&&!G.door.length&&G.lanes.every(l=>!l.q.length)&&!G.end){G.end=1;ev.push('win')}
+  return ev}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='desayuno-gatos-1',I='#3a1509',O=`stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const PAL=[['#5b4a86','#3d2f63','#a08fd0'],['#f59a3e','#c96d1b','#ffe0b3'],['#fff7ea','#d9cbb8','#ffb199'],['#454154','#2b2836','#7d7893'],['#ffe39a','#d9ab45','#fffaf0'],['#6f86a8','#48597a','#b9c8de'],['#f3d9c9','#c99a80','#ffffff']];
+let S={best:{},ok:{},snd:true,cur:0},G=newG(0),mode='menu',sel=0,sig='',last=0,A=null,dr=null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.ok)S={...S,...d}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function tone(f,d=.1,t=0,f2=f,ty='triangle',g=.07){if(window.Vidas?!Vidas.sonido:!S.snd)return;try{A=A||new(window.AudioContext||webkitAudioContext)();if(A.state==='suspended')A.resume();const o=A.createOscillator(),v=A.createGain(),n=A.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(v).connect(A.destination);o.start(n);o.stop(n+d)}catch{}}
+const SND={in(){tone(520,.06)},ate(){tone(660,.09);tone(880,.12,.08)},turn(){tone(400,.05)},meow(){window.Vidas?.vibra([60,40,60]);tone(620,.5,0,330,'sawtooth',.07)},caught(){tone(300,.1);tone(700,.18,.1)},fooled(){tone(500,.4,0,250)},bye(){},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.1))},lose(){tone(220,.8,0,110,'sawtooth')}};
+function face(c,m,eat){const[a,b,s]=PAL[c.k],dk=[0,3,5].includes(c.k),e=dk?'#fff':I;
+  const eye=eat?`<path d="M-22 0q8 7 15 0M7 0q8 7 15 0" fill="none" stroke="${e}" stroke-width="4" stroke-linecap="round"/>`:m===2?`<path d="M-24-9l15 7M24-9 9-2" stroke="${e}" stroke-width="5" stroke-linecap="round"/><circle cx="-14" cy="6" r="4" fill="${e}"/><circle cx="14" cy="6" r="4" fill="${e}"/>`:m===1?`<circle cx="-15" r="9" fill="#fff" ${O}/><circle cx="15" r="9" fill="#fff" ${O}/><circle cx="-15" r="3.500" fill="${I}"/><circle cx="15" r="3.500" fill="${I}"/>`:`<ellipse cx="-15" rx="5" ry="6.500" fill="${e}"/><ellipse cx="15" rx="5" ry="6.500" fill="${e}"/>`;
+  return`<svg viewBox="-56 -52 112 ${eat?122:112}" aria-hidden="true"><path d="M-38 74C-44 34-22 22 0 22s44 12 38 52Z" fill="${a}" ${O}/><path d="M-40 2-42-44l25 16h34l25-16-2 46C43 26 24 36 0 36S-43 26-40 2Z" fill="${a}" ${O}/><path d="M-35-32l12 8-11 8ZM35-32l-12 8 11 8Z" fill="#ff8fa9"/><path d="M-8-26H8L0-8Z" fill="${b}"/><ellipse cy="19" rx="15" ry="11" fill="${s}"/>${eye}<path d="M-5 11H5l-5 6Z" fill="#e2456b"/><path d="${m===2&&!eat?'M-8 28q8-9 16 0':'M-7 22q4 5 7 0 3 5 7 0'}" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"/><path d="M-26 15l-20-3M-25 21l-19 5M26 15l20-3M25 21l19 5" stroke="${I}" stroke-width="2.500" stroke-linecap="round"/>
+  ${c.rep?`<g fill="#ffb347" stroke="${I}" stroke-width="2"><circle cx="-20" cy="26" r="5"/><circle cx="19" cy="29" r="6"/><circle cx="-8" cy="34" r="4"/><circle cx="7" cy="36" r="3.500"/></g>`:''}${c.k===3?`<g transform="translate(31 42) rotate(-30)"><rect x="-16" y="-8" width="32" height="16" rx="8" fill="#fff" ${O}/><path d="M0-8h8a8 8 0 0 1 0 16H0Z" fill="#e2456b" ${O}/></g>`:''}${eat?`<path d="M-40 46h80l-9 22h-62Z" fill="#2f5bff" ${O}/><ellipse cy="46" rx="40" ry="9" fill="#ffb347" ${O}/>`:''}</svg>`}
+const mood=c=>{const f=c.pat/c.max;return f>.5?0:f>.25?1:2};
+const cat=(c,at,eat)=>{const m=mood(c),n=Math.round(c.tot/1.8);return`<button class="k m${eat?0:m}${sel===c.id?' sel':''}" ${at} data-id="${c.id}" aria-label="${K[c.k].n}, ${n} ${n>1?'porciones':'porción'}${c.rep?', con migas en la boca':''}${eat?', comiendo':['',', impaciente',', por maullar'][m]}">${face(c,m,eat)}<span class="dots">${'<s></s>'.repeat(n)}</span><b>${K[c.k].n}</b><i><u></u></i></button>`};
+function bed(){const s=G.str,lose=G.end===2;$('bed').setAttribute('aria-label',lose?'La humana se despertó':`La humana duerme. Maullidos: ${s} de 3`);$('bed').innerHTML=`<rect x="8" y="6" width="12" height="74" rx="4" fill="#8a3d10" ${O}/><rect x="12" y="52" width="206" height="20" rx="5" fill="#c96b2c" ${O}/><rect x="22" y="34" width="56" height="22" rx="10" fill="#fff" ${O}/><circle cx="58" cy="30" r="19" fill="#f2b48a" ${O}/><path d="M38 32c-4-32 42-32 40-4-12-2-22-8-26-14-2 10-8 16-14 18Z" fill="#8c3f2e" ${O}/>${lose?`<circle cx="53" cy="32" r="5" fill="#fff" stroke="${I}" stroke-width="2.500"/><circle cx="67" cy="32" r="5" fill="#fff" stroke="${I}" stroke-width="2.500"/><path d="M55 43q6-6 11 0" fill="none" stroke="${I}" stroke-width="3"/>`:`<path d="M49 32q4 4 8 0M63 32q4 4 8 0" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`}<path d="M82 56c2-28 130-28 134 0v10H82Z" fill="#2f5bff" ${O}/><g font-family="Luckiest Guy,Figtree,sans-serif" font-size="25" text-anchor="middle">${[0,1,2].map(i=>`<text x="${112+i*38}" y="${26-i*2}" fill="${i<s?'#d81e3f':'currentColor'}">${i<s?'¡MIAU!'.slice(1,5):'Z'}</text>`).join('')}</g>`}
+function draw(){const w=W[G.w],p=$('play');p.className=(w.l>1?'on ':'')+(sel?'can':'');
+  const s=[G.w,sel,mode,G.str,G.end,...G.door.map(c=>c.id+'.'+mood(c)),'|',...G.lanes.map(l=>l.q.map(c=>c.id+'.'+mood(c)).join()+l.rr)].join();
+  if(s!==sig){sig=s;const f=document.activeElement?.dataset?.id;
+    $('ds').innerHTML=Array.from({length:DOOR},(_,i)=>G.door[i]?cat(G.door[i],`data-d="${G.door[i].id}"`):'<div class="e"></div>').join('');$('out').hidden=!w.rep;$('out').disabled=!sel;$('dh').textContent=G.door.length>=DOOR?'¡La puerta está llena!':'En la puerta';
+    $('lanes').innerHTML=G.lanes.map((l,i)=>`<div class="z lane" data-l="${i}"><p><button class="o" data-go="${i}">Fila ${i+1}</button>${w.rr===2?`<button class="o" data-rr="${i}">Turnos cortos: ${l.rr?'sí':'no'}</button>`:l.rr?'<span>Turnos cortos</span>':''}</p><div class="sl">${Array.from({length:CAP},(_,j)=>l.q[j]?cat(l.q[j],`data-q="${i}-${j}"`,!j):'<div class="e"></div>').join('')}</div></div>`).join('');
+    if(f)p.querySelector(`[data-id="${f}"]`)?.focus({preventScroll:true});bed()}
+  const all=[...G.door.map(c=>[c,0]),...G.lanes.flatMap(l=>l.q.map((c,j)=>[c,!j]))];for(const[c,e]of all){const u=p.querySelector(`[data-id="${c.id}"] u`);if(u)u.style.width=100*(e?1-c.eat/c.tot:Math.max(0,c.pat/c.max))+'%'}
+  $('n0').textContent=G.score;$('n1').textContent=G.served;$('n2').textContent=G.left>999?'∞':G.left;$('pa').textContent=mode==='pause'?'Seguir':'Pausa';$('pa').disabled=mode==='menu'||mode==='end'}
+function card(h,p,s,b){$('oh').textContent=h;$('op').textContent=p;$('os').textContent=s;$('os').hidden=!s;$('ob').replaceChildren(...b.map(([t,f,m])=>{const x=document.createElement('button');x.textContent=t;x.className=m?'main':'';if(!m)x.style.background='var(--dim)';x.onclick=f;return x}));$('ov').hidden=false}
+const tans=()=>{$('tan').innerHTML=W.map((w,i)=>`<button data-t="${i}" aria-pressed="${i===G.w}" aria-label="Tanda ${i+1}: ${w.t}">${i<5?i+1:'∞'}${S.ok[i]?' ✓':''}</button>`).join('')};
+function open(i){G=newG(i);S.cur=i;save();mode='menu';sel=0;tans();card(i<5?`Tanda ${i+1}: ${W[i].t}`:W[i].t,W[i].d,S.best[i]?`Tu mejor puntaje acá: ${S.best[i]}`:'',[['Abrir la cocina',go,1]]);draw()}
+function go(){if(mode==='menu'||mode==='end'){window.partida?.('T'+(G.w+1),G.w<5?'tanda '+(G.w+1):'sin fin');if(mode==='end')G=newG(G.w);tone(1);}mode='play';$('ov').hidden=true;draw();if(innerWidth<600)$('top').scrollIntoView({block:'start',behavior:'smooth'})}
+function pause(){if(mode==='play'){mode='pause';card('Cocina en pausa','El tiempo está frenado. Podés formar gatos y acomodar las filas.','',[['Seguir',go,1]])}else if(mode==='pause')go();draw()}
+function finish(){mode='end';sel=0;const w=W[G.w],win=G.end===1,rec=G.score>(S.best[G.w]||0);if(rec)S.best[G.w]=G.score;if(win)S.ok[G.w]=1;if(!win&&!(G.w===5&&G.served>9))window.Vidas?.pierde();if(win)window.Vidas?.premio(3+G.w,'t'+G.w);else if(G.served>9)window.Vidas?.premio(Math.min(8,G.served/10|0));if(win&&G.w===4)window.Vidas?.avance('carbon','tanda5');save();tans();
+  const st=G.served?`Atendiste a ${G.served} ${G.served>1?'gatos':'gato'}. Espera promedio: ${(G.sum/G.served).toFixed(1).replace('.',',')} s. La más larga: ${G.max.toFixed(1).replace('.',',')} s. ${rec?'Es tu mejor puntaje.':''}`:'';
+  card(win?'Todos desayunados':'Se despertó la humana',(win||G.w===5)?w.e:'Tres maullidos y se terminó el silencio. Fijate quién estaba por quedarse sin paciencia.',st,[win?[G.w<4?'Siguiente tanda':'Modo sin fin',()=>open(G.w+1),1]:['Otra vez',go,1],win?['Repetir',go]:['Ver la consigna',()=>open(G.w)],...(window.Vidas&&G.served?[['Compartir',()=>Vidas.tarjeta({gato:'carbon',grande:G.score.toLocaleString('es-AR'),linea:'puntos en Las siete de la mañana',p:G.score,nota:G.w<5?'Tanda '+(G.w+1):'Modo sin fin',texto:`Serví ${G.served} ${G.served>1?'desayunos':'desayuno'} a las siete de la mañana. ¿Aguantás más?`})]]:[])]);$('ov').scrollIntoView({block:'nearest',behavior:'smooth'})}
+const live=()=>mode==='play'||mode==='pause';
+const run=ev=>{for(const e of ev)SND[e]?.();if(G.end&&live())finish()};
+function place(id,l){if(live()&&put(G,id,l)){sel=0;tone(440,.06);draw()}else tone(180,.1)}
+function pick(id){if(!live())return;if(G.lanes.length===1&&!W[G.w].rep){place(id,0);return}sel=sel===id?0:id;draw()}
+function hit(t){const b=t.closest('[data-rr]'),q=t.closest('[data-q]'),l=t.closest('[data-l]');if(!live())return;if(b){const L=G.lanes[b.dataset.rr];L.rr=!L.rr;draw();return}
+  if(t.closest('#out')){if(sel){const ev=[];kick(G,sel,ev);sel=0;run(ev);draw()}return}
+  if(sel&&l)return place(sel,+l.dataset.l);if(q){const[a,i]=q.dataset.q.split('-').map(Number);if(ahead(G,a,i)){tone(560,.05);draw()}}}
+const P=$('play');
+P.onpointerdown=e=>{if(e.button)return;const d=e.target.closest('[data-d]');dr={id:d?+d.dataset.d:0,x:e.clientX,y:e.clientY,t:e.target,p:e.pointerId,mv:0};if(d)try{P.setPointerCapture(e.pointerId)}catch{}};
+P.onpointermove=e=>{if(!dr||!dr.id||e.pointerId!==dr.p||!live())return;if(!dr.mv&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)>9){const c=G.door.find(c=>c.id===dr.id);if(!c)return;dr.mv=1;const g=document.createElement('div');g.id='ghost';g.innerHTML=face(c,1);document.body.append(g)}
+  if(dr.mv){const g=$('ghost');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';const l=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-l]');document.querySelectorAll('.lane').forEach(x=>x.classList.toggle('over',x===l))}};
+const up=e=>{if(!dr||e.pointerId!==dr.p)return;const d=dr;dr=null;$('ghost')?.remove();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(e.type==='pointercancel')return;const t=document.elementFromPoint(e.clientX,e.clientY);if(d.mv){const l=t?.closest('[data-l]');if(l)place(d.id,+l.dataset.l);else if(t?.closest('#out')){sel=d.id;hit(t)}}else if(d.id)pick(d.id);else if(t&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<14)hit(t)};
+P.onpointerup=P.onpointercancel=up;
+P.addEventListener('click',e=>{if(e.detail)return;const d=e.target.closest('[data-d]');d?pick(+d.dataset.d):hit(e.target)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k===' '&&!e.target.closest('button,summary')){e.preventDefault();mode==='menu'||mode==='end'?go():pause()}else if(k>='1'&&k<='5'){const c=G.door[k-1];if(c)pick(c.id)}else if('qwe'.includes(k)&&sel){const l='qwe'.indexOf(k);if(G.lanes[l])place(sel,l)}});
+$('pa').onclick=pause;$('tan').onclick=e=>{const t=e.target.dataset.t;if(t!=null)open(+t)};
+const ss=()=>{$('snd').textContent=S.snd?'Sonido: sí':'Sonido: no'};$('snd').onclick=()=>{S.snd=!S.snd;save();ss();tone(600)};ss();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
+function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(mode==='play'){run(step(G,dt));if(sel&&!G.door.some(c=>c.id===sel))sel=0;draw()}requestAnimationFrame(frame)}
+function boot(d){open(W[S.cur]?S.cur:0);if(d?.G){G=d.G;tans();mode='play';pause()}requestAnimationFrame(frame);if(S.ok[4])window.Vidas?.avance('carbon','tanda5',1);
+  }
+const hot=window.claude?.hot;hot?.snapshot?.(()=>live()?{G}:{});hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body></html>
