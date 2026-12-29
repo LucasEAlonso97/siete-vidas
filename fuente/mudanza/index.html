@@ -227,7 +227,7 @@ const humor=B=>gano?'zzz':B.enojo>f?'mal':mimo===B?B.c.mimo==='no'?'mal':'feliz'
 function dibuja(){const r=cv.width/AN;c.setTransform(r,0,0,r,0,0);fondo();atras();for(const B of M.B)gato(B,0,0,humor(B));frente();tapita();
   if(mano&&!gano&&!M.tapa){const z=Math.sin(f/22)*3;c.setLineDash([2,12]);c.lineCap='round';c.lineWidth=5;c.strokeStyle='#1f123866';c.beginPath();c.moveTo(hx,alto()+molde.y1+12);c.lineTo(hx,Math.max(M.borde+30,alto()+molde.y1+30));c.stroke();c.setLineDash([]);molde.an=Math.sin(f/22)*.3;gato(molde,hx,alto()+z,dedo?.apunta?'wow':'')}
   for(const p of parts){c.globalAlpha=Math.min(1,p.v/20);if(p.t==='c'){c.fillStyle='#e2456b';c.beginPath();c.moveTo(p.x,p.y+8);c.bezierCurveTo(p.x-16,p.y-4,p.x-6,p.y-14,p.x,p.y-4);c.bezierCurveTo(p.x+6,p.y-14,p.x+16,p.y-4,p.x,p.y+8);c.fill()}else{c.fillStyle=['#ffd84a','#e2456b','#35b6d6','#25a35a'][p.k%4];c.fillRect(p.x-4,p.y-4,8,8)}c.globalAlpha=1}}
-const talla=()=>{const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));if(w&&cv.width!==w){cv.width=w;cv.height=Math.round(w*AL/AN);quieto=0}};
+const talla=()=>{const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));if(w&&(cv.width!==w||cv.height!==Math.round(w*AL/AN))){cv.width=w;cv.height=Math.round(w*AL/AN);quieto=0}};
 let ant=0,ac=0;function frame(z){requestAnimationFrame(frame);if(document.querySelector('dialog[open]')||document.hidden){ant=z;return}const d=Math.min(50,z-ant);ant=z;ac+=d;let k=0;while(ac>=16.6){ac-=16.667;if(k<3){k++;if(quieto<240)paso();else f++}}talla();if(k&&(quieto<240||f%3===0))dibuja()}
 
 // ---------- manos ----------
