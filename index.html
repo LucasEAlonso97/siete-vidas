@@ -74,13 +74,13 @@ footer{padding-top:34px!important}
 {
 // Para sumar un juego: una línea acá, su vista previa en /img y su id en la tabla privado.juegos de Supabase. La grilla se acomoda sola.
 const JUEGOS=[
-{id:'atun',n:'¿Quién se comió el atún?',c:'#ff94b5',d:'Varios sospechosos, uno que miente y una lata vacía.',t:'Misterio, 30 casos y más'},
-{id:'salto',n:'Salto a la heladera',c:'#ff7d6e',d:'Ñoqui apunta, salta y a veces llega. Si no llega, cae parado, pero ofendido.',t:'Puntería, 40 niveles'},
-{id:'truco',n:'Truco de gatos',c:'#5cc4c4',d:'Mano a mano contra Mora, Tito o Pelusa. Cada uno miente a su manera.',t:'Cartas, contra gatos o con un amigo'},
-{id:'siesta',n:'Siesta de gatos',c:'#ffc940',d:'Siete gatos quieren dormir en la misma manta, y cada uno con su maña. Que nadie se despierte.',t:'Lógica, 40 mantas y una nueva por día'},
 {id:'mesada',n:'Gato en la mesada',c:'#8fd0f5',d:'Elegí un gato y tirá todo de la mesada. Soltá antes de que la humana se dé vuelta.',t:'Reflejos, con un solo botón'},
 {id:'desayuno',n:'Las siete de la mañana',c:'#ffa94d',d:'Siete gatos con hambre, tres platos y una humana dormida. Que no se arme la cola.',t:'Caos, en tiempo real'},
-{id:'mudanza',u:'puntito',n:'El puntito rojo',c:'#ff9a94',d:'Tu dedo es el láser. Llevá a los gatos a la cama sin que tiren los floreros.',t:'Habilidad, 30 niveles cortos'}];
+{id:'mudanza',u:'puntito',n:'El puntito rojo',c:'#ff9a94',d:'Tu dedo es el láser. Llevá a los gatos a la cama sin que tiren los floreros.',t:'Habilidad, 30 niveles cortos'},
+{id:'salto',n:'Salto a la heladera',c:'#ff7d6e',d:'Ñoqui apunta, salta y a veces llega. Si no llega, cae parado, pero ofendido.',t:'Puntería, 40 niveles'},
+{id:'atun',n:'¿Quién se comió el atún?',c:'#ff94b5',d:'Varios sospechosos, uno que miente y una lata vacía.',t:'Misterio, 30 casos y más'},
+{id:'truco',n:'Truco de gatos',c:'#5cc4c4',d:'Mano a mano contra Mora, Tito o Pelusa. Cada uno miente a su manera.',t:'Cartas, contra gatos o con un amigo'},
+{id:'siesta',n:'Siesta de gatos',c:'#ffc940',d:'Siete gatos quieren dormir en la misma manta, y cada uno con su maña. Que nadie se despierte.',t:'Lógica, 40 mantas y una nueva por día'}];
 // Con 5, 8 u 11 juegos hay dos tapas grandes; con 4, 7 o 10, cuatro.
 const big=[0,4,2][JUEGOS.length%3];
 document.getElementById('g').innerHTML=JUEGOS.map((j,i)=>`<li class="${i<big?'big':''}"><a href="/${j.u||j.id}/" style="--c:${j.c}"><img src="/img/${j.u||j.id}.webp" width="960" height="600" alt="Vista previa de ${j.n}" ${i>1?'loading="lazy"':''}><div><h3>${j.n}</h3><p>${j.d}</p><small>${j.t}</small><em data-p="${j.id}"></em></div></a></li>`).join('');
