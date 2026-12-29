@@ -175,7 +175,7 @@ async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.las
   if(s.over||s.winner!==null)mood=(s.winner??s.over.p)?'happy':'sad';
   if(s.over||s.winner!==null){const k=s.winner===1?'partido':s.winner===0?'derrota':s.over.p===0?'pierde':s.over.why==='mazo'?'mazo':s.over.why==='no'&&Math.max(...s.orig[1].map(pow))<9?'mentira':'gana';if(s.winner!==null||Math.random()<.8){const f=REAC[rival().id][k];said[1]=f[Math.random()*f.length|0]}}
   if(s.winner===0){window.Vidas?.premio(6);window.Vidas?.fiesta();if(rival().id==='Mora')window.Vidas?.avance('mora','gane')}else if(s.winner===1){window.Vidas?.tono(300,.6,0,140);window.Vidas?.pierde()}}
-async function run(){const id=tk;while(id===tk&&!s.over&&s.winner===null&&actor(s)===1){busy=true;draw();await wait(850);if(id!==tk)return;await move(brain(s,CATS[ci]),id)}
+async function run(){const id=tk;save();while(id===tk&&!s.over&&s.winner===null&&actor(s)===1){busy=true;draw();await wait(850);if(id!==tk)return;await move(brain(s,CATS[ci]),id);if(id===tk)save()}
   if(id!==tk)return;busy=false;draw();save()}
 async function play(m){if(m==='tarjeta'){const r=net?net.r.id:rival().id;return Vidas.tarjeta({gato:Gatos.mio()?'mio':'mora',grande:s.score.join(' a '),linea:'Truco de gatos',nota:'Le gané a '+r,texto:`Le gané ${s.score.join(' a ')} a ${r} en el Truco de gatos. ¿Quién sigue?`})}if(net)return envia(m);if(busy)return;const id=tk;if(m==='rematch')return fresh();if(m==='deal'){s.mano=1-s.mano;newHand(s);said=['',''];mood='calm';was=0;return run()}
   if(!legal(s).includes(m)||actor(s)!==0)return;if(!s.ct){s.ct=1;window.partida?.(CATS[ci].id,'contra '+CATS[ci].id)}await move(m,id);if(id===tk)run()}
