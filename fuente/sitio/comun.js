@@ -62,7 +62,7 @@ async function tarjeta(o){const url=o.url||`${location.origin}${location.pathnam
 
 // ---------- bienvenida a quien llega por un enlace ----------
 // Una frase y a jugar. Las reglas completas quedan en su botón.
-const FRASE={siesta:'Acostá un gato por fila, por columna y por color, sin que se toquen. Si se duerme, está bien.',truco:'Tocá una carta para jugarla. Quien gana dos de tres se lleva la mano. Se puede mentir.',mesada:'',mudanza:'Tu dedo es el láser. Llevá a los gatos hasta la cama: con el puntito cerca caminan, lejos corren y rompen todo.',atun:'Un gato robó la comida y uno solo miente. Interrogalos, mirá las pistas y acusá.',desayuno:/colas/.test(location.pathname)?'Tocá un gato y después la fila donde querés que espere. Al tercer maullido, perdés.':'Arrastrá cada gato hasta el plato que pide, antes de que maúlle. Al tercer maullido, perdés.',salto:'Arrastrá hacia donde querés saltar y soltá. Hay que llegar arriba de la heladera.'};
+const FRASE={siesta:'Acostá un gato por fila, por columna y por color, sin que se toquen. Si se duerme, está bien.',truco:'Tocá una carta para jugarla. Quien gana dos de tres se lleva la mano. Se puede mentir.',mesada:'',mudanza:'Tu dedo es el láser. Llevá a los gatos hasta la cama: con el puntito cerca caminan, lejos corren y rompen todo.',atun:'Un gato robó la comida y uno solo miente. Interrogalos, mirá las pistas y acusá.',desayuno:'Arrastrá cada gato hasta el plato que pide, antes de que maúlle. Al tercer maullido, perdés.',salto:'Arrastrá hacia donde querés saltar y soltá. Hay que llegar arriba de la heladera.'};
 if(invitado)addEventListener('DOMContentLoaded',()=>{const n=document.querySelector('.casa');if(!n)return;const e=nodo('section','v-bv'),t=nodo('div'),x=nodo('button','','✕'),r=nodo('button','','Ver las reglas');
   t.append(nodo('b','',reto?`Te desafiaron: lo resolvieron ${RES[juego](reto.r,reto.c)}. ¿Te animás?`:meta?`Te desafiaron a pasar los ${meta.toLocaleString('es-AR')} puntos.`:'Te invitaron a jugar.'),...(FRASE[juego]?[nodo('p','',FRASE[juego])]:[]),r);r.onclick=()=>window.Vidas.reglas?.();x.setAttribute('aria-label','Cerrar');x.className='x';x.onclick=()=>e.remove();
   if(window.Gatos)e.insertAdjacentHTML('afterbegin',`<svg viewBox="-48 -50 96 92" aria-hidden="true">${Gatos.cabeza({siesta:'niebla',truco:'mora',mesada:'pelusa',mudanza:'tito',atun:'fideo',desayuno:'carbon',salto:'noqui'}[juego],'')}</svg>`);e.append(t,x);n.after(e);
@@ -89,6 +89,17 @@ async function record(puntos){const d=caja(puntos?'Tabla de récords':CON[juego]
     f.onsubmit=async e=>{e.preventDefault();b.disabled=true;let r;try{r=await red()('guardar_record',{p_juego:juego,p_sesion:await id,p_apodo:i.value,p_puntos:puntos})}catch{r='red'}
       if(r==='ok'){pon('siete-vidas-apodo',i.value);p.remove();f.remove();fiesta();pinta();return}b.disabled=r!=='apodo'&&r!=='red';p.textContent={apodo:'Ese apodo no va. Usá de 2 a 14 letras o números, sin malas palabras.',red:'No hay conexión. Probá de nuevo.'}[r]||'Esta partida ya no se puede guardar. Jugá otra y probá de nuevo.'}}
   d.append(pie)}
+// Tabla del Puntito: suma de los mejores tiempos de los diez niveles de un mundo, en décimas.
+const reloj=d=>`${d/600|0}:${String((d/10|0)%60).padStart(2,'0')},${d%10}`;
+async function tiempos(mundo,nombre,mias){const d=caja(`Los más rápidos: ${nombre}`),cu=nodo('div'),pie=nodo('div','v-f'),ce=nodo('button','v-b s','Cerrar');ce.onclick=()=>d.close();pie.append(ce);d.append(cu);
+  const pinta=async()=>{cu.replaceChildren(nodo('p','','Buscando la tabla…'));let L;try{L=await red()('ver_tiempos',{p_mundo:mundo})}catch{cu.replaceChildren(nodo('p','','Sin conexión no se puede ver la tabla.'));return null}
+    const o=nodo('ol');for(const r of L){const l=nodo('li',r.mio?'yo':'');l.append(nodo('span','',r.puesto),nodo('span','',r.apodo),nodo('span','',reloj(r.decimas)));o.append(l)}cu.replaceChildren(L.length?o:nodo('p','','Todavía no hay nadie. El primer puesto está libre.'));return L};
+  d.showModal();const L=await pinta(),yo=L?.find(r=>r.mio)?.decimas;
+  if(L&&!mias)cu.after(nodo('p','','Terminá los diez niveles de este mundo y entrás en la tabla. Se suman tus mejores tiempos, y cada florero roto agrega 10 segundos.'));
+  else if(L&&(!yo||mias<yo)){const p=nodo('p','',`Tu total es ${reloj(mias)}. Poné un apodo y entrás en la tabla. Lo va a ver todo el mundo, así que mejor no uses tu nombre completo.`),f=nodo('form'),i=nodo('input'),b=nodo('button','v-b','Guardar');i.maxLength=14;i.minLength=2;i.required=true;i.placeholder='Tu apodo';i.autocomplete='off';i.setAttribute('aria-label','Apodo');i.value=lee('siete-vidas-apodo','');f.append(i,b);cu.after(p,f);
+    f.onsubmit=async e=>{e.preventDefault();b.disabled=true;let r;try{r=await red()('guardar_tiempo',{p_mundo:mundo,p_apodo:i.value,p_decimas:mias})}catch{r='red'}
+      if(r==='ok'){pon('siete-vidas-apodo',i.value);p.remove();f.remove();fiesta();pinta();return}b.disabled=false;p.textContent={apodo:'Ese apodo no va. Usá de 2 a 14 letras o números, sin malas palabras.',red:'No hay conexión. Probá de nuevo.',faltan:'Algunos niveles los jugaste sin conexión y no quedaron registrados. Volvé a pasarlos con internet y probá de nuevo.'}[r]||'Ese tiempo no se puede guardar.'}}
+  d.append(pie)}
 
 // ---------- llevarse el progreso ----------
 const MIAS=/^(siete-vidas-(jugador|sonido|album|casa|gane|mi-gato|apodo|ultimo|jugados|reglas-[a-z]+)|(siesta|puntito|mudanza|liquidos|mananas|atun|desayuno|salto)-gatos-1|gato-mesada-1)$/;
@@ -106,6 +117,6 @@ async function traer(t){const c=String(t).toUpperCase().replace(/[^A-Z0-9]/g,'')
 
 // ---------- barra de cada juego ----------
 addEventListener('DOMContentLoaded',()=>{const n=$('v-bot');if(!n)return;const s=nodo('button','v-n'),t=()=>{s.textContent='Sonido: '+(son?'sí':'no');s.setAttribute('aria-pressed',son)};s.onclick=()=>{son=!son;pon('siete-vidas-sonido',son);t();tono(600)};t();if(CON[juego]){const r=nodo('button','v-n','Récords');r.onclick=()=>record(0);n.append(r)}n.append(s)});
-window.Vidas={invitado,tarjeta,premio,pierde,llevar,traer,gane,lee,pon,caja,nodo,get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,sesion,record,aviso};
+window.Vidas={invitado,tarjeta,premio,pierde,llevar,traer,gane,lee,pon,caja,nodo,get sonido(){return son},tono,vibra,fiesta,avance,van,ALBUM,reto,comparo,desafiar,sesion,record,tiempos,reloj,aviso};
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }

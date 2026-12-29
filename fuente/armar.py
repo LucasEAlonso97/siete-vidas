@@ -2,7 +2,7 @@
 import os,re,shutil,glob,sys
 from playwright.sync_api import sync_playwright as P
 R='/home/claude/siesta';D=R+'/dist';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/img')
-J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html','desayuno/colas':R+'/desayuno/colas/index.html','puntito':R+'/puntito/index.html'}
+J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html','puntito':R+'/puntito/index.html'}
 # El puntito rojo ocupa el lugar de la mudanza: comparte su contador, sus récords y su gato del álbum.
 CUENTA={'puntito':'mudanza'}
 CAB='''<link rel="icon" href="/icono.svg" type="image/svg+xml">
@@ -43,7 +43,7 @@ from PIL import Image
 with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');er=[]
     def page(w,h,cs='light'):
-        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','puntito','colas','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
+        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','puntito','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1');localStorage.setItem('mananas-gatos-1','{\"niv\":{},\"best\":{},\"cur\":1,\"arr\":1,\"vis\":{\"carbon\":1}}')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
     def crop(g,sel,k,pad=0,cy=.5,fit=0):
         g.evaluate('document.fonts.ready');g.wait_for_timeout(500);r=g.locator(sel).first.bounding_box();g.screenshot(path='/tmp/c.png');im=Image.open('/tmp/c.png').convert('RGB')
         x,y,w,h=r['x']-pad,r['y']-pad,r['width']+2*pad,r['height']+2*pad

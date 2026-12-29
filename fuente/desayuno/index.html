@@ -4,7 +4,6 @@
 <title>Las siete de la mañana</title>
 <meta name="claude:search" content="Siete gatos quieren desayunar ya: llevá a cada uno hasta su plato antes de que maúllen y se despierte la humana. Trae 15 mañanas de cuarenta segundos en español, cada una con un desastre distinto, y un modo sin fin con tabla de récords. Se ve como una cocina naranja con piso a cuadros. Género: atención al público en tiempo real.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Luckiest+Guy&display=swap">
-<script>{const q=new URLSearchParams(location.search);if(/^T\d$/.test(q.get('reto')||''))location.replace('/desayuno/colas/')}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffa432,#2e1420);--tile:light-dark(#ffb04a,#371a27);--ink:light-dark(#3a1509,#ffeeda);--panel:light-dark(#fffaf0,#4d2734);--btn:light-dark(#3a1509,#ffc27a);--btnt:light-dark(#fffaf0,#3a1509);--dim:light-dark(#3a15091c,#ffffff1f);--hot:light-dark(#d81e3f,#ff8f8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -42,6 +41,7 @@ header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:c
 #osc{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,30%),#0000 60px,#120a26f2 125px)}
 #rel{position:absolute;z-index:7;left:50%;top:44%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;padding:0;background:#ffd23f;border:4px solid #3a1509}#rel svg{width:100%;display:block;animation:tic .7s infinite}@keyframes tic{50%{transform:rotate(9deg)}}
 #demo{position:absolute;left:0;top:0;width:78px;z-index:4;pointer-events:none}#demo>svg:first-child{display:block;width:100%;opacity:.8}#demo .mano{position:absolute;width:38px;left:46px;top:42px}#dt{position:absolute;z-index:3;left:0;right:0;bottom:112px;text-align:center;font-weight:700;color:#3a1509;pointer-events:none}#dt::before{content:none}
+#gu{position:absolute;inset:0;z-index:8;pointer-events:none}#gu i{position:absolute;border-radius:18px;border:4px solid #ffd23f;box-shadow:0 0 0 2000px #3a1509b8}#gu>div{position:absolute;left:12px;right:12px;background:#fffaf0;color:#3a1509;border:4px solid #3a1509;border-radius:16px;padding:12px 14px;display:grid;gap:8px;font-weight:700;line-height:1.3}#gu button{pointer-events:auto;background:#3a1509;color:#fffaf0}
 #ghost{position:fixed;z-index:9;pointer-events:none;width:86px;transform:translate(-50%,-62%)}#ghost svg{width:100%;display:block}
 #ov{position:absolute;inset:0;z-index:8;background:#3a1509b8;display:grid;place-items:center;padding:12px;overflow:auto}#ov>div{background:light-dark(#fffaf0,#4d2734);color:var(--ink);border-radius:18px;border:4px solid #3a1509;padding:16px;display:grid;gap:10px;width:min(100%,420px)}#ob{display:flex;flex-wrap:wrap;gap:8px}#ob button{background:var(--dim)}#ob .main{background:var(--btn);flex:1 1 60%}
 .est{font-size:32px;letter-spacing:4px;line-height:1}.est i{font-style:normal;opacity:.22}.est .si{opacity:1;color:#e98a00}
@@ -56,12 +56,11 @@ aside{display:grid;gap:12px}.card{background:var(--panel);border-radius:18px;pad
 <div class="juego">
 <section id="top"><div><b id="n0" class="L">0</b><small>puntos</small></div><div id="com"><b class="L"></b><small></small></div><svg id="bed" viewBox="0 0 230 84" role="img"></svg></section>
 <div id="barra"><i></i></div>
-<section id="play" aria-label="Cocina"><div id="ds" role="group" aria-label="Gatos en la puerta"></div><div id="ps" role="group" aria-label="Platos"></div><div id="osc" hidden></div><p id="dt" hidden>Arrastrá cada gato hasta su plato</p><div id="demo" aria-hidden="true" hidden></div><div id="fx" aria-hidden="true"></div><button id="rel" aria-label="Apagar el despertador" hidden><svg viewBox="-50 -50 100 100"><g fill="none" stroke="#3a1509" stroke-width="6" stroke-linecap="round"><circle r="27" fill="#fff"/><path d="M0 0V-16M0 0l11 7M-30-28l-9 9M30-28l9 9M-18 26l-7 9M18 26l7 9"/></g></svg></button>
+<section id="play" aria-label="Cocina"><div id="ds" role="group" aria-label="Gatos en la puerta"></div><div id="ps" role="group" aria-label="Platos"></div><div id="osc" hidden></div><p id="dt" hidden>Arrastrá cada gato hasta su plato</p><div id="demo" aria-hidden="true" hidden></div><div id="fx" aria-hidden="true"></div><div id="gu" hidden><i></i><div role="alert"><p></p><button class="main">Entendido</button></div></div><button id="rel" aria-label="Apagar el despertador" hidden><svg viewBox="-50 -50 100 100"><g fill="none" stroke="#3a1509" stroke-width="6" stroke-linecap="round"><circle r="27" fill="#fff"/><path d="M0 0V-16M0 0l11 7M-30-28l-9 9M30-28l9 9M-18 26l-7 9M18 26l7 9"/></g></svg></button>
 <div id="ov"><div aria-live="polite"><h2 id="oh"></h2><div class="est" id="oe" hidden></div><p id="op"></p><p id="os"></p><div id="ob"></div></div></div></section>
 </div>
 <aside>
 <section class="card"><div class="nt"><h2>Quince mañanas</h2><b id="tt"></b></div><div id="map"></div><p id="lg">Tres estrellas: nadie maúlla. Dos con un maullido y una con dos.</p></section>
-<section class="card"><h2>Las colas clásicas</h2><p>Las filas, los turnos cortos y sus cinco tandas siguen acá.</p><a href="/desayuno/colas/">Ir a las colas</a></section>
 </aside>
 </main>
 <script id="engine">
@@ -73,7 +72,7 @@ const COM=['leche','atun','croquetas','pollo'],DOOR=5;
 const DIAS=[
 {p:2,n:16,gap:2.5,x:'',t:'Lunes tranquilo',d:'Cada gato pide algo. Arrastralo hasta su plato antes de que maúlle.',e:'Dos platos, dos filas. En informática le dicen «atender en paralelo». Vos, «desayuno».'},
 {p:3,n:23,gap:1.75,x:'',t:'Se sumó el atún',d:'Tres platos. Si un plato está ocupado, un gato más puede esperar al lado.',e:'El que espera al lado del plato está en cola. Primero en llegar, primero en comer.'},
-{p:3,n:26,gap:1.55,x:'col',t:'Pelusa se cuela',d:'Pelusa ya desayunó, pero igual se mete en los platos. Tocala para echarla.',e:'Eso fue una inyección de Pelusa. No figura en ningún manual.'},
+{p:3,n:24,gap:1.7,x:'col',t:'Pelusa se cuela',d:'Pelusa ya desayunó, pero igual se mete en los platos. Tocala para echarla.',e:'Eso fue una inyección de Pelusa. No figura en ningún manual.'},
 {p:3,n:25,gap:1.6,x:'luz',t:'Se cortó la luz',d:'Cada tanto se apaga todo y ves solo alrededor de tu dedo.',e:'Volvió la luz. Nadie preguntó por el gato que quedó arriba del horno.'},
 {p:3,n:27,gap:1.45,x:'vec',t:'El gato del vecino',d:'Hay un gato verde con bigote postizo. No vive acá. Tocalo para que se vaya, no lo sirvas.',e:'El vecino llamó. Dice que su gato volvió ofendido y con bigote.'},
 {p:3,n:27,gap:1.45,x:'bol',t:'Se acaba la bolsa',d:'Cada plato alcanza para tres. Cuando queda vacío, tocalo para llenarlo.',e:'Rellenar antes de que falte se llama «precarga». O tener una abuela.'},
@@ -138,6 +137,15 @@ const humor=c=>{const q=c.pat/c.max;return q>.5?0:q>.25?1:q>.1?2:3};
 
 // ---------- dibujo ----------
 function cama(){const s=Math.min(3,G.mia),lose=G.end===2;$('bed').setAttribute('aria-label',lose?'La humana se despertó':`La humana duerme. Maullidos: ${s} de 3`);$('bed').innerHTML=`<rect x="8" y="6" width="12" height="74" rx="4" fill="#8a3d10" ${O}/><rect x="12" y="52" width="206" height="20" rx="5" fill="#c96b2c" ${O}/><rect x="22" y="34" width="56" height="22" rx="10" fill="#fff" ${O}/><circle cx="58" cy="30" r="19" fill="#f2b48a" ${O}/><path d="M38 32c-4-32 42-32 40-4-12-2-22-8-26-14-2 10-8 16-14 18Z" fill="#8c3f2e" ${O}/>${lose?`<circle cx="53" cy="32" r="5" fill="#fff" stroke="${I}" stroke-width="2.500"/><circle cx="67" cy="32" r="5" fill="#fff" stroke="${I}" stroke-width="2.500"/><path d="M55 43q6-6 11 0" fill="none" stroke="${I}" stroke-width="3"/>`:`<path d="M49 32q4 4 8 0M63 32q4 4 8 0" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`}<path d="M82 56c2-28 130-28 134 0v10H82Z" fill="#2f5bff" ${O}/><g font-family="Luckiest Guy,Figtree,sans-serif" font-size="25" text-anchor="middle">${[0,1,2].map(i=>`<text x="${112+i*40}" y="${26-i*2}" ${i<s?'font-size="17"':''} fill="${i<s?'var(--hot)':'currentColor'}">${i<s?'MIAU':'Z'}</text>`).join('')}</g>`}
+// La primera vez que pasa algo nuevo, la cocina se frena y muestra qué hay que hacer.
+let gu=null;
+const GUIA={cuela:['Pelusa se coló en un plato y ya desayunó. Tocala para echarla.',1],vecino:['Este gato no vive acá. Tocalo para que se vaya. No lo sirvas.',1],vacio:['Se vació el plato. Tocalo para llenarlo.',1],suena:['¡El despertador! Tocalo antes de que despierte a la humana.',1],duerme:['Niebla se durmió en el plato y nadie más puede usarlo. Tocala para despertarla.',1],
+  luz:['Se cortó la luz. Ves solo alrededor de tu dedo: movelo para buscar a los gatos.'],cambia:['Mora cambió de idea. Mirá su globito justo antes de soltarla.'],vuelve:['Tito volvió a la fila por la segunda parte. Ahora pide otra cosa.'],muda:['Ñoqui cambió los platos de lugar. Guiate por el color.'],carbon:['Carbón toma un remedio con la comida y tiene muy poca paciencia. Atendelo primero.'],ola:['Hoy llegan de a cuatro. Cuando se vayan estos, vas a tener un respiro.']};
+function guiar(k,sel_){S.vis=S.vis||{};if(gu||S.vis[k]||!vivo())return;if(dr){dr=null;$('ghost')?.remove()}sel=0;sig='';pinta();const e=$('play').querySelector(sel_),r=$('play').getBoundingClientRect(),q=(e||$('ds')).getBoundingClientRect(),H=$('gu'),[t,toque]=GUIA[k];
+  gu={k,toque,sel:sel_,t:performance.now()};const y=q.top-r.top,m=6;H.firstElementChild.style.cssText=`left:${q.left-r.left-m-4}px;top:${y-m-4}px;width:${q.width+m*2}px;height:${q.height+m*2}px`;const D=H.lastElementChild;D.querySelector('p').textContent=t;D.querySelector('button').hidden=!!toque;H.hidden=false;
+  const a=D.offsetHeight,ab=y+q.height+16;D.style.top=(ab+a<r.height-8?ab:Math.max(6,y-a-18))+'px';tono(660,.1);tono(520,.14,.1);if(!toque)D.querySelector('button').focus({preventScroll:true})}
+function suelta_guia(){if(!gu)return;S.vis[gu.k]=1;save();gu=null;$('gu').hidden=true;ult=performance.now();sig=''}
+$('gu').querySelector('button').onclick=()=>{suelta_guia();pinta()};
 const VIS=new Map(),AVI=new Map();
 // Cada gato ocupa un lugar y no se corre hasta que lo atienden.
 let LUG=[];const lugares=()=>{LUG=LUG.map(id=>G.door.some(c=>c.id===id)?id:0);for(const c of G.door)if(!LUG.includes(c.id)){const i=LUG.indexOf(0);i<0?LUG.push(c.id):LUG[i]=c.id}},ancho=()=>G.x.includes('dos')?6:5;
@@ -176,11 +184,12 @@ function pasa(ev){for(const[e,c,P,pt]of ev){
   else if(e==='duerme')flota('Zzz',plato(P));
   else if(e==='cambia')tono(560,.05);else if(e==='llena')tono(260,.3,0,520,'sine');else if(e==='comio')tono(880,.06,0,undefined,'sine',.04);
   else if(e==='entra')tono(520,.04,0,undefined,'sine',.04);else if(e==='vuelve'){tono(330,.1);flota('Tito: «Falta la otra mitad»',$('ds'))}}
-  if(G.end&&vivo())fin()}
+  if(G.end&&vivo())return fin();
+  for(const[e,c,P]of ev){if(e==='cuela')guiar('cuela',`[data-p="${P.id}"]`);else if(e==='entra'&&c.k==='vecino')guiar('vecino',`[data-id="${c.id}"]`);else if(e==='entra'&&c.rem)guiar('carbon',`[data-id="${c.id}"]`);else if(e==='entra'&&G.x.includes('ola')&&G.ola===4)guiar('ola','#ds');else if(e==='suena')guiar('suena','#rel');else if(e==='duerme')guiar('duerme',`[data-p="${P.id}"]`);else if(e==='comio'&&P.s<=0)guiar('vacio',`[data-p="${P.id}"]`);else if(e==='luz'&&G.luz)guiar('luz','#ds');else if(e==='cambia')guiar('cambia',`[data-id="${c.id}"]`);else if(e==='vuelve')guiar('vuelve',`[data-id="${c.id}"]`);else if(e==='muda')guiar('muda','#ps')}}
 function tarj(h,p,s,b,e){$('oh').textContent=h;$('op').textContent=p;$('os').innerHTML='';$('os').textContent=s;$('os').hidden=!s;$('oe').hidden=e==null;if(e!=null)$('oe').innerHTML=[1,2,3].map(i=>`<i class="${i<=e?'si':''}">★</i>`).join('');$('ob').replaceChildren(...b.map(([t,f,m])=>{const x=document.createElement('button');x.textContent=t;x.className=m?'main':'';x.onclick=f;return x}));$('ov').hidden=false}
-function abre(k){n=k;G=nuevo(n-1);S.cur=n;save();modo='menu';sel=0;dr=null;$('ghost')?.remove();VIS.clear(),AVI.clear(),LUG=[];racimo();const D=DIAS[n-1];tarj(n<16?`${n}. ${D.t}`:D.t,D.d,S.best[n]?`Tu mejor puntaje: ${S.best[n].toLocaleString('es-AR')}.`:'',[['Abrir la cocina',va,1]]);pinta();lista()}
+function abre(k){gu=null;$('gu').hidden=true;n=k;G=nuevo(n-1);S.cur=n;save();modo='menu';sel=0;dr=null;$('ghost')?.remove();VIS.clear(),AVI.clear(),LUG=[];racimo();const D=DIAS[n-1];tarj(n<16?`${n}. ${D.t}`:D.t,D.d,S.best[n]?`Tu mejor puntaje: ${S.best[n].toLocaleString('es-AR')}.`:'',[['Abrir la cocina',va,1]]);pinta();lista()}
 function va(){if(modo==='menu'||modo==='fin'){if(modo==='fin'){G=nuevo(n-1);VIS.clear(),AVI.clear(),LUG=[];racimo()}window.partida?.(n<16?'M'+n:'SF',n<16?'Mañana '+n:'Sin fin');if(n===16)V?.sesion();tono(523,.1);tono(784,.16,.1)}modo='play';ult=performance.now();$('ov').hidden=true;pinta();arriba()}
-function pausa(){if(modo==='play'){modo='pausa';sel=0;tarj('Cocina en pausa','Los gatos también están quietos. Es raro, aprovechalo.','',[['Seguir',va,1],['Empezar de nuevo',()=>abre(n)]])}else if(modo==='pausa')va();pinta()}
+function pausa(){if(gu)return;if(modo==='play'){modo='pausa';sel=0;tarj('Cocina en pausa','Los gatos también están quietos. Es raro, aprovechalo.','',[['Seguir',va,1],['Empezar de nuevo',()=>abre(n)]])}else if(modo==='pausa')va();pinta()}
 function fin(){modo='fin';sel=0;dr=null;$('ghost')?.remove();const D=DIAS[n-1],sf=n===16,win=G.end===1,e=win?3-G.mia:0,rec=G.score>(S.best[n]||0);if(rec)S.best[n]=G.score;if(win)S.niv[n]=Math.max(S.niv[n]||0,e);save();
   if(win){V?.fiesta();V?.premio(3+(n/5|0),'M'+n);if(n===10)V?.avance('carbon','tanda5')}else{tono(220,.8,0,110,'sawtooth');if(sf&&G.serv>9)V?.premio(Math.min(8,G.serv/10|0));else V?.pierde()}
   if(sf&&rec)setTimeout(()=>modo==='fin'&&V?.record(G.score),900);
@@ -194,7 +203,7 @@ const pone=(id,p)=>{sel=0;const ev=sirve(G,id,p);pasa(ev);pinta()};
 // Alcanza con soltarlo en el piso, cerca de su plato: vale el plato más cercano.
 const bajo=(x,y)=>{const f=$('ps').getBoundingClientRect();if(y<f.top-24||y>f.bottom+60||x<f.left-40||x>f.right+40)return null;let b=null,bd=1e9;for(const p of $('ps').children){const r=p.getBoundingClientRect(),d=Math.abs(x-r.left-r.width/2);if(d<bd){bd=d;b=p}}return b};
 const lleva=e=>{const g=$('ghost');if(g){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'}};
-P.onpointerdown=e=>{if(e.button||!vivo()||dr)return;luz(e);const d=e.target.closest('[data-id]'),q=e.target.closest('[data-p]');if(e.target.closest('#rel'))return;dr={id:d?+d.dataset.id:0,x:e.clientX,y:e.clientY,p:e.pointerId,q:q?+q.dataset.p:null,mv:0};try{P.setPointerCapture(e.pointerId)}catch{}
+P.onpointerdown=e=>{if(e.button||!vivo()||dr||e.target.closest('#gu'))return;if(gu){if(gu.toque?!e.target.closest(gu.sel):performance.now()-gu.t<350)return;if(!gu.toque){suelta_guia();pinta();return}if(e.target.closest('#rel'))return}luz(e);const d=e.target.closest('[data-id]'),q=e.target.closest('[data-p]');if(e.target.closest('#rel'))return;dr={id:d?+d.dataset.id:0,x:e.clientX,y:e.clientY,p:e.pointerId,q:q?+q.dataset.p:null,mv:0};try{P.setPointerCapture(e.pointerId)}catch{}
   // El gato se levanta apenas lo agarrás.
   const c=dr.id&&G.door.find(c=>c.id===dr.id);if(c&&c.k!=='vecino'){const g=document.createElement('div');g.id='ghost';g.innerHTML=cab(c,'wow');document.body.append(g);lleva(e);sig='';pinta()}};
 P.onpointermove=e=>{luz(e);if(!dr||!dr.id||e.pointerId!==dr.p||!vivo())return;if(!G.door.some(c=>c.id===dr.id)){$('ghost')?.remove();dr=null;return}
@@ -202,16 +211,16 @@ P.onpointermove=e=>{luz(e);if(!dr||!dr.id||e.pointerId!==dr.p||!vivo())return;if
 const suelta=e=>{if(!dr||e.pointerId!==dr.p)return;const d=dr;dr=null;sig='';$('ghost')?.remove();if(e.type==='pointercancel'||!vivo()){pinta();return}
   if(d.mv&&d.id){const b=bajo(e.clientX,e.clientY),antes=G.combo;if(b){pone(d.id,+b.dataset.p);if(!S.arr&&G.combo>antes){S.arr=1;save()}}else pinta()}else if(d.id){elige(d.id);if(sel)flota('¡Arrastralo!',$('ds').querySelector(`[data-id="${sel}"]`),'#ffd23f')}else if(d.q!=null)alPlato(d.q);else pinta()};
 P.onpointerup=P.onpointercancel=suelta;
-function elige(id){if(!vivo())return;const c=G.door.find(c=>c.id===id);if(!c)return;if(c.k==='vecino'){pasa(echa(G,id));sel=0}else sel=sel===id?0:id;pinta()}
-function alPlato(p){if(!vivo())return;const ev=toca(G,p);if(ev.length){pasa(ev);pinta()}else if(sel)pone(sel,p)}
+function elige(id){if(!vivo())return;const c=G.door.find(c=>c.id===id);if(!c)return;if(gu&&(!gu.toque||c.k!=='vecino'))return;if(c.k==='vecino'){suelta_guia();pasa(echa(G,id));sel=0}else sel=sel===id?0:id;pinta()}
+function alPlato(p){if(!vivo())return;const ev=toca(G,p);if(ev.length){if(gu?.toque)suelta_guia();pasa(ev);pinta()}else if(sel)pone(sel,p)}
 P.addEventListener('click',e=>{if(e.detail||e.target.closest('#ov,#rel'))return;const d=e.target.closest('[data-id]'),q=e.target.closest('[data-p]');if(d)elige(+d.dataset.id);else if(q)alPlato(+q.dataset.p)});
-$('rel').onclick=()=>{if(vivo()){pasa(apaga(G));pinta()}};P.oncontextmenu=e=>e.preventDefault();
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('dialog,input'))return;const k=e.key.toLowerCase();if(k===' '&&!e.target.closest('button')){e.preventDefault();modo==='menu'||modo==='fin'?va():pausa()}else if(k>='1'&&k<='6'){const id=LUG[k-1];if(id)elige(id)}else if('qwer'.includes(k)&&vivo()){const p=G.pl['qwer'.indexOf(k)];if(p)alPlato(p.id)}else if(k==='a'&&vivo()&&G.al){pasa(apaga(G));pinta()}});
+$('rel').onclick=()=>{if(vivo()){suelta_guia();pasa(apaga(G));pinta()}};P.oncontextmenu=e=>e.preventDefault();
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('dialog,input'))return;const k=e.key.toLowerCase();if(k===' '&&!e.target.closest('button')){e.preventDefault();modo==='menu'||modo==='fin'?va():pausa()}else if(k>='1'&&k<='6'){const id=LUG[k-1];if(id)elige(id)}else if('qwer'.includes(k)&&vivo()){const p=G.pl['qwer'.indexOf(k)];if(p)alPlato(p.id)}else if(k==='a'&&vivo()&&G.al){suelta_guia();pasa(apaga(G));pinta()}});
 $('pa').onclick=pausa;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&modo==='play')pausa()});
 function lista(){const tot=Object.values(S.niv).reduce((a,b)=>a+b,0);$('tt').textContent=`${tot} de 45 ★`;$('map').innerHTML=DIAS.map((d,i)=>{const k=i+1,e=S.niv[k]||0;return i<15?`<button data-n="${k}" class="${e?'ok':''}" ${k===n?'aria-current="true"':''} aria-label="Mañana ${k}, ${d.t}${e?`, ${e} estrellas`:''}">${k}<small>${'★'.repeat(e)}</small></button>`:`<button data-n="16" class="sf" ${n===16?'aria-current="true"':''}>Modo sin fin${S.best[16]?': '+S.best[16].toLocaleString('es-AR'):''}</button>`}).join('')}
 $('map').onclick=e=>{const k=e.target.closest('button')?.dataset.n;if(k){abre(+k);arriba()}};
-function cuadro(z){const dt=Math.min(.05,Math.max(0,(z-ult)/1000));ult=z;if(vivo()&&!document.querySelector('dialog[open]')){pasa(step(G,dt));if(sel&&!G.door.some(c=>c.id===sel))sel=0;if(modo==='play')pinta()}requestAnimationFrame(cuadro)}
+function cuadro(z){const dt=Math.min(.05,Math.max(0,(z-ult)/1000));ult=z;if(vivo()&&!gu&&!document.querySelector('dialog[open]')){pasa(step(G,dt));if(sel&&!G.door.some(c=>c.id===sel))sel=0;if(modo==='play')pinta()}requestAnimationFrame(cuadro)}
 const sigue=()=>{for(let i=1;i<16;i++)if(!S.niv[i])return i;return 16};
 if(S.niv[10])V?.avance('carbon','tanda5',1);
 abre(S.niv[S.cur]?sigue():S.cur>0&&S.cur<17?S.cur:1);requestAnimationFrame(cuadro);

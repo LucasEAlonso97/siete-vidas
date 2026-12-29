@@ -87,7 +87,7 @@ function viento(){for(const[x,y,w,h,ax,ay]of L.v||[]){const t=calm.matches?.3:s.
     if(ay){const m=x+w/2;bx(m-46,FL-26,92,26,8,'#4fb8a8');for(const q of[-26,0,26])el(m+q,FL-13,9,7,'#2d7f74',2.5);c.save();c.beginPath();c.rect(m-60,FL-60,120,37);c.clip();at(m,FL-26,()=>{for(let i=0;i<3;i++){const k=Math.cos(t*16+i*2.094);el(k*24,-5,16*Math.abs(Math.sin(t*16+i*2.094))+5,5,'#fff3e4',2.5)}});c.restore()}
     else{const m=ax>0?x:x+w,b=y+h/2,z=ax>0?1:-1;bx(m-(z>0?4:14),b-14,18,28,4,'#2d7f74');el(m+z*(R*.55+10),b,R*.62,R,'#4fb8a8');c.save();c.beginPath();c.ellipse(m+z*(R*.55+10),b,R*.62,R,0,0,7);c.clip();at(m+z*(R*.55+10),b,()=>pala(0,0,R/40),0,.62,1);c.restore();el(m+z*(R*.55+10),b,R*.62,R,0,4);el(m+z*(R*.55+10),b,5,7,'#ffc94a',2.5)}}}
 function thing(p,i){const[T,,,w]=p,y=py(p,s.t),x=px(p,s.t),leg=(q,f)=>bx(q,y+8,11,FL-y-8,2,f);if(s.brk[i]>s.t){return}
-  const sh0=T==='f'&&s.on===i&&s.st>.7&&!calm.matches?Math.sin(s.t*70)*2.5:0;c.save();c.translate(sh0,0);
+  const sh0=T==='f'&&s.on===i&&s.st>.7&&!calm.matches?Math.sin(s.t*24)*1.6:0;c.save();c.translate(sh0,0);
   if(T==='s'){leg(x+4,'#c9702e');leg(x+w-15,'#c9702e');bx(x,y,w,16,5,'#f2a04a')}
   else if(T==='m'){leg(x+10,'#fff3e4');leg(x+w-21,'#fff3e4');bx(x-4,y,w+8,18,6,'#fff3e4');c.fillStyle='#ffc94a';c.fillRect(x+w*.2,y+3,w*.6,11);c.beginPath();c.moveTo(x+w*.2,y+14);c.lineTo(x+w*.5,y+40);c.lineTo(x+w*.8,y+14);c.fill()}
   else if(T==='l'){bx(x,y,w,FL-y,10,'#f4f7fb');bx(x+8,y+9,w-16,18,5,'#c3cfdd',3);const r=Math.min(w*.33,(FL-y-40)/2);if(r>10){el(x+w/2,y+36+r,r,r,'#7fdcff',5);at(x+w/2,y+36+r,()=>{c.beginPath();c.arc(0,0,r*.62,.3,2.4);c.lineWidth=5;c.strokeStyle='#fff';c.stroke()},s.t*5)}}

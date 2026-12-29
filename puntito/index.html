@@ -28,7 +28,7 @@ header{grid-column:1/-1}
 #dice{min-height:46px;display:grid;align-items:center;background:var(--panel);border-radius:14px;padding:5px 14px;line-height:1.25;font-weight:700;font-size:15px}
 .fin{position:absolute;left:7px;right:7px;top:7px}.fin{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.fin button{min-height:46px;padding:4px}
 aside{display:grid;gap:12px}.card{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:10px}.card a{color:inherit;font-weight:700}
-.nt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#tt{font-weight:700;white-space:nowrap}#lg{font-size:15px;line-height:1.35}
+.nt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#tt{font-weight:700;white-space:nowrap}#lg,#tm{font-size:15px;line-height:1.35}#tm{font-weight:700}#map button{position:relative}#map .med{position:absolute;right:1px;top:-5px;width:17px}
 #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#tabs button{position:relative;padding:0 0 4px;font-size:15px;background:none;border:2px solid var(--dim);overflow:hidden}#tabs [aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tabs i{position:absolute;left:0;bottom:0;height:5px;background:var(--hot)}
 #map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#map button{padding:0;min-height:50px;display:grid;align-content:center;justify-items:center;line-height:1.1;background:var(--dim)}#map .ok{background:#ffc65c;color:#32121c}#map small{font-size:12px;letter-spacing:1px;min-height:13px}#map [aria-current=true]{outline:3px solid var(--ink);outline-offset:-1px}
 @media(max-width:350px){h1{font-size:21px}}
@@ -44,25 +44,25 @@ aside{display:grid;gap:12px}.card{background:var(--panel);border-radius:18px;pad
 <div class="fin" id="fi" hidden><button id="de">Desafiar</button><button id="nx" class="main">Siguiente</button><button id="ot">Otra vez</button></div></div>
 </section>
 <aside>
-<section class="card" id="nv"><div class="nt"><h2 id="mu"></h2><span id="tt"></span></div><div id="tabs" role="group" aria-label="Mundos"></div><div id="map"></div><p id="lg"></p></section>
+<section class="card" id="nv"><div class="nt"><h2 id="mu"></h2><span id="tt"></span></div><div id="tabs" role="group" aria-label="Mundos"></div><div id="map"></div><p id="lg"></p><p id="tm"></p><button id="tb" class="main">Los más rápidos</button></section>
 </aside>
 </main>
 <script id="engine">
 // Casa vista desde arriba: 10 por 13 casilleros de 40. Tiempos en segundos, velocidades en puntos por segundo.
 // v: velocidad máxima. a: cuánto responde (poco: patina). r: tamaño.
 const AN=400,AL=520,Q=40,ROMPE=100,PASEO=2.6,GATOS={tito:{v:170,a:5,r:15},fideo:{v:300,a:2.3,r:13},carbon:{v:86,a:4,r:15},niebla:{v:175,a:5,r:14},pelusa:{v:225,a:5,r:14},noqui:{v:195,a:5,r:14},mora:{v:0,a:7,r:14}},LET={t:'tito',f:'fideo',c:'carbon',n:'niebla',p:'pelusa',q:'noqui',m:'mora'};
-// Mapa: # mueble, v florero, B cama, ~ agua, x caja, r y s puntas del recorrido de la aspiradora, letras: gatos.
-function lee(txt){const F=txt.split('/'),W={m:[],v:[],k:[],w:[],x:[],b:null,ro:[]},vis=new Set();let r0=null,s0=null;
+// Mapa: # mueble, v florero, B cama, ~ agua, x caja, r-s y u-w puntas de los recorridos de las aspiradoras, letras: gatos.
+function lee(txt){const F=txt.split('/'),W={m:[],v:[],k:[],w:[],x:[],b:null,ro:[]},vis=new Set();let r0=null,s0=null,u0=null,w0=null;
   F.forEach((f,j)=>[...f].forEach((ch,i)=>{const x=i*Q+Q/2,y=j*Q+Q/2;if(ch==='#'||ch==='B'||ch==='~'){if(vis.has(i+','+j))return;let w=1,h=1;while(F[j][i+w]===ch&&!vis.has(i+w+','+j))w++;while(F[j+h]&&[...F[j+h].slice(i,i+w)].every((c,k)=>c===ch&&!vis.has(i+k+','+(j+h)))&&F[j+h].slice(i,i+w).length===w)h++;for(let a=0;a<w;a++)for(let b=0;b<h;b++)vis.add(i+a+','+(j+b));const R=[i*Q,j*Q,w*Q,h*Q];ch==='#'?W.m.push(R):ch==='B'?W.b=R:W.w.push(R)}
-    else if(ch==='v')W.v.push({x,y,r:10,roto:0,t:0});else if(ch==='x')W.x.push({x,y,usada:0});else if(ch==='r')r0=[x,y];else if(ch==='s')s0=[x,y];else if(LET[ch])W.k.push({g:LET[ch],x,y,vx:0,vy:0,an:Math.PI/2,z:0,t:0,q:0,sus:0,caja:0,r:GATOS[LET[ch]].r})}));
-  if(r0)W.ro.push({a:r0,b:s0,x:r0[0],y:r0[1],d:1});return W}
+    else if(ch==='v')W.v.push({x,y,r:10,roto:0,t:0});else if(ch==='x')W.x.push({x,y,usada:0});else if(ch==='r')r0=[x,y];else if(ch==='s')s0=[x,y];else if(ch==='u')u0=[x,y];else if(ch==='w')w0=[x,y];else if(LET[ch])W.k.push({g:LET[ch],x,y,vx:0,vy:0,an:Math.PI/2,z:0,t:0,q:0,sus:0,caja:0,r:GATOS[LET[ch]].r})}));
+  for(const[a,b]of[[r0,s0],[w0,u0]])if(a)W.ro.push({a,b,x:a[0],y:a[1],d:1});return W}
 const nuevo=N=>({...lee(N.m),pila:N.s,max:N.s,t:0,rotos:0,fin:0,luz:null});
 const corta=(x0,y0,x1,y1,[a,b,w,h])=>{let t0=0,t1=1;const dx=x1-x0,dy=y1-y0;for(const[p,q]of[[-dx,x0-a-2],[dx,a+w-2-x0],[-dy,y0-b-2],[dy,b+h-2-y0]]){if(p===0){if(q<0)return false}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}return t0<t1};
 const ve=(W,x,y,l)=>!W.m.some(m=>corta(x,y,l.x,l.y,m));
 const en=(x,y,[a,b,w,h],m=0)=>x>a+m&&x<a+w-m&&y>b+m&&y<b+h-m;
 function paso(W,dt,R=Math.random){const ev=[];if(W.fin)return ev;W.t+=dt;const L=W.luz;
   if(L){W.pila-=dt;if(W.pila<=0){W.pila=0;W.fin=2;ev.push(['pila']);return ev}}
-  for(const o of W.ro){const T=o.d>0?o.b:o.a,dx=T[0]-o.x,dy=T[1]-o.y,d=Math.hypot(dx,dy);if(d<2)o.d*=-1;else{o.x+=dx/d*48*dt;o.y+=dy/d*48*dt;o.an=Math.atan2(dy,dx)}}
+  for(const o of W.ro){const T=o.d>0?o.b:o.a,dx=T[0]-o.x,dy=T[1]-o.y,d=Math.hypot(dx,dy);if(d<2)o.d*=-1;else{o.x+=dx/d*58*dt;o.y+=dy/d*58*dt;o.an=Math.atan2(dy,dx)}}
   for(const c of W.k){if(c.z)continue;const G=GATOS[c.g];
     if(c.caja>0){c.caja-=dt;if(c.caja<=0){ev.push(['sale',c])}continue}
     let ux=0,uy=0,a=G.a;const vis=L&&ve(W,c.x,c.y,L),dx=L?L.x-c.x:0,dy=L?L.y-c.y:0,d=Math.hypot(dx,dy)||1,sp=Math.hypot(c.vx,c.vy);c.ve=vis;c.no=0;
@@ -94,39 +94,39 @@ function paso(W,dt,R=Math.random){const ev=[];if(W.fin)return ev;W.t+=dt;const L
 function romper(W,v,c,ev){v.roto=1;v.ry=Math.atan2(c.vy,c.vx);W.rotos++;ev.push(['crash',c,v])}
 const NIV=[
 //---- living
-['Un puntito',12,'........../........../...t....../........../........../........../........../........../......BBB./......BBB./........../........../..........'],
-['Despacito',16,'........../..t......./........../........../.v.v.v.v../........../........../...v..v.v./........../.BBB....../.BBB....../........../..........'],
-['A la vuelta del sillón',20,'........../..t......./........../......v.../#######.../#######.../........../..v......./........../.....v..../.BBB....../.BBB....../..........'],
-['Fideo no frena',18,'........../.f......../........../........../####....../####..v.../......v.../........../....v...../.......###/....v...../BBB......./..........'],
-['Dos con apuro',24,'........../.t...f..../........../........../...####.../...####.../.v......v./........../....vv..../........../...BBB..../...BBB..../..........'],
-['Carbón, cuando pueda',30,'........../.c......f./........../..v....v../........../##..##..##/##..##..##/........../...v..v.../........../.......BBB/..v....BBB/..........'],
-['El pasillo',26,'.t.......f/........../####..####/####..####/........../.v......v./........../####..####/####..####/........../..v..v..../.......BBB/.......BBB'],
-['Ñoqui a los saltos',22,'........../..q......./........../vvvvvvvv../........../........../....####../....####../........../..vvvvvvvv/........../......BBB./......BBB.'],
-['Cada uno por su lado',32,'t........f/........../..######../..######../........../.v......v./....vv..../..######../..######../........../.v......v./...BBB..../..cBBB....'],
-['Reunión en el living',36,'.t..f..q../........../........../###....###/###....###/....vv..../........../..v....v../........../..##..##../........../v..BBB...v/..cBBB....'],
+['Un puntito',12,4.5,'........../........../...t....../........../........../........../........../........../......BBB./......BBB./........../........../..........'],
+['Despacito',16,5,'........../..t......./........../........../.v.v.v.v../........../........../...v..v.v./........../.BBB....../.BBB....../........../..........'],
+['A la vuelta del sillón',20,8,'........../..t......./........../......v.../#######.../#######.../........../..v......./........../.....v..../.BBB....../.BBB....../..........'],
+['Fideo no frena',18,7.5,'........../.f......../........../........../####....../####..v.../......v.../........../....v...../.......###/....v...../BBB......./..........'],
+['Dos con apuro',24,5.5,'........../.t...f..../........../........../...####.../...####.../.v......v./........../....vv..../........../...BBB..../...BBB..../..........'],
+['Carbón, cuando pueda',30,8,'........../.c......f./........../..v....v../........../##..##..##/##..##..##/........../...v..v.../........../.......BBB/..v....BBB/..........'],
+['El pasillo',26,12,'.t.......f/........../####..####/####..####/........../.v......v./........../####..####/####..####/........../..v..v..../.......BBB/.......BBB'],
+['Ñoqui a los saltos',21,12.5,'........../..q......./........../........../vvvvvvvv../........../........../..vvvvvvvv/........../........../vvvvvvvv../......BBB./......BBB.'],
+['Cada uno por su lado',28,18,'t........f/........../..######../..######../........../.v......v./...v..v.../..######../..######../........../v.v....v.v/...BBB..../..cBBB....'],
+['Reunión en el living',18,11,'.t..f..q../........../........../###....###/###....###/....v...../..v....v../........../..v..v..v./..##..##../........../v..BBB...v/..cBBB..v.'],
 //---- cocina
-['Piso mojado',20,'........../..t......./........../~~~~~~~~~~/~~~~~~~~~~/~~~~~~~~~~/........../..v....v../..v.v..v../........../...BBB..../...BBB..../..........'],
-['Una caja, obvio',26,'........../..t...f.../........../........../...##x##../...##.##../........../........../.v..v..v../........../......BBB./......BBB./..........'],
-['Fideo sobre hielo',24,'........../.f......../........../###~~~~~~~/###~~~~~~~/~~~~~~~~~~/~~~~~~~v../~~~~~~~~../........../...v....../.BBB...v../.BBB....../..........'],
-['Mora hace como que no',30,'........../..m......./........../........../....###.../....###.../..v......./......v.../........../.....BBB../.....BBB../........../..........'],
-['Cajas por todos lados',34,'.t......f./........../..x....x../........../##......##/##..x...##/........../.v..v..v../....x...../........../...BBB..../...BBB..../..........'],
-['Mora y la mesa puesta',36,'........../.m......t./........../..######../..######../.v......v./........../~~~~~~~~~~/~~~~~~~~~~/....v...../.......BBB/.v.....BBB/..........'],
-['Zigzag',38,'t.f......./........../#######.../#######.../........v./.......v../...#######/...#######/.v......../..v......./######..v./######.BBB/.......BBB'],
-['Niebla mira la heladera',38,'n........c/........../..##..##../..##..##../........../v...~~...v/.v..~~..v./....~~..../..##..##../..##..##../....v...../.v.BBB..v./...BBB....'],
-['Cuatro en la cocina',42,'t.f....q.n/........../........../##.####.##/##.####.##/.~~~~~~~~./.~~~~~~~~./...v..v.../........../###....###/###.x..###/...BBB..../..vBBBv...'],
-['La cena de todos',50,'t.f.m..q.c/........../........../.###..###./.###..###./..v....v../~~~~..~~~~/~~~~..~~~~/........../.###..###./.###..###./v..BBB...v/..xBBB....'],
+['Piso mojado',12,6,'........../..t...f.../........../~~~~~~~~~~/~~~~~~~~~~/~~~~~~~~~~/........../.v...v...v/........../..v..v...v/........../...BBB..../...BBB....'],
+['Una caja, obvio',20,12,'........../..t...f.../........../........../...##x##../...##.##../........../v..v..v..v/........../..x..v..x./........../......BBB./...v..BBB.'],
+['Fideo sobre hielo',14,7.5,'........../.f......../........../###~~~~~~~/###~~~~~~~/~~~~~~~~~~/~~~~~~~v../~~~~~~~~../...v....../.v....v.../........../BBB......./BBB.v.....'],
+['Mora hace como que no',23,14.5,'........../..m...t.../........../........../....###..v/....###.../..v......./.....v..../........../..v....v../........../.....BBB../.....BBB..'],
+['Cajas por todos lados',17,10,'.t......f./........../..x....x../.v......v./##......##/##..x...##/........../v..v..v..v/........../..x....x../.v......v./...BBB..../...BBB....'],
+['Mora y la mesa puesta',34,22.5,'........../.m..c...t./........../..######../..######../........../v........./~~~~~~~~~~/~~~~~~~~~~/........../.v..v...../.......BBB/..v....BBB'],
+['Zigzag',45,33.5,'t.f.n...../.....v..../#######.../#######.../........v./.......v../...#######/...#######/.v...v..../..v......./######..v./######.BBB/.......BBB'],
+['Niebla mira la heladera',28,18,'n...f....c/........../..##..##../..##..##../.v......v./v...~~...v/.v..~~..v./...v..v.../..##..##../..##..##../..v..v..v./v..BBB...v/...BBB....'],
+['Cuatro en la cocina',26,16.5,'t.f....q.n/........../........../##.####.##/##.####.##/.~~~~~~~~./.~~~~~~~~./..v.v..v../........../###....###/###.x..###/...BBB..../.vvBBBv...'],
+['La cena de todos',32,21,'t.f.m..q.c/........../........../.###..###./.###..###./.v..v...v./~~~~..~~~~/~~~~..~~~~/........../.###..###./.###..###./v..BBB..v./..xBBB...v'],
 //---- noche
-['La aspiradora',28,'........../..t......./........../........../r........s/........../........../..v....v../..v.v.v.../........../...BBB..../...BBB..../..........'],
-['Pelusa se cansa',30,'........../.p......../........../.######.../.######.../........../......v.../..v......./...######./...######./........../BBB...v.../BBB.......'],
-['Ida y vuelta',32,'........../.t....f.../........../..######../..######../........../r........s/........../v..v..v..v/.v..vv..v./.....BBB../.....BBB../..........'],
-['Guardia nocturna',36,'.m......t./........../........../###....###/###....###/........../.r......s./.v......v./........../..##..##../..##..##../....BBB.../....BBB...'],
-['Pelusa y compañía',38,'p...t...f./........../..#....#../..#....#../..#.v..#../..#....#../........../.r......s./........../.v..##..v./....##..../...BBB..../v..BBB..v.'],
-['A oscuras y con agua',38,'q........n/........../.###..###./.###..###./~~~~~~~~~~/~~~~~~~~~~/r........s/........../..v.##.v../....##..../........../......BBB./.v....BBB.'],
-['Cinco sombras',46,'t.f.c.q.n./........../........../###....###/###....###/........../r........s/........../v..v..v..v/........../........../...BBB..../...BBB....'],
-['Todos con sueño menos seis',50,'m...p...t./........../..####..../..####..x./........v./.v......../r........s/....x...../...####.../v..####..v/........../......BBB./f.....BBB.'],
-['El laberinto',52,'t....f..../........../########../########../........v./.......v../..########/..########/..v......./......c.../########../####BBB.../....BBB...'],
-['Los siete a la cama',70,'t.f.m.p.q./........../n........c/.###..###./.###..###./........../r........s/.v......v./........../.##.xx.##./.##....##./...BBB..../v..BBB...v'],
-].map(([n,s,m])=>({n,s,m}));
+['La aspiradora',11,8,'........../..t...f.../........../..v...v.../r........s/........../....v..v../u........w/........../.v..v..v../........../...BBB..../...BBB....'],
+['Pelusa se cansa',20,12.5,'........../.p..t...../........../.######.../.######.../.v......../r.......s./..v...v.v./...######./...######./........../BBB...v.../BBB.v.....'],
+['Ida y vuelta',21,14.5,'........../.t....f.p./........../..######../..######../.v......v./r........s/........../u........w/........../v..v..v..v/.....BBB../.....BBB..'],
+['Guardia nocturna',23,16.5,'.m..f...t./........../........../###....###/###....###/........../.r......s./........../.v..v...v./..##..##../..##..##../u...BBB..w/....BBB...'],
+['Pelusa y compañía',19,14.5,'p...t...f./........../..#....#../..#....#../..#.v..#../..#....#../........../r........s/........../.v..##..v./u...##...w/...BBB..../v..BBB..v.'],
+['A oscuras y con agua',26,19.5,'q...m....n/........../.###..###./.###..###./~~~~~~~~~~/~~~~~~~~~~/r........s/........../u........w/..v.##.v../....##..../.....BBB../.v...BBB..'],
+['Cinco sombras',18,16,'t.f.c.q.n./........../........../###....###/###....###/........../r........s/........../.v.v..v.v./........../u........w/...BBB..../...BBB....'],
+['Todos con sueño menos seis',32,25.5,'m...p...t./........../..####..../..####..x./........v./.v......../r........s/........../...####.../v..####..v/........../u....BBB.w/f....BBB..'],
+['El laberinto',75,62.5,'t....f..n./........../########../########../r.......s./.......v../..########/..########/..v......./......c.../########../####BBB.../v...BBB..v'],
+['Los siete a la cama',48,46,'t.f.m.p.q./........../n........c/.###..###./.###..###./........../r........s/........../u........w/.##.xx.##./.##....##./v..BBB..../...BBB...v'],
+].map(([n,s,o,m])=>({n,s,o,m}));
 </script>
 <script>
 {
@@ -137,25 +137,31 @@ const PISTA={1:'Apoyá el dedo: aparece el puntito. Llevá a Tito hasta la cama.
 const FIN=['La cama está llena. Vos dormís en el sillón.','Nadie rompió nada. Dicen.','Misión cumplida. El puntito vuelve al cajón.','Se durmieron todos. No respires fuerte.','Siguen sin entender dónde se mete el puntito.'];
 let c=cv.getContext('2d');
 let S={niv:{},best:{},cur:1};try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.niv)S={...S,...d}}catch{}
+// Los niveles 8 a 30 cambiaron: las estrellas quedan, los tiempos viejos no valen.
+if(S.v!==2){for(const k in S.best)if(+k>7)delete S.best[k];S.v=2}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let n=1,N,W,mu=0,dedo=null,pt={x:200,y:300},conto=0,parts=[],globos=[],f=0,quieto=0,sacude=0,te={};
 const say=t=>{$('dice').textContent=t},seg=t=>t.toFixed(1).replace('.',','),FLOR='<path d="M-8 2h16l-3 16H-5Z" fill="#35a7d8" stroke="#1f1238" stroke-width="3" stroke-linejoin="round"/><path d="M0 2v-9" stroke="#25a35a" stroke-width="3"/><circle cy="-10" r="5.500" fill="#ffd84a" stroke="#1f1238" stroke-width="3"/>';
+const MED='<svg viewBox="0 0 24 30" class="med" aria-hidden="true"><path d="M5 2h14l-4 11H9Z" fill="#e2456b" stroke="#1f1238" stroke-width="2.500" stroke-linejoin="round"/><circle cx="12" cy="20" r="8" fill="#ffd23f" stroke="#1f1238" stroke-width="2.500"/><path d="M12 16v4l3 2" fill="none" stroke="#1f1238" stroke-width="2.200" stroke-linecap="round"/></svg>';
+const medalla=k=>S.best[k]!=null&&S.best[k]<=NIV[k-1].o*10;
+// Cada florero roto suma 10 segundos al total del mundo.
+const total=m=>{let t=0;for(let k=m*10+1;k<=m*10+10;k++){if(S.best[k]==null)return 0;t+=S.best[k]%10000+(S.best[k]/10000|0)*100}return t};
 const estrellas=()=>Math.max(1,3-W.rotos);
 
 function abre(k){n=k;N=NIV[n-1];W=nuevo(N);S.cur=n;save();mu=(n-1)/10|0;conto=0;dedo=null;parts=[];globos=[];te={};quieto=0;$('ti').textContent=`${n}. ${N.n}`;$('fi').hidden=true;
-  say(PISTA[n]&&!S.niv[n]?PISTA[n]:S.best[n]!=null?`Tu mejor vez: ${seg(S.best[n]%10000/10)} segundos${S.best[n]<10000?' sin romper nada':''}.`:PISTA[n]||'Todos a la cama, sin romper los floreros.');for(const q of W.k)for(const m of['','wow','feliz','mal','zzz','picaro'])cara(q.g,m);bar();lista()}
+  say(PISTA[n]&&!S.niv[n]?PISTA[n]:S.best[n]!=null?`Tu mejor vez: ${seg(S.best[n]%10000/10)} segundos${S.best[n]<10000?' sin romper nada':''}.${medalla(n)?' Con medalla.':` Medalla: ${seg(N.o)} o menos, sin romper nada.`}`:PISTA[n]||'Todos a la cama, sin romper los floreros.');for(const q of W.k)for(const m of['','wow','feliz','mal','zzz','picaro'])cara(q.g,m);bar();lista()}
 function bar(){$('es').innerHTML=[0,1,2].map(i=>`<svg viewBox="-13 -18 26 38" class="${i<W.rotos?'no':''}">${FLOR}</svg>`).join('');$('es').setAttribute('aria-label',`Floreros rotos: ${W.rotos} de 3`)}
 function pila(){const p=W.pila/W.max;$('pi').firstChild.style.width=p*100+'%';$('pi').className=p<.25?'poca':''}
 function empieza(){if(!conto){conto=1;window.partida?.('P'+n,`Nivel ${n}, ${N.n}`)}}
 const globo=(t,x,y,col='#fff')=>globos.push({t,x,y,v:58,col});
-function gana(){const e=estrellas(),r=W.rotos*10000+Math.round(W.t*10),rec=S.best[n]!=null&&r<S.best[n];S.niv[n]=Math.max(S.niv[n]||0,e);if(S.best[n]==null||rec)S.best[n]=r;save();for(let i=0;i<30;i++)parts.push({x:W.b[0]+Math.random()*W.b[2],y:W.b[1]+20,vx:(Math.random()-.5)*6,vy:-3-Math.random()*5,k:['#ffd84a','#e2456b','#35b6d6','#25a35a'][i%4],v:70,g:.18});
-  say(`${'★'.repeat(e)} ${seg(W.t)} segundos. ${rec?'¡Tu mejor vez! ':''}${W.rotos?W.rotos>1?'Dos floreros menos que limpiar.':'Un florero no llegó a mañana.':FIN[n%5]}`+(V?.comparo('P'+n,r)||''));V?.fiesta();V?.vibra([40,50,90]);V?.premio(3,'P'+n);V?.avance('tito','P'+n);cierra(1);lista()}
+function gana(){const e=estrellas(),r=W.rotos*10000+Math.round(W.t*10),rec=S.best[n]!=null&&r<S.best[n],tenia=medalla(n);S.niv[n]=Math.max(S.niv[n]||0,e);if(S.best[n]==null||rec)S.best[n]=r;save();for(let i=0;i<30;i++)parts.push({x:W.b[0]+Math.random()*W.b[2],y:W.b[1]+20,vx:(Math.random()-.5)*6,vy:-3-Math.random()*5,k:['#ffd84a','#e2456b','#35b6d6','#25a35a'][i%4],v:70,g:.18});
+  say(`${'★'.repeat(e)} ${seg(W.t)} segundos. ${r<=N.o*10?tenia?'Medalla otra vez. ':'¡Medalla por tiempo! ':rec?'¡Tu mejor vez! ':''}${W.rotos?W.rotos>1?'Dos floreros menos que limpiar.':'Un florero no llegó a mañana.':r>N.o*10?`La medalla está en ${seg(N.o)}.`:FIN[n%5]}`+(V?.comparo('P'+n,r)||''));V?.fiesta();V?.vibra([40,50,90]);V?.premio(3,'P'+n);V?.avance('tito','P'+n);cierra(1);lista()}
 function pierde(por){say(por==='pila'?'Se acabó la pila del láser. Los gatos te miran.':'Tres floreros rotos. La humana escuchó todo.');V?.tono(260,.6,0,90,'sawtooth',.05);V?.pierde();cierra(0)}
 function cierra(ok){dedo=null;W.luz=null;setTimeout(()=>{if(!W.fin)return;$('fi').hidden=false;$('de').hidden=!ok;$('nx').textContent=ok?n<30?'Siguiente':'Ver niveles':'Probar de nuevo';$('ot').hidden=!ok;$('fi').style.gridTemplateColumns=ok?'1fr 1.4fr 1fr':'1fr';$('nx').focus({preventScroll:true})},ok?700:450)}
 function tic(){f++;W.luz=dedo&&!W.fin?{x:pt.x,y:pt.y}:null;
   const E=conto?paso(W,1/60):[];
   for(const[e,k,v]of E){
-    if(e==='crash'){bar();sacude=10;for(let i=0;i<14;i++)parts.push({x:v.x,y:v.y,vx:Math.cos(v.ry)*2+(Math.random()-.5)*5,vy:Math.sin(v.ry)*2+(Math.random()-.5)*5-1,k:i%3?'#35a7d8':'#ffd84a',v:34,g:.05});globo('¡CRASH!',v.x,v.y-20,'#ff6b81');for(let i=0;i<5;i++)V?.tono(2200-i*330+Math.random()*300,.05,i*.035,undefined,'square',.05);V?.vibra([50,30,50]);if(W.rotos<3)say(k.g==='pelusa'?'Pelusa: «Eso ya estaba así.»':`${NOM[k.g]} pasó por encima de un florero. ${W.rotos===2?'Uno más y perdés.':'Van uno.'}`)}
+    if(e==='crash'){bar();sacude=5;for(let i=0;i<14;i++)parts.push({x:v.x,y:v.y,vx:Math.cos(v.ry)*2+(Math.random()-.5)*5,vy:Math.sin(v.ry)*2+(Math.random()-.5)*5-1,k:i%3?'#35a7d8':'#ffd84a',v:34,g:.05});globo('¡CRASH!',v.x,v.y-20,'#ff6b81');for(let i=0;i<5;i++)V?.tono(2200-i*330+Math.random()*300,.05,i*.035,undefined,'square',.05);V?.vibra([50,30,50]);if(W.rotos<3)say(k.g==='pelusa'?'Pelusa: «Eso ya estaba así.»':`${NOM[k.g]} pasó por encima de un florero. ${W.rotos===2?'Uno más y perdés.':'Van uno.'}`)}
     else if(e==='duerme'){globo('Zzz',k.x,k.y-24);V?.tono(660,.1);V?.tono(990,.12,.08);V?.vibra(25)}
     else if(e==='salta'){V?.tono(300,.16,0,760);globo('¡Zas!',k.x,k.y-26,'#ffd84a')}else if(e==='mira')globo('¿?',k.x,k.y-28);else if(e==='uf'){globo('Uf',k.x,k.y-28);V?.tono(300,.2,0,180,'sine')}
     else if(e==='caja'){globo('¡Una caja!',k.x,k.y-28,'#ffd84a');V?.tono(420,.12,0,250)}else if(e==='sale')V?.tono(250,.1,0,420);
@@ -181,7 +187,7 @@ function mueble([x,y,w,h],k,P){const chico=w*h<=3200,p=chico||h===40&&k!==1?P.m2
   else if(!chico&&h>=80){const q=Math.max(1,Math.round((w-16)/62)),u=(w-20)/q;for(let i=0;i<q;i++){rr(x+10+i*u,y+20,u-3,h-42,9);c.fillStyle=p[2];c.fill();tinta(3)}}
   else{c.fillStyle=p[2];rr(x+10,y+9,w-20,h-28>8?h-28:8,5);c.fill()}}
 function florero(v){if(v.roto){c.fillStyle='#35a7d8';for(let i=0;i<5;i++){c.save();c.translate(v.x+Math.cos(i*1.3+v.ry)*(6+i*2),v.y+Math.sin(i*1.3+v.ry)*(5+i));c.rotate(i*2);c.beginPath();c.moveTo(-4,3);c.lineTo(4,4);c.lineTo(0,-5);c.closePath();c.fill();tinta(2);c.restore()}return}
-  c.save();c.translate(v.x,v.y+4);c.fillStyle='#1f123830';c.beginPath();c.ellipse(3,5,11,5,0,0,7);c.fill();c.rotate(v.t?Math.sin(f*.7)*.35*v.t*2:0);c.beginPath();c.moveTo(0,-8);c.lineTo(0,-20);c.lineWidth=3.5;c.strokeStyle='#25a35a';c.stroke();for(const[a,b,k]of[[-6,-20,'#ff7fa5'],[6,-21,'#ffd84a'],[0,-27,'#fff']]){c.beginPath();c.arc(a,b,5.5,0,7);c.fillStyle=k;c.fill();tinta(2.5)}c.beginPath();c.moveTo(-6,-13);c.lineTo(6,-13);c.quadraticCurveTo(5,-8,10,-2);c.quadraticCurveTo(9,8,0,8);c.quadraticCurveTo(-9,8,-10,-2);c.quadraticCurveTo(-5,-8,-6,-13);c.closePath();c.fillStyle='#35a7d8';c.fill();tinta(3);c.restore()}
+  c.save();c.translate(v.x,v.y+4);c.fillStyle='#1f123830';c.beginPath();c.ellipse(3,5,11,5,0,0,7);c.fill();c.rotate(v.t?Math.sin(f*.35)*.3*v.t*2:0);c.beginPath();c.moveTo(0,-8);c.lineTo(0,-20);c.lineWidth=3.5;c.strokeStyle='#25a35a';c.stroke();for(const[a,b,k]of[[-6,-20,'#ff7fa5'],[6,-21,'#ffd84a'],[0,-27,'#fff']]){c.beginPath();c.arc(a,b,5.5,0,7);c.fillStyle=k;c.fill();tinta(2.5)}c.beginPath();c.moveTo(-6,-13);c.lineTo(6,-13);c.quadraticCurveTo(5,-8,10,-2);c.quadraticCurveTo(9,8,0,8);c.quadraticCurveTo(-9,8,-10,-2);c.quadraticCurveTo(-5,-8,-6,-13);c.closePath();c.fillStyle='#35a7d8';c.fill();tinta(3);c.restore()}
 function caja(x){c.save();c.translate(x.x,x.y);const d=W.k.find(k=>k.caja>0&&k.cx===x);if(x.usada&&!d){c.rotate(.3);rr(-17,-9,34,18,3);c.fillStyle='#c98f4e';c.fill();tinta(3);c.restore();return}
   c.fillStyle='#1f123830';c.fillRect(-15,8,36,12);rr(-17,-15,34,30,3);c.fillStyle='#8c5a34';c.fill();tinta(3.5);if(d){const im=cara(d.g,'feliz'),z=33;c.drawImage(im,-z/2,-z/2-12+Math.sin(f*.3)*1.5,z,z)}rr(-17,-1,34,17,3);c.fillStyle='#e0a969';c.fill();tinta(3.5);c.fillStyle='#c98f4e';c.fillRect(-4,1,8,13);c.restore()}
 function robot(o){c.save();c.translate(o.x,o.y);c.fillStyle='#1f123840';c.beginPath();c.ellipse(3,6,18,15,0,0,7);c.fill();c.beginPath();c.arc(0,0,17,0,7);c.fillStyle='#e8ebf5';c.fill();tinta(4);c.beginPath();c.arc(0,0,8,0,7);c.fillStyle='#454154';c.fill();c.rotate(o.an||0);c.fillStyle=f%40<20?'#ff3d5e':'#ff9db0';c.beginPath();c.arc(10.5,0,3.5,0,7);c.fill();c.strokeStyle='#1f123890';c.lineWidth=2.5;for(const s of[-1,1]){c.beginPath();const a=f*.4*s;c.moveTo(13,s*11);c.lineTo(13+Math.cos(a)*8,s*11+Math.sin(a)*8);c.stroke()}c.restore()}
@@ -193,7 +199,7 @@ function gato(k){const q=Gs.SIETE[k.g],largo=k.g==='fideo'?1.45:k.g==='pelusa'?1
   c.beginPath();c.moveTo(-11*largo,0);const wg=Math.sin(f*(sp>40?.45:.09)+x)*8;c.quadraticCurveTo(-19*largo,wg*.4,-27*largo,wg);c.lineWidth=8.5;c.strokeStyle=T;c.lineCap='round';c.stroke();c.lineWidth=4;c.strokeStyle=q.b;c.stroke();
   for(const[i,j,h]of[[9,8,0],[9,-8,3.1],[-9,8,3.1],[-9,-8,0]]){c.beginPath();c.ellipse(i*largo+(sp>8?Math.sin(pa+h)*6:0),j*gr*(tir?1.4:1),5,3.8,0,0,7);c.fillStyle=q.c;c.fill();tinta(2.5)}
   c.beginPath();c.ellipse(-1,0,15.5*largo,10.5*gr,0,0,7);c.fillStyle=q.a;c.fill();c.save();c.clip();c.strokeStyle=q.b;c.lineWidth=4;for(const i of[-9,-2])if(k.g!=='mora'){c.beginPath();c.moveTo(i*largo,-12);c.lineTo(i*largo,k.g==='tito'||k.g==='fideo'?12:-4);c.stroke()}c.restore();c.beginPath();c.ellipse(-1,0,15.5*largo,10.5*gr,0,0,7);tinta(3);c.restore();
-  const z=35*gr,ag=k.g==='mora'&&k.no?Math.sin(f*1.1)*k.t*3:0;c.drawImage(cara(k.g,humor(k)),cx*11*largo-z/2+ag,sy*8-z/2-5,z,z);
+  const z=35*gr,ag=k.g==='mora'&&k.no?Math.sin(f*.3)*k.t*1.5:0;c.drawImage(cara(k.g,humor(k)),cx*11*largo-z/2+ag,sy*8-z/2-5,z,z);
   if(k.g==='mora'&&k.no||k.g==='niebla'&&k.q>0||tir){c.font='32px "Bagel Fat One",Figtree,sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle=T;const t=k.g==='mora'?'!':tir?'uf':'?';c.font=`${k.g==='mora'?16+k.t*22:20}px "Bagel Fat One",Figtree,sans-serif`;c.strokeText(t,0,-27);c.fillStyle='#ffd84a';c.fillText(t,0,-27)}
   c.restore()}
 const giro=(a,b,k)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d*k};
@@ -219,8 +225,9 @@ const arriba=(b='smooth')=>{const r=$('play').getBoundingClientRect();if(r.top<0
 // ---------- lista ----------
 function lista(){const ya=(a,b)=>NIV.slice(a,b).filter((_,i)=>S.niv[a+i+1]).length,tot=Object.values(S.niv).reduce((a,b)=>a+b,0);$('mu').textContent=MUN[mu];$('tt').textContent=`${tot} de 90 ★`;
   $('tabs').innerHTML=MUN.map((x,m)=>`<button data-m="${m}" aria-pressed="${m===mu}" aria-label="${x}, niveles ${m*10+1} a ${m*10+10}, ${ya(m*10,m*10+10)} listos">${m*10+1}–${m*10+10}<i style="width:${ya(m*10,m*10+10)*10}%"></i></button>`).join('');
-  $('map').innerHTML=NIV.slice(mu*10,mu*10+10).map((x,i)=>{const k=mu*10+i+1,e=S.niv[k]||0;return`<button data-n="${k}" class="${e?'ok':''}" ${k===n?'aria-current="true"':''} aria-label="Nivel ${k}, ${x.n}${e?`, ${e} estrellas`:''}">${k}<small>${'★'.repeat(e)}</small></button>`}).join('');
-  $('lg').textContent='Tres estrellas: todos a la cama sin romper ni un florero. Con tres rotos, perdés.'}
+  $('map').innerHTML=NIV.slice(mu*10,mu*10+10).map((x,i)=>{const k=mu*10+i+1,e=S.niv[k]||0;return`<button data-n="${k}" class="${e?'ok':''}" ${k===n?'aria-current="true"':''} aria-label="Nivel ${k}, ${x.n}${e?`, ${e} estrellas`:''}${medalla(k)?', medalla por tiempo':''}">${k}<small>${'★'.repeat(e)}</small>${medalla(k)?MED:''}</button>`}).join('');
+  $('lg').textContent='Tres estrellas: todos a la cama sin romper ni un florero. Con tres rotos, perdés. La medalla es por llegar a tiempo y sin romper nada.';const q=total(mu);$('tm').textContent=q?`Tu tiempo en este mundo: ${V?.reloj(q)||''}`:`Con los diez niveles hechos entrás en la tabla. Te ${10-NIV.slice(mu*10,mu*10+10).filter((_,i)=>S.best[mu*10+i+1]!=null).length===1?'falta 1 nivel':`faltan ${10-NIV.slice(mu*10,mu*10+10).filter((_,i)=>S.best[mu*10+i+1]!=null).length}`}.`}
+$('tb').onclick=()=>V?.tiempos(mu+1,MUN[mu],total(mu));
 $('tabs').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m!=null){mu=+m;lista();$('tabs').children[mu].focus({preventScroll:true})}};
 $('map').onclick=e=>{const k=e.target.closest('button')?.dataset.n;if(k){abre(+k);arriba()}};
 const sigue=()=>{for(let i=1;i<=30;i++)if(!S.niv[i])return i;return S.cur||1};
