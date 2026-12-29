@@ -172,7 +172,9 @@ function draw(){const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?lega
   $('tanto').innerHTML=[0,1].map(p=>`<div><b>${p?C.id:'Vos'}${p&&net?' <i id="con"></i>':''}</b><span class="big">${s.score[p]}</span><div class="fos" >${fos(s.score[p])}</div></div>`).join('');$('rn').textContent=C.id;$('ops').hidden=!!net;document.querySelector('aside').classList.toggle('net',!!net);$('bio').textContent=C.bio;
   if(net)conexion(net);document.querySelectorAll('#who button').forEach((x,i)=>x.setAttribute('aria-pressed',net?i===3:i===ci));document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.t===s.target))}
 async function talk(lines,id){for(const[p,x]of lines){said[p]=x;said[1-p]=lines.length>1&&p!==lines[0][0]?said[1-p]:'';draw();if(lines.length>1)await wait(1000);if(id!==tk)return false}return true}
-async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.lastP=p;const lines=act(s,m);note='';m[0]==='c'?window.Vidas?.tono(260,.06,0,190):p?window.Vidas?.maulla(rival().id):window.Vidas?.tono(440,.14,0,560);if(m==='truco'&&p)window.Vidas?.vibra(50);
+// Las frases ya cuentan lo que pasa: el rival maúlla solo cada tanto.
+let callo=0,uv=0;const maulla=()=>{if(++callo<4||Date.now()-uv<35e3||Math.random()<.35)return;callo=0;uv=Date.now();window.Vidas?.maulla(rival().id)};
+async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.lastP=p;const lines=act(s,m);note='';if(m[0]==='c')window.Vidas?.tono(230,.05,0,170,'sine',.022);else if(p)maulla();if(m==='truco'&&p)window.Vidas?.vibra(50);
   if(m[0]==='c')said=['',''];if(p&&m!=='no'&&m[0]!=='c')mood='sly';if(!p&&['truco','falta','real'].includes(m))mood='wow';else if(!p)mood='calm';
   busy=true;if(lines.length){if(!await talk(lines,id))return}
   if(s.env.res&&s.env.res!==e0){const r=s.env.res;note=`${r.p?rival().id+' se lleva':'Te llevás'} ${r.n} ${r.n>1?'puntos':'punto'} del envido`;mood=r.p?'happy':'sad';draw();await wait(1500);if(id!==tk)return;note=''}
@@ -214,7 +216,7 @@ function entra(x){tk++;clearTimeout(net?.h);net={id:x.id,v:0,nd:-1,fk:x.frase?.k
 const recibe=x=>{const n=net;return n.co=n.co.then(()=>net===n&&aplica(x,n)).catch(e=>console.error(e))};
 async function aplica(x,n){if(x.v<=n.v)return;const id=tk;n.v=x.v;n.t=Date.now()-(x.quieta||0)*1000;const o=x.gente?.[1];if(o){n.r={id:o.n,c:pinta2(o.g),bio:`Jugás online con ${o.n}.`};if(!n.hay){n.hay=true;document.querySelector('dialog.v-mesa')?.close();V.aviso(`${o.n} está en la mesa. ¡A jugar!`);V.fiesta()}}
   if(!x.s)return;const a=n.nd<0?null:s,nueva=n.nd!==x.nd;n.nd=x.nd;s=x.s;if(s.winner===null&&!s.score[0]&&!s.score[1]&&!n.ct){n.ct=1;window.partida?.('Online','con un amigo')}
-  if(nueva){const t=s.played[0].length+s.played[1].length;if(t<was)was=0;note='';busy=true;if(!x.dicho.length){said=['',''];V.tono(260,.06,0,190)}else{V.tono(x.dicho[0][0]?330:440,.14);mood=x.dicho[0][0]?'sly':'calm';if(!await talk(x.dicho,id))return}
+  if(nueva){const t=s.played[0].length+s.played[1].length;if(t<was)was=0;note='';busy=true;if(!x.dicho.length){said=['',''];V.tono(230,.05,0,170,'sine',.022)}else{mood=x.dicho[0][0]?'sly':'calm';if(!await talk(x.dicho,id))return}
     if(a&&s.env.res&&!a.env.res){const r=s.env.res;note=`${r.p?n.r.id+' se lleva':'Te llevás'} ${r.n} ${r.n>1?'puntos':'punto'} del envido`;draw();await wait(1400);if(id!==tk)return;note=''}
     if(s.over||s.winner!==null)mood=(s.winner??s.over.p)?'happy':'sad';else if(!x.dicho.length)mood='calm';
     if(s.winner===0&&a&&a.winner===null){V.premio(8);V.fiesta();n.ct=0}else if(s.winner===1&&a&&a.winner===null){V.tono(300,.6,0,140);V.pierde();n.ct=0}if(s.over?.why==='abandono')note=s.over.p?`${n.r.id} reclamó el partido`:'Ganaste por abandono'}
