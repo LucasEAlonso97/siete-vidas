@@ -2,7 +2,7 @@
 import os,re,shutil,glob,sys
 from playwright.sync_api import sync_playwright as P
 R='/home/claude/siesta';D=R+'/dist';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/img')
-J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','mudanza':R+'/mudanza/index.html','mudanza/clasica':R+'/mudanza/clasica/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html','desayuno/colas':R+'/desayuno/colas/index.html','puntito':R+'/puntito/index.html'}
+J={'siesta':R+'/index.html','truco':R+'/truco/index.html','mesada':R+'/mesada/index.html','atun':R+'/atun/index.html','desayuno':R+'/desayuno/index.html','salto':R+'/salto/index.html','desayuno/colas':R+'/desayuno/colas/index.html','puntito':R+'/puntito/index.html'}
 # El puntito rojo ocupa el lugar de la mudanza: comparte su contador, sus récords y su gato del álbum.
 CUENTA={'puntito':'mudanza'}
 CAB='''<link rel="icon" href="/icono.svg" type="image/svg+xml">
@@ -29,12 +29,12 @@ F='/tmp/f/node_modules/@fontsource/'
 def css():
     import base64
     o=''
-    for f,n,w in(('figtree','Figtree',500),('figtree','Figtree',700),('grandstander','Grandstander',800),('lilita-one','Lilita One',400),('titan-one','Titan One',400),('chango','Chango',400),('bagel-fat-one','Bagel Fat One',400),('bowlby-one','Bowlby One',400),('luckiest-guy','Luckiest Guy',400),('paytone-one','Paytone One',400)):
+    for f,n,w in(('figtree','Figtree',500),('figtree','Figtree',700),('grandstander','Grandstander',800),('lilita-one','Lilita One',400),('titan-one','Titan One',400),('bagel-fat-one','Bagel Fat One',400),('bowlby-one','Bowlby One',400),('luckiest-guy','Luckiest Guy',400),('paytone-one','Paytone One',400)):
         o+="@font-face{font-family:'%s';font-weight:%d;src:url(data:font/woff2;base64,%s)}"%(n,w,base64.b64encode(open(F+f'{f}/files/{f}-latin-{w}-normal.woff2','rb').read()).decode())
     return o
 CSS=css()
 os.makedirs(D+'/fuentes');o='/* Fuentes con licencia SIL Open Font License, de Fontsource. */\n'
-for f,n,w in [('figtree','Figtree',w) for w in(400,500,600,700)]+[('grandstander','Grandstander',700),('grandstander','Grandstander',800),('lilita-one','Lilita One',400),('titan-one','Titan One',400),('chango','Chango',400),('bagel-fat-one','Bagel Fat One',400),('bowlby-one','Bowlby One',400),('luckiest-guy','Luckiest Guy',400),('paytone-one','Paytone One',400)]:
+for f,n,w in [('figtree','Figtree',w) for w in(400,500,600,700)]+[('grandstander','Grandstander',700),('grandstander','Grandstander',800),('lilita-one','Lilita One',400),('titan-one','Titan One',400),('bagel-fat-one','Bagel Fat One',400),('bowlby-one','Bowlby One',400),('luckiest-guy','Luckiest Guy',400),('paytone-one','Paytone One',400)]:
     shutil.copy(F+f'{f}/files/{f}-latin-{w}-normal.woff2',f'{D}/fuentes/{f}-{w}.woff2');o+=f"@font-face{{font-family:'{n}';font-weight:{w};font-display:swap;src:url(/fuentes/{f}-{w}.woff2) format('woff2')}}\n"
 open(D+'/fuentes.css','w').write(o)
 import http.server,threading,functools
@@ -43,7 +43,7 @@ from PIL import Image
 with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome');er=[]
     def page(w,h,cs='light'):
-        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','mudanza','puntito','clasica','colas','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
+        g=b.new_page(viewport={'width':w,'height':h},color_scheme=cs);g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script("window.SIN_FECHA=1;for(const k of['siesta','truco','mesada','puntito','colas','atun','desayuno','salto'])localStorage.setItem('siete-vidas-reglas-'+k,'1')");g.route('**/fonts.googleapis.com/**',lambda r:r.fulfill(content_type='text/css',body=CSS));return g
     def crop(g,sel,k,pad=0,cy=.5,fit=0):
         g.evaluate('document.fonts.ready');g.wait_for_timeout(500);r=g.locator(sel).first.bounding_box();g.screenshot(path='/tmp/c.png');im=Image.open('/tmp/c.png').convert('RGB')
         x,y,w,h=r['x']-pad,r['y']-pad,r['width']+2*pad,r['height']+2*pad
@@ -67,9 +67,6 @@ with P() as p:
             if g.locator(s).count():g.locator(s).first.click();break
     crop(g,'#mesa','truco',cy=0.02)
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/mesada/');g.click('#ob');g.wait_for_timeout(2500);g.keyboard.down('Space');g.wait_for_timeout(1100);crop(g,'#stage canvas','mesada')
-    g=page(1300,1000);g.goto('http://127.0.0.1:8123/mudanza/');g.click('[data-m="1"]');g.click('[data-n="12"]')
-    for i in range(3):g.keyboard.press('Space') if i else g.locator('#st').press('Space');g.wait_for_timeout(1300)
-    crop(g,'#st','mudanza',cy=.78)
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/puntito/');g.click('[data-n="10"]');r=g.locator('#st').bounding_box();u=r['width']/400;g.mouse.move(r['x']+150*u,r['y']+90*u);g.mouse.down();g.wait_for_timeout(500);g.mouse.move(r['x']+205*u,r['y']+130*u,steps=6);g.wait_for_timeout(560);crop(g,'#st','puntito',cy=.06);g.mouse.up()
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/atun/');g.click('[data-n="11"]');g.click('[data-c="4"]');g.evaluate('scrollTo(0,0)');crop(g,'#st','atun',pad=-4,cy=.2)
     g=page(1260,1000);g.goto('http://127.0.0.1:8123/desayuno/');g.click('[data-n="11"]');g.click('#ob button');g.evaluate('document.fonts.ready')
@@ -84,7 +81,7 @@ with P() as p:
     for n,w,cs in(('d',1200,'light'),('m',375,'dark')):
         g=page(w,860,cs);g.goto('http://127.0.0.1:8123/');g.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')");g.wait_for_timeout(900);g.locator('#cats button').nth(2).click();g.wait_for_timeout(300);g.screenshot(path=f'/tmp/h{n}.png',full_page=True);print(n,g.evaluate("[document.documentElement.scrollWidth,[...document.images].every(i=>i.naturalWidth)]"))
         for k in J:
-            if '/' in k or k in CUENTA.values():continue
+            if '/' in k:continue
             g.goto('http://127.0.0.1:8123/');g.click(f'#g a[href="/{k}/"]');g.wait_for_timeout(250);assert g.locator('.casa a').count()==1 and f'/{k}/' in g.url;assert g.evaluate('document.documentElement.scrollWidth')<=w,k
     print('errores',er)
 for f in sorted(glob.glob(D+'/**/*.*',recursive=True)):print(os.path.getsize(f),f[len(D):])
