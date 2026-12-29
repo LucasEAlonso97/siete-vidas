@@ -173,7 +173,7 @@ function pasa(ev){for(const[e,c,P,pt]of ev){
   else if(e==='puaj'){tono(190,.2,0,120,'sawtooth',.05);V?.vibra(40);racimo();pinta();flota('¡Eso no!',plato(P),'#ff9d9d');const x=plato(P);x?.classList.add('puaj')}
   else if(e==='enga'){tono(300,.3,0,150);racimo();pinta();flota('¡Era el del vecino!',plato(P),'#ff9d9d')}
   else if(e==='lleno'){tono(230,.1);flota('Ocupado',plato(P))}
-  else if(e==='miau'){tono(620,.5,0,330,'sawtooth',.07);V?.vibra([60,40,60]);racimo();flota('¡MIAAAU!',$('ds'),'#ff6b81')}
+  else if(e==='miau'){V?.maulla(c?.g||'mio');V?.vibra([60,40,60]);racimo();flota('¡MIAAAU!',$('ds'),'#ff6b81')}
   else if(e==='fuera'){tono(500,.14,0,900);flota('¡Fuera! +'+pt,P?plato(P):$('ds'))}
   else if(e==='desp'){tono(500,.1);flota('Eh, ¿qué? +'+pt,plato(P))}
   else if(e==='apaga'){tono(880,.08);flota('¡Uf! +'+pt)}

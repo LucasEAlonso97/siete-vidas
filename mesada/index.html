@@ -31,12 +31,12 @@ header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-conte
 #stage{flex:1;min-height:330px;position:relative;border-radius:22px;overflow:hidden;border:4px solid #17204f;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 #stage:focus-visible{outline-color:var(--ink)}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{position:absolute;left:12px;right:12px;bottom:12px;margin:auto;max-width:480px;background:var(--panel);color:var(--ink);border-radius:18px;padding:16px 18px;display:grid;gap:10px;justify-items:center;text-align:center;cursor:default;box-shadow:0 6px 0 #17204f55}
-.fi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#ov [hidden]{display:none}#pr{font-size:17px;padding:10px 18px;background:#17204f1c;color:inherit}#ov h2{font-size:25px}#gw{width:100%}#gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(27px,1fr));gap:3px}#gs button{padding:3px;background:none;border-radius:10px;border:3px solid transparent}#gs button[aria-pressed=true]{background:#ffd23f;border-color:#17204f}#gs svg{width:100%;display:block}#gd{font-weight:700;font-size:15px;margin-top:4px}
+.fi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#ov [hidden]{display:none}#mi,#ot,#li{font-size:17px;padding:10px 18px;background:#17204f1c;color:inherit}#et{font-size:30px;line-height:1;letter-spacing:4px;color:#e08a00}.mm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}.mm button{font:400 19px/1.1 "Titan One",Figtree,sans-serif;color:#17204f;background:#e6ecfb;border:3px solid transparent;border-radius:12px;min-height:52px;padding:4px 0;display:grid;align-content:center;justify-items:center}.mm button.ok{background:#ffe89a}.mm button[aria-pressed=true]{border-color:#17204f;background:#ffd23f;color:#17204f}.mm small{font:700 12px/1 Figtree,sans-serif;height:12px;letter-spacing:1px}#pr{font-size:17px;padding:10px 18px;background:#17204f1c;color:inherit}#ov h2{font-size:25px}#gw{width:100%}#gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(27px,1fr));gap:3px}#gs button{padding:3px;background:none;border-radius:10px;border:3px solid transparent}#gs button[aria-pressed=true]{background:#ffd23f;border-color:#17204f}#gs svg{width:100%;display:block}#gd{font-weight:700;font-size:15px;margin-top:4px}
 </style>
 <main>
 <header><h1>Gato en la mesada</h1><div class="row"><button id="snd" aria-pressed="true">Sonido</button><button id="tog" aria-pressed="false" title="Un toque empieza a empujar, otro toque suelta">Sin mantener</button><button id="pause">Pausa</button></div></header>
-<div id="hud"><div><span>Puntos</span><b class="big" id="sc">0</b></div><div><span>Ronda</span><b class="big" id="rd">1</b></div><div><span>Descaro</span><b class="big" id="mu">x1</b></div><div><span id="lt">Te perdona</span><div id="lives"></div></div><div id="bar"><i id="bi"></i></div></div>
-<div id="stage" tabindex="0" aria-label="Cocina. Mantené la barra espaciadora para empujar."><canvas id="cv"></canvas><section id="ov" aria-live="polite"><h2 id="oh"></h2><p id="op"></p><div id="gw"><div id="gs" role="group" aria-label="Elegí tu gato"></div><p id="gd"></p></div><div class="fi"><button class="main" id="ob"></button><button id="pr" hidden>Compartir</button></div></section></div>
+<div id="hud"><div><span id="sl">Puntos</span><b class="big" id="sc">0</b></div><div><span id="rl">Ronda</span><b class="big" id="rd">1</b></div><div><span>Descaro</span><b class="big" id="mu">x1</b></div><div><span id="lt">Te perdona</span><div id="lives"></div></div><div id="bar"><i id="bi"></i></div></div>
+<div id="stage" tabindex="0" aria-label="Cocina. Mantené la barra espaciadora para empujar."><canvas id="cv"></canvas><section id="ov" aria-live="polite"><h2 id="oh"></h2><div id="et" role="img" hidden></div><p id="op"></p><div id="gw"><div id="gs" role="group" aria-label="Elegí tu gato"></div><p id="gd"></p></div><div class="fi"><button class="main" id="ob"></button><button id="mi">Misiones</button><button id="li" hidden>Modo libre</button><button id="ot" hidden>Otra vez</button><button id="pr" hidden>Compartir</button></div></section></div>
 </main>
 <script id="engine">
 const D=150; // distancia hasta el borde
@@ -53,8 +53,34 @@ platos:{v:0,p:300,n:['pila de platos','pilas de platos'],tip:'A los platos les c
 pava:{v:80,p:330,n:['pava','pavas'],tip:'La pava se calienta si empujás de corrido. Si silba, la humana mira.'},
 celular:{v:80,p:350,n:['celular','celulares'],tip:'Cuando suena el celular, la humana se da vuelta.'}};
 const KEYS=Object.keys(OBJ),rr=(a,b)=>a+Math.random()*(b-a);
-function newG(){const G={score:0,lives:3,mult:1,round:0,broken:{}};startRound(G);return G}
-function startRound(G){G.round++;const r=G.round,nuevos=r===1?KEYS.slice(0,3):KEYS.slice(2*r-1,2*r+1),pool=KEYS.slice(0,2*r+1); // desde la segunda ronda, dos cosas nuevas por vez
+// Misiones: q lo que hay que romper, t segundos, r dificultad de la humana. meta: lo que hay que lograr en vez de vaciar la mesada.
+// g: gato fijo, con mod {v: fuerza, lag: tarda en frenar, max: segundos seguidos que aguanta}. suelta: si aflojás, vuelve al principio. sil: si silba o suena, cuenta como si te viera.
+const MIS=[
+{n:'Primera taza',d:'Tirá dos tazas. Empujá solo cuando está de espaldas.',q:'taza taza',t:40,r:1},
+{n:'Tres floreros',d:'Son pesados. Conviene empujar de a poco.',q:'florero florero florero',t:45,r:1},
+{n:'Fruta fresca',d:'Cuatro naranjas. Siguen rodando después de soltarlas.',q:'naranja naranja naranja naranja',t:35,r:2},
+{n:'Por un pelo',d:'Soltá justo antes de que mire. Hacelo dos veces.',q:'taza naranja florero',meta:['pelos',2],t:90,r:2},
+{n:'Hoy trabaja Carbón',d:'Empuja fuerte, pero tarda en frenar. Soltá antes.',q:'taza florero olla taza',g:3,mod:{v:1.45,lag:.22},t:40,r:2},
+{n:'De un solo empujón',d:'Si aflojás, la cosa vuelve al principio. Arrancá apenas se dé vuelta.',q:'taza naranja taza',suelta:1,t:50,r:1},
+{n:'Un cactus es un cactus',d:'Tres cactus. Toques cortos, que pinchan.',q:'cactus cactus cactus',t:45,r:3},
+{n:'Cortina de harina',d:'La nube tapa todo. Aprovechala para los platos.',q:'harina platos harina platos',t:34,r:4},
+{n:'Descaro',d:'Llegá a x6. Si te ve, volvés a x1.',q:'taza naranja gelatina florero',meta:['mult',6],t:60,r:3},
+{n:'La olla y el silencio',d:'Dos ollas y dos tazas. Después del escándalo mira un rato largo.',q:'olla taza olla taza',t:38,r:4},
+{n:'Que no silbe',d:'Dos pavas. Si silba, es como si te viera.',q:'pava taza pava',sil:1,t:34,r:3},
+{n:'Hoy trabaja Fideo',d:'Va rapidísimo, pero se cansa enseguida.',q:'naranja taza gelatina florero taza',g:4,mod:{v:1.8,max:.62},t:35,r:4},
+{n:'No contesta',d:'Tres celulares. Cada vez que suenan, ella mira.',q:'celular celular celular',t:32,r:3},
+{n:'Contra reloj',d:'Cinco tazas en 27 segundos.',q:'taza taza taza taza taza',t:27,r:3},
+{n:'Hora del mate',d:'Tres mates. Los vigila de cerca.',q:'mate mate mate',t:30,r:4},
+{n:'Vajilla completa',d:'Dos pilas de platos, una olla y un florero.',q:'platos olla platos florero',t:40,r:5},
+{n:'Nervios de acero',d:'Cuatro veces por un pelo.',q:'taza naranja florero mate',meta:['pelos',4],t:110,r:5},
+{n:'Hoy trabaja Niebla',d:'Empuja despacio, pero frena al instante. No hay apuro. Bueno, un poco.',q:'taza cactus pava florero',g:5,mod:{v:.85},t:52,r:5},
+{n:'Ocho mil puntos',d:'Subí el descaro y no lo pierdas.',q:'taza naranja florero gelatina mate pava olla',meta:['score',8000],t:80,r:5},
+{n:'La mesada entera',d:'Una de cada cosa. Todas.',q:'taza naranja florero gelatina cactus harina olla mate platos pava celular',t:110,r:6}
+].map(m=>({...m,q:m.q.split(' ')}));
+const logro=G=>G.M?.meta?Math.min(G.M.meta[1],G[G.M.meta[0]]||0):0;
+function newG(M){const G={score:0,lives:3,mult:1,round:0,broken:{},pelos:0};if(M)G.M=M;startRound(G);return G}
+function startRound(G){if(G.M){const m=G.M,q=[...m.q];if(m.meta)while(q.length<60)q.push(m.q[Math.random()*m.q.length|0]);G.vistos=Object.fromEntries(KEYS.map(k=>[k,1]));Object.assign(G,{round:m.r,q,calor:0,nube:0,aviso:0,time:m.t,phase:'intro',t:2.4,tip:m.d,x:0,v:0,held:0,rel:9,stun:0,wait:0,fall:null,ring:3,push:false,lag:0,h:{s:'back',t:3,fake:false,el:0,loud:false}});return}
+  G.round++;const r=G.round,nuevos=r===1?KEYS.slice(0,3):KEYS.slice(2*r-1,2*r+1),pool=KEYS.slice(0,2*r+1); // desde la segunda ronda, dos cosas nuevas por vez
   const q=nuevos.length?[...nuevos]:[pool[Math.random()*pool.length|0]];while(q.length<Math.min(7,4+(r+1>>1)))q.push(pool[Math.random()*pool.length|0]);
   G.vistos=G.vistos||{};G.vistos[q[0]]=1;Object.assign(G,{q,calor:0,nube:0,aviso:0,time:40,phase:'intro',t:2.2,tip:OBJ[q[0]].tip,x:0,v:0,held:0,rel:9,stun:0,wait:0,fall:null,ring:3,push:false,h:{s:'back',t:3,fake:false,el:0,loud:false}})}
 const warnT=r=>r===1?1.1:Math.max(.28,.85-r*.055);
@@ -63,32 +89,36 @@ function human(G,s){const r=G.round,h=G.h;h.s=s;h.el=0;
   if(s==='look'){h.t=rr(.9,1.7)+(h.loud?1.1:0);h.loud=false}}
 function lose(G,ev,why){G.lives--;G.mult=1;G.push=false;ev.push(why);if(G.lives<=0){G.phase='over';ev.push('over');return true}}
 // Avanza dt segundos. push: el jugador está apretando. Devuelve los sucesos.
-function step(G,dt,push){const ev=[],h=G.h;if(G.phase==='over')return ev;
+function step(G,dt,push){const ev=[],h=G.h;if(G.phase==='over'){if(G.fall){G.fall.t+=dt;if(G.fall.t>.55&&!G.fall.hit){G.fall.hit=true;ev.push('crash')}if(G.fall.t>.7)G.fall=null}return ev}const m=G.M,mo=m?.mod||{};
+  if(mo.lag){if(push)G.lag=mo.lag;else if(G.lag>0){G.lag-=dt;push=G.push}}
   if(G.fall){G.fall.t+=dt;if(G.fall.t>.55&&!G.fall.hit){G.fall.hit=true;ev.push('crash');if(G.phase==='play'){if(G.fall.k==='olla')h.loud=true;if(G.fall.k==='harina'){human(G,'back');h.t=3;G.nube=3;ev.push('nube')}else if(h.s==='back'){human(G,'warn');h.fake=false;h.t=Math.max(.28,h.t*.85)}else h.fake=false}}if(G.fall.t>.7)G.fall=null}
   if(G.phase!=='play'){G.push=false;G.t-=dt;if(G.t<=0&&!G.fall){if(G.phase==='clear'){startRound(G);ev.push('round')}else{G.phase='play';human(G,'back')}}return ev}
-  G.time-=dt;if(G.time<=0){G.time=0;if(!lose(G,ev,'time')){startRound(G);ev.push('round')}return ev}
+  G.time-=dt;if(G.time<=0){G.time=0;if(m){G.lives=0;G.push=false;G.phase='over';ev.push('time','over');return ev}if(!lose(G,ev,'time')){startRound(G);ev.push('round')}return ev}
   h.el+=dt;h.t-=dt;G.wait=Math.max(0,G.wait-dt);G.stun=Math.max(0,G.stun-dt);G.nube=Math.max(0,G.nube-dt);G.aviso=Math.max(0,G.aviso-dt);
   const k=G.q[0],o=OBJ[k],can=!!(push&&k&&!G.wait&&!G.stun);
   if(can){if(!G.push)G.held=0;G.held+=dt;G.rel=0}else G.rel+=dt;G.push=can;
-  if(h.t<=0){if(h.s==='back'){human(G,'warn');ev.push('warn')}else if(h.s==='warn'){if(h.fake)human(G,'back');else{human(G,'look');ev.push('look');if(!can&&G.rel<.32&&G.held>.35){G.mult=Math.min(8,G.mult+1);G.score+=50*G.mult;ev.push('close')}}}else human(G,'back')}
+  if(h.t<=0){if(h.s==='back'){human(G,'warn');ev.push('warn')}else if(h.s==='warn'){if(h.fake)human(G,'back');else{human(G,'look');ev.push('look');if(!can&&G.rel<.32&&G.held>.35){G.mult=Math.min(8,G.mult+1);G.pelos++;G.score+=50*G.mult;ev.push('close')}}}else human(G,'back')}
   if(h.s==='look'&&h.el>(G.round===1?.3:.12)&&can){G.phase='caught';G.t=1.7;G.x=0;G.v=0;
     // En la primera ronda, la primera vez es un aviso.
-    if(G.round===1&&!G.perdon){G.perdon=1;G.mult=1;G.push=false;ev.push('perdona');return ev}
+    if(G.round===1&&!m&&!G.perdon){G.perdon=1;G.mult=1;G.push=false;ev.push('perdona');return ev}
     lose(G,ev,'caught');return ev}
   if(!k)return ev;
   if(k==='cactus'&&can&&G.held>.95){G.stun=1;G.push=false;ev.push('ouch')}
   if(k==='celular'&&!G.wait){G.ring-=dt;if(G.ring<=0){G.ring=rr(3,5);ev.push('ring');if(h.s==='back'){human(G,'warn');h.fake=false}}}
-  if(k==='pava'){G.calor=Math.max(0,G.calor+(can?dt/1.25:-dt/.9));if(G.calor>=1){G.calor=.35;ev.push('silba');if(h.s==='back'){human(G,'warn');h.fake=false}}}
-  if(G.push)G.v=k==='platos'?Math.min(135,22+G.held*62):o.v;else if(k==='naranja')G.v*=Math.exp(-dt*5);else G.v=k==='gelatina'&&!G.wait?-38:0;
+  if(k==='pava'){G.calor=Math.max(0,G.calor+(can?dt/1.25:-dt/.9));if(G.calor>=1){G.calor=.35;ev.push('silba');if(m?.sil){G.phase='caught';G.t=1.7;G.x=0;G.v=0;lose(G,ev,'caught');return ev}if(h.s==='back'){human(G,'warn');h.fake=false}}}
+  if(mo.max&&can&&G.held>mo.max){G.stun=.55;G.push=false;ev.push('cansa')}
+  if(G.push)G.v=(k==='platos'?Math.min(135,22+G.held*62):o.v)*(mo.v||1);else if(m?.suelta)G.v=G.wait?0:-190;else if(k==='naranja')G.v*=Math.exp(-dt*5);else G.v=k==='gelatina'&&!G.wait?-38:0;
   G.x=Math.max(0,G.x+G.v*dt);
   if(G.x>=D){G.score+=o.p*G.mult;ev.push('drop');G.gain=o.p*G.mult;G.mult=Math.min(8,G.mult+1);G.broken[k]=(G.broken[k]||0)+1;G.fall={k,t:0};G.q.shift();G.x=0;G.v=0;G.wait=.8;G.held=0;G.ring=2.5;G.calor=0;if(G.q[0]&&!G.vistos[G.q[0]]){G.vistos[G.q[0]]=1;G.tip=OBJ[G.q[0]].tip;G.aviso=3.2}else G.aviso=0;
+    if(m&&!G.q.length){G.phase='over';G.win=1;ev.push('clear','over');return ev}
     if(!G.q.length){G.phase='clear';G.t=2;G.bonus=Math.round(G.time)*10;G.score+=G.bonus;ev.push('clear')}}
+  if(m?.meta&&G.phase==='play'&&logro(G)>=m.meta[1]){G.phase='over';G.win=1;G.push=false;ev.push('clear','over')}
   return ev}
 </script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='gato-mesada-1',cv=$('cv'),c=cv.getContext('2d'),st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)');
-let G=newG(),mode='menu',down=false,W=900,H=640,K=1,T=0,opt={best:0,snd:true,tog:false,gato:2},turn=0,arm=0,shake=0,bits=[],floor=[],pops=[],last=0,near=0;
+let G=newG(),mode='menu',down=false,W=900,H=640,K=1,T=0,opt={best:0,snd:true,tog:false,gato:2,mis:{}},turn=0,arm=0,shake=0,bits=[],floor=[],pops=[],last=0,near=0;
 try{Object.assign(opt,JSON.parse(localStorage.getItem(KEY)))}catch{}
 queueMicrotask(()=>{if(!GATOS[opt.gato])opt.gato=2});
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(opt))}catch{}};
@@ -135,7 +165,7 @@ function kitchen(ox,N){const wall=N?'#2c4a94':'#7cc8ee',line=N?'#35559f':'#93d5f
   bx(ox+8,84,250,12,5,'#f08a3c',4);const q=G.q.slice(1,6);q.forEach((k,i)=>at(ox+34+i*48,82,()=>ART[k](),.5));}
 const sh2=(x,y,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(x+2,y-2);c.lineTo(x+2,y-44);c.lineTo(x+30,y-44);c.lineTo(x+30,y-70);c.lineTo(x+60,y-70);c.lineTo(x+60,y-30);c.lineTo(x+110,y-30);c.lineTo(x+110,y-56);c.lineTo(x+152,y-56);c.lineTo(x+152,y-2);c.fill()};
 const sh3=(x,y)=>{sh4(x,y)};const sh4=(x,y)=>at(x,y,()=>{el(0,3,9,7,'#ef4a3c',0);for(const a of[-9,0,9])el(a,-8,3.5,4.5,'#ef4a3c',0)});
-function humanArt(x,y){const h=G.h,ang=G.phase==='caught'||G.phase==='over',to=ang||h.s==='look'?1:h.s==='warn'?.36:0;turn+=(to-turn)*Math.min(1,dtv*14);const front=turn>.5,sx=Math.max(.12,Math.abs(1-turn*2)),bob=h.s==='back'?Math.sin(T*3)*2:0;
+function humanArt(x,y){const h=G.h,ang=G.phase==='caught'||G.phase==='over'&&!G.win,to=ang||h.s==='look'?1:h.s==='warn'?.36:0;turn+=(to-turn)*Math.min(1,dtv*14);const front=turn>.5,sx=Math.max(.12,Math.abs(1-turn*2)),bob=h.s==='back'?Math.sin(T*3)*2:0;
   at(x,y,()=>{c.scale(.35+.65*sx,1);
     sh('M-84 30c-6-104 26-136 84-136s90 32 84 136Z','#ffd23f',5);
     if(front){sh('M-46 30v-86q46 20 92 0V30Z','#fff8e3');sh('M-46-54l-10-46M46-54l10-46','',7,'#fff8e3');sh4(0,-24)}
@@ -152,7 +182,8 @@ const DICE=['Yo ni estaba en la cocina.','Despacito también se rompe.','Todo lo
 const VISTO=[['¡Fue Tito!','Yo recién llego.','Se cayó sola.'],['Puedo explicarlo.','Perdón, perdón.','Ya la junto.'],['¿Y? ¿Qué?','Era mía.','Quedan más.'],['No molestes.','Estaba en mi lugar.','Tenía sueño.'],['¡No fui! ¡No fui!','¡Fui yo! ¡No, no fui!','¡Una mosca!'],['Estudiaba la gravedad.','Predecible.','Tardaste.'],['Pensé que era queso.','¿Tenía comida?','Tengo hambre.'],['¿Quién, yo?','¡Te quiero!','Fue sin querer.']];
 const carita=i=>{const[,a,b]=GATOS[i],e=osc(i)?'#fff':INK;return`<svg viewBox="-48 -50 96 92" aria-hidden="true"><path d="M-40 2-42-44l25 16h34l25-16-2 46C43 26 24 36 0 36S-43 26-40 2Z" fill="${a}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-9-26H9L0-6Z" fill="${b}"/><ellipse cy="19" rx="15" ry="11" fill="${b}"/><circle cx="-15" r="6" fill="${e}"/><circle cx="15" r="6" fill="${e}"/><path d="M-5 12H5l-5 6Z" fill="#e2456b"/></svg>`};
 const elenco=()=>{$('gs').innerHTML=GATOS.map((g,i)=>`<button data-g="${i}" aria-pressed="${i===opt.gato}" aria-label="Jugar con ${g[0]}">${carita(i)}</button>`).join('');$('gd').textContent=GATOS[opt.gato][0]+': '+DICE[opt.gato]};
-function catArt(x,y,ox){const[,...P]=GATOS[opt.gato],E=osc(opt.gato)?'#fff8e3':INK,h=G.h,inn=G.phase==='play'&&h.s==='look',wow=G.phase==='caught'||G.stun>0;arm+=((G.push?1:0)-arm)*Math.min(1,dtv*20);const lean=arm*9,tw=Math.sin(T*(G.push?9:3))*12;
+const quien=()=>G.M?.g??opt.gato;
+function catArt(x,y,ox){const[,...P]=GATOS[quien()],E=osc(quien())?'#fff8e3':INK,h=G.h,inn=G.phase==='play'&&h.s==='look',wow=G.phase==='caught'||G.stun>0;arm+=((G.push?1:0)-arm)*Math.min(1,dtv*20);const lean=arm*9,tw=Math.sin(T*(G.push?9:3))*12;
   at(x,y,()=>{c.strokeStyle=INK;c.lineCap='round';for(const[w,f]of[[21,INK],[13,P[1]]]){c.beginPath();c.moveTo(-34,-14);c.bezierCurveTo(-76,-8,-78,-60+tw,-56,-78+tw);c.lineWidth=w;c.strokeStyle=f;c.stroke()}
     sh('M-44 0c-6-50 10-86 40-86s48 36 42 86Z',P[0],5);sh('M-40-14c-2-34 6-56 22-64 4 28-6 50-22 64Z',P[1],0);el(-18,-3,17,9,P[0],4);el(16,-3,15,9,P[0],4);
     at(2+lean,-92,()=>{sh('M-38-14-40-52-12-37h24l28-15-2 38c6 32-14 46-38 46S-44 18-38-14Z',P[0],5);sh('M10-35h4l24-13-2 36c-14 0-26-8-26-23Z',P[1],0);sh('M-34-42l12 7-12 9Z','#ff9db4',0);sh('M-38-14-40-52-12-37h24l28-15-2 38','',5);
@@ -178,7 +209,7 @@ function draw(dt){dtv=dt;const ox=(W-400)/2,E=ox+292,S=E-D,N=dark(),Y=400;c.setT
   bits=bits.filter(b=>{b.t-=dt;b.vy+=900*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.r+=b.w*dt;if(b.y>606+b.z&&b.vy>0){b.y=606+b.z;floor.push(b);if(floor.length>70)floor.shift();return false}at(b.x,b.y,()=>sh(b.d,b.f,2.5),b.s,b.r);return b.t>0});
   pops=pops.filter(p=>{p.t-=dt;c.globalAlpha=Math.min(1,p.t*3);tx(p.s,Math.max(110,Math.min(W-90,p.x)),p.y-(1.2-p.t)*30,p.z||30,p.f||INK);c.globalAlpha=1;return p.t>0});
   if(mode==='play'&&G.phase==='play'&&G.aviso>0){c.globalAlpha=Math.min(1,G.aviso*2);wrap(G.tip,490);c.globalAlpha=1}
-  if(mode==='play'&&G.phase==='intro'){tx('Ronda '+G.round,W/2,250,58,'#ef4a3c');wrap(G.tip)}
+  if(mode==='play'&&G.phase==='intro'){G.M?tx(G.M.n,W/2,250,Math.min(50,(W-50)/G.M.n.length*1.7),'#ef4a3c'):tx('Ronda '+G.round,W/2,250,58,'#ef4a3c');wrap(G.tip)}
   if(mode==='play'&&G.phase==='clear'){tx('¡Mesada limpia!',W/2,250,W<480?42:56,'#ef4a3c');tx('+'+G.bonus+' por el tiempo que sobró',W/2,300,24,INK)}}
 function wrap(t,y=300){c.font='24px "Titan One",Figtree,sans-serif';const L=[''],m=Math.min(W-50,520);for(const w of t.split(' ')){const n=L[L.length-1]+(L[L.length-1]?' ':'')+w;if(c.measureText(n).width>m)L.push(w);else L[L.length-1]=n}L.forEach((l,i)=>tx(l,W/2,y+i*32,24,INK))}
 function burst(k){const x=(W-400)/2+335;const D2=['M-9-7 8-9 6 8Z','M-8-8 9-3-4 9Z','M-10-4 4-9 10 5-3 8Z'];for(let i=0;i<13;i++)bits.push({x,y:580,vx:rr(-90,90),vy:rr(-420,-120),r:rr(0,6),w:rr(-9,9),z:rr(0,24),s:rr(.6,1.4),d:D2[i%3],f:k==='naranja'&&i%2?'#ffd08a':k==='mate'&&i%2?'#5f9e3f':k==='harina'&&i%3===0?'#4a78e0':k==='florero'&&i%4===0?'#ff8fb0':k==='cactus'&&i%2?'#55b05c':SHARD[k],t:3})}
@@ -191,26 +222,38 @@ function on(e){const x=(W-400)/2;({
   silba(){tone(1500,.55,0,'square',.05,2100);pops.push({s:'¡Fiiiu!',x:x+250,y:300,t:1.1,f:'#ef4a3c'})},
   ouch(){pops.push({s:'¡Ay!',x:x+120,y:260,t:1,f:'#ef4a3c'});tone(900,.25,0,'sawtooth',.06,1300)},
   ring(){for(let i=0;i<4;i++)tone(i%2?1320:1050,.09,i*.1,'square',.04)},
-  caught(){const v=VISTO[opt.gato];pops.push({s:v[Math.random()*v.length|0],x:x+110,y:330,t:1.6,z:25});window.Vidas?.vibra([90,50,90]);shake=4;tone(300,.4,0,'sawtooth',.08,130)},
+  cansa(){pops.push({s:'Uf…',x:x+120,y:260,t:.9});tone(300,.2,0,'sine',.06,200)},
+  caught(){const v=VISTO[quien()];window.Vidas?.maulla(quien()>6?'mio':GATOS[quien()][0]);pops.push({s:v[Math.random()*v.length|0],x:x+110,y:330,t:1.6,z:25});window.Vidas?.vibra([90,50,90]);shake=4;tone(300,.4,0,'sawtooth',.08,130)},
   perdona(){pops.push({s:'Esta te la dejo pasar',x:W/2,y:330,t:1.7,z:25});window.Vidas?.vibra(40);tone(300,.3,0,'triangle',.08,200)},
-  time(){pops.push({s:'Terminó el desayuno',x:W/2,y:200,t:1.2,f:'#ef4a3c'});tone(400,.5,0,'triangle',.1,150)},
+  time(){pops.push({s:G.M?'¡Se acabó el tiempo!':'Terminó el desayuno',x:W/2,y:200,t:1.2,f:'#ef4a3c'});tone(400,.5,0,'triangle',.1,150)},
   clear(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,.25+i*.09,'triangle',.09))},round(){},
   over(){setTimeout(finish,1100)}})[e]()}
 // ---------- interfaz ----------
 const PAW=o=>`<svg class="${o?'':'off'}" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><ellipse cx="12" cy="16" rx="6.500" ry="5.500"/><circle cx="4.500" cy="10" r="2.600"/><circle cx="9.500" cy="6" r="2.700"/><circle cx="15" cy="6" r="2.700"/><circle cx="19.800" cy="10" r="2.600"/></svg>`;
-let lh='';function hud(){const s=[G.score,G.round,G.mult,G.lives].join();if(s!==lh){lh=s;$('sc').textContent=G.score.toLocaleString('es-AR');$('rd').textContent=G.round;$('mu').textContent='x'+G.mult;$('lives').innerHTML=[0,1,2].map(i=>PAW(i<G.lives)).join('')}$('bi').style.width=G.time/40*100+'%'}
-function card(h,p,b){$('oh').textContent=h;$('op').textContent=p;$('ob').textContent=b;$('gw').hidden=mode==='pause';$('pr').hidden=true;elenco();$('ov').hidden=false}
-function finish(){if(G.phase!=='over')return;mode='end';if(G.score<500)window.Vidas?.pierde();else window.Vidas?.premio(Math.min(8,1+(G.score/2500|0)));const antes=opt.best,rec=G.score>antes;if(rec)setTimeout(()=>mode==='end'&&window.Vidas?.record(G.score),900);if(rec){opt.best=G.score;keep()}const L=Object.entries(G.broken).map(([k,n])=>n+' '+OBJ[k].n[n>1?1:0]),l=L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];
+let lh='';function hud(){const M=G.M,me=M?M.meta?M.meta[0]==='score'?G.score.toLocaleString('es-AR'):`${M.meta[0]==='mult'?G.mult:logro(G)} de ${M.meta[1]}`:`${M.q.length-G.q.length} de ${M.q.length}`:'',s=[G.score,G.round,G.mult,G.lives,me,mision].join();if(s!==lh){lh=s;$('sl').textContent=!M?'Puntos':!M.meta?'Rotas':{pelos:'Por un pelo',mult:'Descaro',score:'Puntos'}[M.meta[0]];$('rl').textContent=M?'Misión':'Ronda';$('lt').textContent=M?'Estrellas':'Te perdona';$('sc').textContent=M?me:G.score.toLocaleString('es-AR');$('rd').textContent=M?mision:G.round;$('mu').textContent='x'+G.mult;$('lives').innerHTML=[0,1,2].map(i=>PAW(i<G.lives)).join('')}$('bi').style.width=G.time/(G.M?.t||40)*100+'%'}
+function card(h,p,b){$('oh').textContent=h;$('op').textContent=p;$('ob').textContent=b;$('gw').hidden=mode==='pause'||G.M?.g!=null;$('pr').hidden=$('ot').hidden=$('et').hidden=true;$('mi').hidden=false;$('li').hidden=!mision;$('mi').textContent=mode==='menu'?`Misiones, ${hechas()} de ${MIS.length}`:'Misiones';elenco();$('ov').hidden=false}
+let mision=0,ir=0;const hechas=()=>Object.keys(opt.mis).length,ES=e=>'★'.repeat(e)+'☆'.repeat(3-e);
+// Lista de misiones: se elige una, se lee qué pide y se juega. Va en una ventana para que la página no se estire.
+function misiones(){if(mode==='play')pause();const d=Vidas.caja('Misiones'),g=Vidas.nodo('div','mm'),h=Vidas.nodo('h2'),p=Vidas.nodo('p'),f=Vidas.nodo('div','v-f'),b=Vidas.nodo('button','v-b','Jugar'),x=Vidas.nodo('button','v-b s','Cerrar');let k=mision||MIS.findIndex((_,i)=>!opt.mis[i+1])+1||1;h.style.fontSize='21px';h.style.marginBottom='4px';p.style.minHeight='4.4em';p.setAttribute('aria-live','polite');
+  const v=()=>{[...g.children].forEach((c,i)=>c.setAttribute('aria-pressed',i+1===k));const M=MIS[k-1];h.textContent=`${k}. ${M.n}`;p.textContent=`${M.d} Tenés ${M.t} segundos.${M.g!=null?` Jugás con ${GATOS[M.g][0]}.`:''}`};
+  MIS.forEach((M,i)=>{const e=opt.mis[i+1]||0,c=Vidas.nodo('button',e?'ok':'',i+1);c.append(Vidas.nodo('small','','★'.repeat(e)));c.setAttribute('aria-label',`Misión ${i+1}, ${M.n}${e?`, ${e} de 3 estrellas`:''}`);c.onclick=()=>{k=i+1;v()};g.append(c)});
+  b.onclick=()=>{d.close();juega(k)};x.onclick=()=>d.close();f.append(b,x);d.append(g,h,p,f,Object.assign(Vidas.nodo('p','','Tres estrellas si no te ve nunca. Cada vez que te ve, perdés una.'),{style:'margin:12px 0 0;font-size:15px'}));v();d.showModal();b.focus()}
+function juega(k){mision=k;mode='menu';begin()}
+function finMision(){mode='end';const k=mision,M=G.M,V=window.Vidas,e=G.lives,antes=opt.mis[k]||0;if(!G.win){V?.pierde();const L=M.meta?logro(G):M.q.length-G.q.length,T=M.meta?M.meta[1]:M.q.length;ir=k;card(G.time<=0?'Se acabó el tiempo':'Afuera de la cocina',`${M.n}: ${M.meta?.[0]==='mult'?M.d:`llegaste a ${L.toLocaleString('es-AR')} de ${T.toLocaleString('es-AR')}.`} ${G.time<=0?'Arrancá apenas se dé vuelta.':'Te vio tres veces.'}`,'Probar de nuevo');return}
+  opt.mis[k]=Math.max(antes,e);keep();V?.premio(e>antes?1+e:1,'m'+k+(e===3?'x':''));V?.fiesta();V?.maulla(quien()>6?'mio':GATOS[quien()][0],.4);ir=k<MIS.length?k+1:0;card('¡Misión cumplida!',`${M.n}. ${e===3?'No vio nada. No fuiste vos.':e===2?'Te vio una vez. Sin eso, eran tres estrellas.':'Te vio dos veces. Por poco.'} ${ir?`Sigue: ${MIS[k].n}.`:hechas()===MIS.length?'Ya están las veinte. No queda nada sano.':''}`,ir?'Siguiente':'Ver misiones');$('et').hidden=false;$('et').textContent=ES(e);$('et').setAttribute('aria-label',`${e} de 3 estrellas`);$('ot').hidden=false}
+function finish(){if(G.phase!=='over')return;if(G.M)return finMision();mode='end';if(G.score<500)window.Vidas?.pierde();else window.Vidas?.premio(Math.min(8,1+(G.score/2500|0)));const antes=opt.best,rec=G.score>antes;if(rec)setTimeout(()=>mode==='end'&&window.Vidas?.record(G.score),900);if(rec){opt.best=G.score;keep()}const L=Object.entries(G.broken).map(([k,n])=>n+' '+OBJ[k].n[n>1?1:0]),l=L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];
   card(rec?'¡Nuevo récord!':'Afuera de la cocina',`${G.score.toLocaleString('es-AR')} puntos. ${l?'Rompiste '+l+'.':'No rompiste nada. Una vergüenza felina.'} ${rec?antes?`Le ganaste por ${(G.score-antes).toLocaleString('es-AR')} al anterior.`:'':G.score===antes?'Igualaste tu récord. Uno más y era tuyo.':`Te faltaron ${(antes-G.score).toLocaleString('es-AR')} para tu récord.`}`,'Otra vez');$('pr').hidden=!window.Vidas||!G.score;$('pr').onclick=()=>{const i=opt.gato,m=GATOS[i]===GATOS[7];Vidas.tarjeta({gato:m?'mio':Object.keys(Gatos.SIETE)[i],grande:G.score.toLocaleString('es-AR'),linea:'puntos en Gato en la mesada',p:G.score,nota:rec?'Nuevo récord':`Ronda ${G.round}`,texto:`Hice ${G.score.toLocaleString('es-AR')} puntos tirando cosas de la mesada. ¿Me ganás?`})}}
-function begin(){audio();if(mode!=='pause'){window.partida?.('Libre');window.Vidas?.sesion();G=newG();floor=[];bits=[];pops=[]}mode='play';down=false;$('ov').hidden=true;st.focus({preventScroll:true})}
-function pause(){if(mode!=='play'||G.phase==='over')return;mode='pause';down=false;card('En pausa','La taza te espera donde la dejaste.','Seguir')}
-$('gs').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.gato=+b.dataset.g;keep();elenco();$('gs').children[opt.gato].focus();window.Vidas?.tono?.(420+opt.gato*60,.09)};$('ob').onclick=begin;$('pause').onclick=()=>mode==='play'?pause():mode==='pause'&&begin();
+function begin(){audio();if(mode!=='pause'){if(mision)window.partida?.('M'+mision,`Misión ${mision}, ${MIS[mision-1].n}`);else{window.partida?.('Libre');window.Vidas?.sesion()}G=newG(MIS[mision-1]);floor=[];bits=[];pops=[]}mode='play';down=false;$('ov').hidden=true;st.focus({preventScroll:true})}
+function pause(){if(mode!=='play'||G.phase==='over')return;mode='pause';down=false;card('En pausa',G.M?`Misión ${mision}: ${G.M.d}`:'La taza te espera donde la dejaste.','Seguir')}
+const libre=()=>`Mantené apretado para empujar las cosas. Soltá antes de que la humana se dé vuelta. Si te ve tres veces, afuera.${opt.best?' Tu récord: '+opt.best.toLocaleString('es-AR')+'.':''}`;
+$('gs').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.gato=+b.dataset.g;keep();elenco();$('gs').children[opt.gato].focus();window.Vidas?.maulla(opt.gato>6?'mio':GATOS[opt.gato][0])};const sigue=()=>{if(mode==='end'&&mision){if(!ir)return misiones();mision=ir}begin()};$('ob').onclick=sigue;$('ot').onclick=begin;$('mi').onclick=()=>window.Vidas&&misiones();
+$('li').onclick=()=>{mision=0;mode='menu';G=newG();card('Modo libre',libre(),'Jugar')};$('pause').onclick=()=>mode==='play'?pause():mode==='pause'&&begin();
 $('snd').onclick=()=>{opt.snd=!opt.snd;$('snd').setAttribute('aria-pressed',opt.snd);audio();keep()};
 $('tog').onclick=()=>{opt.tog=!opt.tog;down=false;$('tog').setAttribute('aria-pressed',opt.tog);keep()};
 $('snd').setAttribute('aria-pressed',opt.snd);$('tog').setAttribute('aria-pressed',opt.tog);
 const press=()=>{if(mode==='play'){audio();down=opt.tog?!down:true}},rel=()=>{if(!opt.tog)down=false};
 st.onpointerdown=e=>{if(e.target.closest('#ov')||e.button)return;try{st.setPointerCapture(e.pointerId)}catch{}press()};st.onpointerup=st.onpointercancel=rel;st.oncontextmenu=e=>e.preventDefault();
-addEventListener('keydown',e=>{if(e.code==='Escape'||e.key==='p'||e.key==='P'){mode==='pause'?begin():pause();return}if(e.code!=='Space'||e.target.matches('button'))return;e.preventDefault();if(!e.repeat)mode==='play'?press():begin()});
+addEventListener('keydown',e=>{if(e.code==='Escape'||e.key==='p'||e.key==='P'){mode==='pause'?begin():pause();return}if(e.code!=='Space'||e.target.matches('button'))return;e.preventDefault();if(!e.repeat)mode==='play'?press():document.querySelector('dialog[open]')||sigue()});
 addEventListener('keyup',e=>{if(e.code==='Space')rel()});addEventListener('blur',()=>{down=false});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight,r=Math.min(2,devicePixelRatio||1);cv.width=w*r;cv.height=h*r;
   // El alto útil es 640; en pantallas muy angostas se ajusta al ancho y se ancla abajo.
@@ -221,7 +264,7 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(mode!=='paus
 function boot(d){
   // Partidas guardadas de cuando había huevos.
   if(d?.G){const g=d.G;g.q=(g.q||[]).map(k=>OBJ[k]?k:'naranja');if(g.fall&&!OBJ[g.fall.k])g.fall=null;for(const k in g.broken)if(!OBJ[k])delete g.broken[k];g.vistos=g.vistos||{};g.calor=g.calor||0;g.nube=g.nube||0;g.aviso=0}
-  if(d?.G&&d.G.phase!=='over'){G=d.G;mode='pause';card('En pausa','Tu partida sigue donde estaba.','Seguir')}else card('Portate mal',`Mantené apretado para empujar las cosas. Soltá antes de que la humana se dé vuelta. Si te ve tres veces, afuera.${opt.best?' Tu récord: '+opt.best.toLocaleString('es-AR')+'.':''}`,'Jugar');requestAnimationFrame(frame)}
+  if(d?.G&&d.G.phase!=='over'){G=d.G;mode='pause';card('En pausa','Tu partida sigue donde estaba.','Seguir')}else card('Portate mal',libre(),'Jugar');requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{G}:{});hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
