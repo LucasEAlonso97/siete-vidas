@@ -40,7 +40,7 @@ const premio=(n,clave)=>{window.anotarVidas?.('t');invita();const c=lee('siete-v
 const q=new URLSearchParams(location.search),rc=q.get('reto')||'',rv=q.get('r')||'';
 const reto=/^[A-Z0-9]{2,20}$/.test(rc)&&/^\d{1,5}$/.test(rv)&&(juego!=='mudanza'||rc[0]==='P')?{c:rc,r:+rv}:null;
 // Llegó por un enlace compartido: con una partida concreta (reto), con puntos a superar (p) o solo invitado.
-const invitado=!!juego&&(!!reto||q.get('de')==='amigo'),meta=/^\d{1,6}$/.test(q.get('p')||'')?+q.get('p'):0;
+const invitado=!!juego&&(!!reto||q.get('de')==='amigo'||q.has('duelo')||q.has('armar')),meta=/^\d{1,6}$/.test(q.get('p')||'')?+q.get('p'):0;
 if(q.has('reto')||q.has('de'))try{history.replaceState(null,'',location.pathname)}catch{}
 // Puntito: décimas de segundo, más 10000 por florero roto.
 const PU=r=>(r%10000/10).toFixed(1).replace('.',',')+' segundos'+(r<10000?' sin romper nada':r<20000?' y un florero':` y ${r/10000|0} floreros`);
@@ -70,7 +70,7 @@ async function tarjeta(o){const url=o.url||`${location.origin}${location.pathnam
 // ---------- bienvenida a quien llega por un enlace ----------
 // Una frase y a jugar. Las reglas completas quedan en su botón.
 const FRASE={siesta:'Acostá un gato por fila, por columna y por color, sin que se toquen. Si se duerme, está bien.',truco:'Tocá una carta para jugarla. Quien gana dos de tres se lleva la mano. Se puede mentir.',mesada:'',mudanza:'Tu dedo es el láser. Llevá a los gatos hasta la cama: con el puntito cerca caminan, lejos corren y rompen todo.',atun:'Un gato robó la comida y uno solo miente. Interrogalos, mirá las pistas y acusá.',desayuno:'Arrastrá cada gato hasta el plato que pide, antes de que maúlle. Al tercer maullido, perdés.',salto:'Arrastrá hacia donde querés saltar y soltá. Hay que llegar arriba de la heladera.'};
-if(invitado)addEventListener('DOMContentLoaded',()=>{const n=document.querySelector('.casa');if(!n)return;const e=nodo('section','v-bv'),t=nodo('div'),x=nodo('button','','✕'),r=nodo('button','','Ver las reglas');
+if(invitado&&!q.has('duelo')&&!q.has('armar'))addEventListener('DOMContentLoaded',()=>{const n=document.querySelector('.casa');if(!n)return;const e=nodo('section','v-bv'),t=nodo('div'),x=nodo('button','','✕'),r=nodo('button','','Ver las reglas');
   t.append(nodo('b','',reto?`Te desafiaron: lo resolvieron ${RES[juego](reto.r,reto.c)}. ¿Te animás?`:meta?`Te desafiaron a pasar los ${meta.toLocaleString('es-AR')} puntos.`:'Te invitaron a jugar.'),...(FRASE[juego]?[nodo('p','',FRASE[juego])]:[]),r);r.onclick=()=>window.Vidas.reglas?.();x.setAttribute('aria-label','Cerrar');x.className='x';x.onclick=()=>e.remove();
   if(window.Gatos)e.insertAdjacentHTML('afterbegin',`<svg viewBox="-48 -50 96 92" aria-hidden="true">${Gatos.cabeza({siesta:'niebla',truco:'mora',mesada:'pelusa',mudanza:'tito',atun:'fideo',desayuno:'carbon',salto:'noqui'}[juego],'')}</svg>`);e.append(t,x);n.after(e);
   addEventListener('partida',()=>{pon('siete-vidas-reglas-'+juego,1);if(juego==='mesada'||juego==='desayuno')e.remove()})});

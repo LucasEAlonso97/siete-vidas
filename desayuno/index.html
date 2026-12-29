@@ -75,7 +75,7 @@ const COM=['leche','atun','croquetas','pollo'],DOOR=5;
 // p: platos, n: gatos, gap: segundos entre llegadas, x: desastres del día.
 // col: Pelusa se cuela. luz: apagones. vec: gato del vecino. bol: el plato se vacía. mor: Mora cambia de idea. dos: Tito come dos veces. mud: los platos cambian de lugar. des: despertador. car: Carbón apurado. sue: Niebla se duerme en el plato. ola: llegan de a cuatro.
 const DIAS=[
-{p:2,n:16,gap:2.5,x:'',t:'Lunes tranquilo',d:'Cada gato pide algo. Arrastralo hasta su plato antes de que maúlle.',e:'Dos platos, dos filas. En informática le dicen «atender en paralelo». Vos, «desayuno».'},
+{p:2,n:8,gap:3.1,x:'',t:'Lunes tranquilo',d:'Cada gato pide algo. Arrastralo hasta su plato antes de que maúlle.',e:'Dos platos, dos filas. En informática le dicen «atender en paralelo». Vos, «desayuno».'},
 {p:3,n:23,gap:1.75,x:'',t:'Se sumó el atún',d:'Tres platos. Si un plato está ocupado, un gato más puede esperar al lado.',e:'El que espera al lado del plato está en cola. Primero en llegar, primero en comer.'},
 {p:3,n:24,gap:1.7,x:'col',t:'Pelusa se cuela',d:'Pelusa ya desayunó, pero igual se mete en los platos. Tocala para echarla.',e:'Eso fue una inyección de Pelusa. No figura en ningún manual.'},
 {p:3,n:25,gap:1.6,x:'luz',t:'Se cortó la luz',d:'Cada tanto se apaga todo y ves solo alrededor de tu dedo.',e:'Volvió la luz. Nadie preguntó por el gato que quedó arriba del horno.'},
@@ -230,4 +230,4 @@ const sigue=()=>{for(let i=1;i<16;i++)if(!S.niv[i])return i;return 16};
 if(S.niv[10])V?.avance('carbon','tanda5',1);
 abre(S.niv[S.cur]?sigue():S.cur>0&&S.cur<17?S.cur:1);requestAnimationFrame(cuadro);
 }
-</script></body></html>
+;window.arranco=1;</script></body></html>
