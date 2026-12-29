@@ -158,8 +158,8 @@ function step(L,can,cats){const act=L.units.filter(u=>!u.cells.some(i=>cats.has(
     const vs=act.filter(x=>x.t===b&&ks.has(x.k)),rm=vs.flatMap(v=>v.o).filter(i=>!inn.includes(i));
     if(rm.length)return{tier:3,remove:rm,focus:inn,why:`${lst(g.map(nm)).replace(/^l/,'L')} solo tienen lugar en ${lst(vs.map(nm))}. Son ${k} gatos para ${k} lugares: los ocupan todos y lo demás se tacha.`}}
   return null}
-function open(L,cats){const can=Array(L.n*L.n).fill(true);for(const c of cats){can[c]=false;for(const j of L.att[c])can[j]=false}return can}
-function grade(L){const cats=new Set(),can=open(L,cats);let tier=0,hard=0;
+function abrir(L,cats){const can=Array(L.n*L.n).fill(true);for(const c of cats){can[c]=false;for(const j of L.att[c])can[j]=false}return can}
+function grade(L){const cats=new Set(),can=abrir(L,cats);let tier=0,hard=0;
   while(cats.size<L.n){const s=step(L,can,cats);if(!s||!s.tier)return{tier:0,hard:0};tier=Math.max(tier,s.tier);if(s.tier===3)hard++;
     if(s.remove)s.remove.forEach(i=>can[i]=false);else{cats.add(s.place);can[s.place]=false;L.att[s.place].forEach(i=>can[i]=false)}}
   return{tier,hard}}
@@ -216,9 +216,9 @@ function pide(cs){const rs=L.r||[],P=$('pide');P.hidden=!rs.length;$('dice').hid
   const gu=guia();if(gu&&!/^Esa todav|quedó descartada/.test(hab)){$('dice').textContent=gu.x;return}
   $('dice').textContent=hab||(done?'Todos duermen. Shh.':nivel()<4?'Empezá por la tela más chica y mirá qué se tacha solo.':'Acostá un gato por fila, por columna y por tela, sin que se toquen.')}
 // Las tres primeras mantas se aprenden jugando: siempre está marcada la próxima casilla y se explica por qué.
-let quedo=0;const guia=()=>{const n=nivel();if(!n||n>3||done||S.niv[n]||n===3&&!quedo)return null;const cs=catsOf(),s=step(L,open(L,cs),cs);if(!s||s.place==null)return null;const y=s.why.replace(': ahí va un gato.','.'),mi=y[0].toLowerCase()+y.slice(1);
+let quedo=0;const guia=()=>{const n=nivel();if(!n||n>3||done||S.niv[n]||n===3&&!quedo)return null;const cs=catsOf(),s=step(L,abrir(L,cs),cs);if(!s||s.place==null)return null;const y=s.why.replace(': ahí va un gato.','.'),mi=y[0].toLowerCase()+y.slice(1);
   return{i:s.place,x:n===3?y+' Tocala.':!cs.size?n===1?'En cada tela duerme un solo gato. Esta tela tiene una sola casilla, así que va ahí. Tocala.':'Otra vez: la tela de una sola casilla es la más fácil. Tocala.':cs.size===1&&n===1?`¡A dormir! Se tacharon su fila, su columna y las casillas pegadas. Ahora, ${mi} Tocala.`:y+' Tocala.'}};
-function draw(){const cs=catsOf(),ex=open(L,cs),bad=clashes(cs),nv=nivel(),dz=nv?new Set([...cs].map(i=>L.z[i])):null,pri=nv&&L.r.length?new Set([...new Set(L.r.flatMap(q=>q.slice(1)))].map(k=>L.z.indexOf(k))):null,qm=nv&&mira>=0?L.r[mira]:null,gui=guia();pide(cs);
+function draw(){const cs=catsOf(),ex=abrir(L,cs),bad=clashes(cs),nv=nivel(),dz=nv?new Set([...cs].map(i=>L.z[i])):null,pri=nv&&L.r.length?new Set([...new Set(L.r.flatMap(q=>q.slice(1)))].map(k=>L.z.indexOf(k))):null,qm=nv&&mira>=0?L.r[mira]:null,gui=guia();pide(cs);
 
   cells.forEach((b,i)=>{const w=S.o.warn&&bad.has(i),au=S.o.auto&&!g[i]&&!ex[i],st=g[i]===2?(w?'w':'c'):g[i]?'x':au?'a':'';
     const du=nv&&st==='c',ca=pri?.has(i)&&!dz.has(L.z[i]),ac=gui?.i===i;if(shown[i]!==st+ca+ac){shown[i]=st+ca+ac;b.innerHTML=(st==='w'||st==='c'?cat(L.z[i],w)+(du?`<span class="zz" style="animation-delay:${i%5*.4}s" aria-hidden="true">z</span>`:''):st?X(st==='a'):'')+(ca?`<span class="cara">${carita(L.z[i])}</span>`:'')+(ac?'<svg class="guia" viewBox="0 0 40 52" aria-hidden="true"><path d="M14 25V7a5 5 0 0 1 10 0v14l9 2q5 1 4 7l-2 11q-1 8-9 8h-7q-5 0-8-5L4 34q-2-5 2-6 3-1 8 4Z" fill="#fff" stroke="#2d1640" stroke-width="3" stroke-linejoin="round"/></svg>':'')}
@@ -252,14 +252,14 @@ function won(){const me=code;if(nivel()){const e=estrellas(),T=['','Durmieron, c
 const fresh=l=>l+(1000+Math.random()*9000|0);
 function clearTip(){if(tip){tip=null}}
 function set(i,v){g[i]=v}
-function tap(i){if(done)return;if(nivel()){if(g[i]===2)return;if(S.h===2)return acuesta(i);clearTip();set(i,g[i]===1?0:1);return commit()}clearTip();if(S.h===2){set(i,g[i]===2?0:2);return commit()}set(i,g[i]===1?0:1);return commit();const au=S.o.auto&&!g[i]&&!open(L,catsOf())[i];set(i,g[i]===2?0:g[i]===1||au?2:1);commit()}
+function tap(i){if(done)return;if(nivel()){if(g[i]===2)return;if(S.h===2)return acuesta(i);clearTip();set(i,g[i]===1?0:1);return commit()}clearTip();if(S.h===2){set(i,g[i]===2?0:2);return commit()}set(i,g[i]===1?0:1);return commit();const au=S.o.auto&&!g[i]&&!abrir(L,catsOf())[i];set(i,g[i]===2?0:g[i]===1||au?2:1);commit()}
 function put(i,v){if(done)return;if(nivel()){if(g[i]===2)return;if(v===2)return acuesta(i)}clearTip();set(i,g[i]===v?0:v);commit()}
 function go(d){if(done||!H[hi+d])return;hi+=d;g=[...H[hi]].map(Number);clearTip();after()}
 function hint(){if(done)return;const cs=catsOf(),sol=new Set(L.sol),apply=(txt,f)=>[[txt,()=>{tip=null;f();if(!done)commit();if(innerWidth<=680)$('play').scrollIntoView({block:'start',behavior:'smooth'})},1]];
   empieza();hints++;const wrong=[...cs].filter(i=>!sol.has(i)),wx=L.sol.filter(i=>g[i]===1);
   if(wrong.length){tip={target:wrong.slice(0,1)};draw();say('Este gato no va acá','Con él en ese lugar, la manta no se puede completar.',apply('Sacarlo',()=>set(wrong[0],0)))}
   else if(wx.length){tip={target:[wx[0]]};draw();say('Tachaste de más','Esta casilla todavía puede tener un gato.',apply('Destachar',()=>set(wx[0],0)))}
-  else{const can=open(L,cs).map((v,i)=>v&&g[i]!==1),s=step(L,can,cs);if(!s||!s.tier)return;
+  else{const can=abrir(L,cs).map((v,i)=>v&&g[i]!==1),s=step(L,can,cs);if(!s||!s.tier)return;
     const tg=s.remove||[s.place];tip={target:tg,focus:s.focus};draw();say(['','Lugar único','Descarte','Conjunto cerrado'][s.tier],s.why,apply(s.remove?'Tachar':'Poner el gato',()=>{if(nivel()&&!s.remove){acuesta(tg[0])}else tg.forEach(i=>set(i,s.remove?1:2))}))}
   save();if(innerWidth<=680)$('msg').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function map(){const T=MANTAS.length,ya=(a,b)=>{let k=0;for(let i=a;i<b;i++)k+=!!S.niv[i+1];return k},n=nivel();$('mu').textContent=MUN[mu];$('tt').textContent=`${ya(0,T)} de ${T}`;
@@ -289,13 +289,13 @@ const B=$('board');let dr=null;
 const at=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.c');return c?+c.dataset.i:-1};
 B.onpointerdown=e=>{const i=at(e);if(i<0||done||dr)return;if(e.button===2){put(i,1);return}if(e.button)return;dr={i,id:e.pointerId,v:g[i]===1?0:1,mv:false};try{B.setPointerCapture(e.pointerId)}catch{}};
 B.onpointermove=e=>{if(!dr||e.pointerId!==dr.id)return;const i=at(e);if(i<0||!dr.mv&&i===dr.i)return;const p=j=>{if(g[j]===1-dr.v&&g[j]!==2)set(j,dr.v)};if(!dr.mv){dr.mv=true;clearTip();p(dr.i)}p(i);draw()};
-B.onpointerup=e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;focus(d.i,true);d.mv?commit():tap(d.i)};
+B.onpointerup=e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;enfoca(d.i,true);d.mv?commit():tap(d.i)};
 B.onpointercancel=()=>{if(dr?.mv)commit();dr=null};
 B.oncontextmenu=e=>e.preventDefault();
-function focus(i,quiet){cells[cur].tabIndex=-1;cur=i;cells[i].tabIndex=0;cells[i].focus({preventScroll:true,focusVisible:!quiet})}
+function enfoca(i,quiet){cells[cur].tabIndex=-1;cur=i;cells[i].tabIndex=0;cells[i].focus({preventScroll:true,focusVisible:!quiet})}
 B.onfocusin=e=>{const i=e.target.dataset.i;if(i!=null)cur=+i};
 B.onkeydown=e=>{const n=L.n,r=cur/n|0,c=cur%n,m={ArrowUp:r&&-n,ArrowDown:r<n-1&&n,ArrowLeft:c&&-1,ArrowRight:c<n-1&&1};
-  if(e.key in m){e.preventDefault();if(m[e.key])focus(cur+m[e.key])}else if(e.key===' '){e.preventDefault();put(cur,1)}else if(e.key==='Enter'){e.preventDefault();put(cur,2)}};
+  if(e.key in m){e.preventDefault();if(m[e.key])enfoca(cur+m[e.key])}else if(e.key===' '){e.preventDefault();put(cur,1)}else if(e.key==='Enter'){e.preventDefault();put(cur,2)}};
 addEventListener('keydown',e=>{if(e.target.matches('input')||e.altKey)return;const q=e.key.toLowerCase();if(q==='z'){e.preventDefault();go(e.shiftKey?1:-1)}else if(q==='y'){e.preventDefault();go(1)}else if(q==='p'&&!e.ctrlKey&&!e.metaKey)hint()});
 setInterval(()=>{if(nivel()===3&&!done&&!quedo&&!document.hidden&&!document.querySelector('dialog[open]')&&++quieta>11){quedo=1;draw()}if(run&&!done&&!document.hidden){t++;if(!nivel())$('clock').textContent=fmt(t);if(t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&L)save()});

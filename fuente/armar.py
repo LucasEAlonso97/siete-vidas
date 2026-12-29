@@ -87,6 +87,11 @@ with P() as p:
 for f in sorted(glob.glob(D+'/**/*.*',recursive=True)):print(os.path.getsize(f),f[len(D):])
 
 import hashlib
+# Ningún juego puede llamar a una función como una de window (open, focus…): los bloqueadores de anuncios las vigilan y cortan el juego.
+import re as _re
+for k in list(J)+['']:
+    f=f'{R}/{k}/index.html' if k and k!='siesta' else f'{R}/index.html'
+    m=_re.findall(r'function (open|close|stop|print|find|focus|blur|alert|confirm|prompt|fetch|scroll|postMessage)\(',open(f).read());assert not m,(f,m)
 L=['/','/fuentes.css','/contador.js','/comun.js','/ayuda.js','/gatos.js','/imanes.js','/casa/','/mi-gato/','/icono.svg','/manifest.webmanifest']+[f'/{k}/' for k in J]+sorted('/'+os.path.relpath(f,D) for f in glob.glob(D+'/fuentes/*')+glob.glob(D+'/img/*.webp')+glob.glob(D+'/img/icono-1*.png'))
 h=hashlib.sha1(b''.join(open(f,'rb').read() for f in sorted(glob.glob(D+'/**/*.*',recursive=True)))).hexdigest()[:10]
 import json
