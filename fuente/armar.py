@@ -29,7 +29,7 @@ for f in('icono.svg','manifest.webmanifest','comun.js','ayuda.js','gatos.js','im
 for k,t,d in(('casa','La casa de los gatos','Juntá sobrecitos jugando y armales la casa a los siete gatos.'),('mi-gato','Tu gato','Dibujá a tu gato con sus colores y su nombre, y se muda con los siete.')):
     s=fuentes(open(f'{R}/sitio/{k}.html').read()).replace('</title>','</title>\n<meta name="description" content="'+d+'">\n'+CAB+'\n'+og(t,d,f'/{k}/'),1).replace('</head><body>','</head><body>'+NAV+'<script src="/contador.js"></script><script src="/comun.js"></script><script src="/gatos.js"></script>'+('<script src="/imanes.js"></script>' if k=='casa' else ''),1)
     os.makedirs(D+'/'+k);open(f'{D}/{k}/index.html','w').write(s)
-shutil.copytree(R+'/sitio/api',D+'/api');shutil.copy(R+'/sitio/vercel.json',D+'/vercel.json');os.makedirs(D+'/panel');shutil.copy(R+'/sitio/panel.html',D+'/panel/index.html')
+shutil.copytree(R+'/sitio/api',D+'/api');os.makedirs(D+'/audio');shutil.copy(R+'/sitio/audio/siesta-en-fa.mp3',D+'/audio/');shutil.copy(R+'/sitio/vercel.json',D+'/vercel.json');os.makedirs(D+'/panel');shutil.copy(R+'/sitio/panel.html',D+'/panel/index.html')
 # Marca de que el juego llegó hasta el final de su código. Si no aparece, contador.js avisa y ofrece reintentar.
 for f in glob.glob(D+'/**/index.html',recursive=True):
     s=open(f).read();k=os.path.basename(os.path.dirname(f))
@@ -112,7 +112,7 @@ const V='vidas-%s',LISTA=%s;
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(LISTA.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>{const c=l.find(x=>x.url.includes('/truco/'));return c?c.focus():clients.openWindow('/truco/')}))});
-addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/panel')||u.pathname.startsWith('/api'))return;
+addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/panel')||u.pathname.startsWith('/api')||u.pathname.startsWith('/audio'))return;
   e.respondWith((async()=>{const c=await caches.open(V),k=u.pathname,vieja=await c.match(k),red=fetch(e.request).then(r=>{if(r.ok&&!r.redirected)c.put(k,r.clone());return r});
     if(!vieja)return red;red.catch(()=>{});return Promise.race([red,new Promise(s=>setTimeout(s,2500,vieja))]).catch(()=>vieja)})())});
 '''%(h,json.dumps(L)))
