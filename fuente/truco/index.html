@@ -153,13 +153,15 @@ const rival=()=>net?net.r:CATS[ci];
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),nm=p=>p?rival().id:'Vos';
 const save=()=>{if(net)return;try{GU[ci]=s.winner===null&&s.ct?s:null;localStorage.setItem(KEY,JSON.stringify({s,ci,GU}))}catch{}};
 const LB={quiero:'Quiero',no:'No quiero',envido:'Envido',real:'Real envido',falta:'Falta envido',mazo:'Irme al mazo'};
-function draw(){const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?legal(s):[],C=rival();
+// Al terminar el partido, el mismo cartel de final que en los otros juegos.
+let rem=0;function remate(){const f=s.winner!==null&&!busy;if(!f){if(rem){rem=0;window.Vidas?.sinFinal?.()}return}if(rem||!window.Vidas?.final)return;rem=1;const g=s.winner===0,R=rival().id;Vidas.final({caja:$('mesa'),ms:500,t:g?'¡Ganaste el partido!':`Ganó ${R}`,p:`${s.score.join(' a ')}.${said[1]?` ${R}: «${said[1]}»`:''}`,b:[['Revancha',()=>play('rematch'),1],...(g?[['Compartir',()=>play('tarjeta')]]:[]),...(net?[]:[['Otro rival',()=>{Vidas.sinFinal();$('who').scrollIntoView({block:'center',behavior:'smooth'});$('who').animate?.([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:350})}]])]})}
+function draw(){remate();const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?legal(s):[],C=rival();
   $('cat').innerHTML=catArt(C.c,mood);$('backs').innerHTML=BACK.repeat(s.hands[1].length);
   $('sr').textContent=said[1];$('sm').textContent=said[0];
   const tot=s.played[0].length+s.played[1].length;
   $('table').innerHTML=[0,1,2].map(r=>{const w=s.rounds[r],f=p=>{const c=s.played[p][r];if(!c)return'';const last=tot>was&&r===s.played[p].length-1&&(s.played[1-p].length<=r||s.lastP===p);return card(c,(p?'t':'b')+(w===p?' win':w===1-p?' lose':'')+(last?' new':''))};return`<div class="baza">${f(1)}${f(0)}</div>`}).join('');was=tot;
   $('hand').innerHTML=s.hands[0].map((c,i)=>`<button data-m="c${i}" aria-label="Jugar ${c.n} de ${PAL[c.s]}" ${L.includes('c'+i)?'':'disabled'}>${card(c)}</button>`).join('');
-  let b='';if(s.winner!==null&&!busy)b='<button class="hot" data-m="rematch">Revancha</button>'+(s.winner===0&&window.Vidas?'<button data-m="tarjeta">Compartir</button>':'');else if(s.over&&!busy)b='<button class="main" data-m="deal">Repartir</button>';
+  let b='';if(s.winner!==null&&!busy&&window.Vidas?.final)b='';else if(s.winner!==null&&!busy)b='<button class="hot" data-m="rematch">Revancha</button>'+(s.winner===0&&window.Vidas?'<button data-m="tarjeta">Compartir</button>':'');else if(s.over&&!busy)b='<button class="main" data-m="deal">Repartir</button>';
   else b=L.filter(m=>m[0]!=='c').map(m=>`<button data-m="${m}" class="${m==='truco'?'hot':m==='quiero'?'main':''}">${m==='truco'?['Truco','Retruco','Vale cuatro'][s.tr.ask||s.tr.lvl]:LB[m]}</button>`).join('');
   if(net&&!s.over&&s.winner===null&&!busy&&actor(s)===1&&Date.now()-net.t>95e3)b='<button data-m="reclamar">Se fue. Ganar el partido</button>';
   $('acts').innerHTML=b;$('fr').hidden=!net;
@@ -190,7 +192,9 @@ function fresh(t=s?.target||7){tk++;busy=false;s=newGame(t);said=['',''];note=''
 $('who').innerHTML=CATS.map((c,i)=>`<button data-i="${i}">${c.id}</button>`).join('')+(window.mesaVidas?'<button id="on">Con un amigo</button>':'');
 $('who').onclick=e=>{const i=e.target.dataset.i;if(e.target.id==='on')return net?sala():invitar();if(net&&i!=null){if(net.hay&&s.winner===null)return sala();salir();contra(+i);return}if(i!=null&&+i!==ci)contra(+i)};
 $('mesa').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)play(b.dataset.m)};
-$('new').onclick=()=>{if(net)salir();fresh()};document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!net&&+b.dataset.t!==s.target)fresh(+b.dataset.t)});
+// Un partido empezado no se borra sin preguntar.
+const borra=f=>{if(net||!s.ct||s.winner!==null||!window.Vidas?.seguro)return f();Vidas.seguro('¿Dejar este partido?',`Vas ${s.score.join(' a ')} contra ${rival().id}. Si empezás otro, se pierde.`,'Empezar otro',f)};
+$('new').onclick=()=>borra(()=>{if(net)salir();fresh()});document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!net&&+b.dataset.t!==s.target)borra(()=>fresh(+b.dataset.t))});
 const REAC={
 Mora:{gana:['Te dije que tenía. O no te dije.','Facilísimo. No mentí ni una vez.','¿Viste mi cara? Yo tampoco.'],mentira:['No tenía nada. Bah, sí. Bah, no.','Con esas cartas no ganaba ni en sueños.','Gracias por creerme. Nadie lo hace.'],pierde:['Te dejé ganar.','Estaba distraída. A propósito.','Esa no cuenta.'],mazo:['¿Te vas? Justo que iba a perder.','Hacés bien. Tenía cuatro anchos.'],partido:['Gané. Esta vez es verdad.','Que quede escrito: sin una sola mentira.'],derrota:['Yo no estaba jugando.','Fue un empate. Preguntale a quien quieras.']},
 Tito:{gana:['Perdón. Es que tenía.','Lo pensé bastante, disculpá.','Gané un puntito. Con permiso.'],mentira:['Me temblaban los bigotes.','No sé qué me pasó. No lo hago más.'],pierde:['Bien jugado. Lo anoto.','Ya me parecía.','Tendría que haberlo pensado más.'],mazo:['Prudente. Yo hubiera hecho lo mismo.','Me parece muy razonable.'],partido:['Gané. ¿Estás bien? ¿Querés agua?','Ay, perdón. Fue sin querer.'],derrota:['Te lo merecés. De verdad.','Felicitaciones. Me voy a dormir.']},

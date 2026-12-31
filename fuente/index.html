@@ -33,7 +33,7 @@ header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:ce
 <style>
 #play{max-width:74vh;width:100%;justify-self:center}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
-.niv{display:flex;align-items:center;gap:2px}.niv:has(.fle:not([hidden])){margin-left:-8px}.nueva .fle{display:none}.nueva #label{pointer-events:none;text-decoration:none}@media(prefers-color-scheme:dark){#board{filter:brightness(.88)}}#clock{font-size:24px;font-variant-numeric:tabular-nums}
+.niv{display:flex;align-items:center;gap:2px}.niv:has(.fle:not([hidden])){margin-left:-8px}.nueva .fle{display:none}.nueva #label{pointer-events:none;text-decoration:none}.osc #board{filter:brightness(.88)}#clock{font-size:24px;font-variant-numeric:tabular-nums}
 #quilt{background:var(--hot);padding:clamp(8px,1.6vw,15px);border-radius:20px;box-shadow:0 12px 0 #2d164038;position:relative}
 #quilt::before{content:"";position:absolute;inset:4px;border:2px dashed #ffd9e4;border-radius:16px;pointer-events:none}
 #board{display:grid;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid var(--line);border-radius:7px;overflow:hidden;background:var(--line)}
@@ -287,7 +287,8 @@ document.querySelector('.mano').innerHTML=`<button data-h="2">${carita(1)}Acosta
 $('week').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.c)};
 $('cf').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(valid(c)){$('code').value='';start(c)}else say('No encuentro esa manta','El código es una letra (F, M, D o E) seguida de números, por ejemplo M4821.')};
 $('undo').onclick=()=>go(-1);$('redo').onclick=()=>go(1);$('hint').onclick=hint;
-$('reset').onclick=()=>{if(nivel()){delete S.games[code];return start(code)}g.fill(0);if(done){done=false;t=0;hints=0;H=[g.join('')];hi=0;run=false;draw();intro();save()}else{tip=null;commit()}};
+$('reset').onclick=()=>{if(!done&&catsOf().size>2&&window.Vidas?.seguro)return Vidas.seguro('¿Empezar de nuevo?',`Ya acostaste a ${catsOf().size} gatos en esta manta.`,'Empezar de nuevo',limpia);limpia()};
+const limpia=()=>{if(nivel()){delete S.games[code];return start(code)}g.fill(0);if(done){done=false;t=0;hints=0;H=[g.join('')];hi=0;run=false;draw();intro();save()}else{tip=null;commit()}};
 const B=$('board');let dr=null,lar=0;
 // Mantener apretada una casilla la tacha (o le saca la cruz), sin cambiar de modo.
 const largo=()=>{if(!dr||dr.mv||done||g[dr.i]===2||document.body.classList.contains('nueva'))return;dr.mv=dr.lar=true;clearTip();set(dr.i,dr.v);window.Vidas?.vibra(18);window.Vidas?.tono(300,.05);draw()};
