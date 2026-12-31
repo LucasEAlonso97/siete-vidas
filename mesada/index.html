@@ -52,6 +52,8 @@ mate:{v:84,p:320,n:['mate','mates'],tip:'Al mate lo vigila: la humana se da vuel
 platos:{v:0,p:300,n:['pila de platos','pilas de platos'],tip:'A los platos les cuesta arrancar. Conviene empujar largo.'},
 pava:{v:80,p:330,n:['pava','pavas'],tip:'La pava se calienta si empujás de corrido. Si silba, la humana mira.'},
 celular:{v:80,p:350,n:['celular','celulares'],tip:'Cuando suena el celular, la humana se da vuelta.'}};
+// Cómo juega cada gato, en el orden de la lista. v: fuerza. lag: tarda en frenar. can: segundos de empuje que aguanta; soltando se recupera de a poco. gra: cuánto tarda en notarse que fue ella. ojo: la ve venir antes. des: suma descaro doble al romper, y la humana mira más rato. ve: sabe cuándo es un amague. pes: lo pesado no le cuesta, pero la comida lo distrae.
+const MODS=[{v:.9,gra:.22},{v:.98,ojo:1.45},{des:1,bar:.25},{v:1.35,lag:.18},{v:1.57,can:.78},{v:1.03,ve:1},{pes:1},{}];
 const KEYS=Object.keys(OBJ),rr=(a,b)=>a+Math.random()*(b-a);
 // Misiones: q lo que hay que romper, t segundos, r dificultad de la humana. meta: lo que hay que lograr en vez de vaciar la mesada.
 // g: gato fijo, con mod {v: fuerza, lag: tarda en frenar, max: segundos seguidos que aguanta}. suelta: si aflojás, vuelve al principio. sil: si silba o suena, cuenta como si te viera.
@@ -85,11 +87,11 @@ function startRound(G){if(G.M){const m=G.M,q=[...m.q];if(m.meta)while(q.length<6
   G.vistos=G.vistos||{};G.vistos[q[0]]=1;Object.assign(G,{q,calor:0,nube:0,aviso:0,time:40,phase:'intro',t:2.2,tip:OBJ[q[0]].tip,x:0,v:0,held:0,rel:9,stun:0,wait:0,fall:null,ring:3,push:false,h:{s:'back',t:3,fake:false,el:0,loud:false}})}
 const warnT=r=>r===1?1.1:Math.max(.28,.85-r*.055);
 function human(G,s){const r=G.round,h=G.h;h.s=s;h.el=0;
-  if(s==='back')h.t=rr(1.3,Math.max(2.4,4.4-r*.2))*(G.q[0]==='mate'?.65:1);if(s==='warn'){h.t=warnT(r);h.fake=r>1&&Math.random()<Math.min(.32,.1+r*.03)}
-  if(s==='look'){h.t=rr(.9,1.7)+(h.loud?1.1:0);h.loud=false}}
+  if(s==='back')h.t=rr(1.3,Math.max(2.4,4.4-r*.2))*(G.q[0]==='mate'?.65:1);const mo=G.M?.mod||G.mod||{};if(s==='warn'){h.t=warnT(r)*(mo.ojo||1);h.fake=r>1&&Math.random()<Math.min(.32,.1+r*.03)}
+  if(s==='look'){h.t=rr(.9,1.7)+(h.loud?1.1:0)+(mo.bar||0);h.loud=false}}
 function lose(G,ev,why){G.lives--;G.mult=1;G.push=false;ev.push(why);if(G.lives<=0){G.phase='over';ev.push('over');return true}}
 // Avanza dt segundos. push: el jugador está apretando. Devuelve los sucesos.
-function step(G,dt,push){const ev=[],h=G.h;if(G.phase==='over'){if(G.fall){G.fall.t+=dt;if(G.fall.t>.55&&!G.fall.hit){G.fall.hit=true;ev.push('crash')}if(G.fall.t>.7)G.fall=null}return ev}const m=G.M,mo=m?.mod||{};
+function step(G,dt,push){const ev=[],h=G.h;if(G.phase==='over'){if(G.fall){G.fall.t+=dt;if(G.fall.t>.55&&!G.fall.hit){G.fall.hit=true;ev.push('crash')}if(G.fall.t>.7)G.fall=null}return ev}const m=G.M,mo=m?.mod||G.mod||{};
   if(mo.lag){if(push)G.lag=mo.lag;else if(G.lag>0){G.lag-=dt;push=G.push}}
   if(G.fall){G.fall.t+=dt;if(G.fall.t>.55&&!G.fall.hit){G.fall.hit=true;ev.push('crash');if(G.phase==='play'){if(G.fall.k==='olla')h.loud=true;if(G.fall.k==='harina'){human(G,'back');h.t=3;G.nube=3;ev.push('nube')}else if(h.s==='back'){human(G,'warn');h.fake=false;h.t=Math.max(.28,h.t*.85)}else h.fake=false}}if(G.fall.t>.7)G.fall=null}
   if(G.phase!=='play'){G.push=false;G.t-=dt;if(G.t<=0&&!G.fall){if(G.phase==='clear'){startRound(G);ev.push('round')}else{G.phase='play';human(G,'back')}}return ev}
@@ -97,8 +99,8 @@ function step(G,dt,push){const ev=[],h=G.h;if(G.phase==='over'){if(G.fall){G.fal
   h.el+=dt;h.t-=dt;G.wait=Math.max(0,G.wait-dt);G.stun=Math.max(0,G.stun-dt);G.nube=Math.max(0,G.nube-dt);G.aviso=Math.max(0,G.aviso-dt);
   const k=G.q[0],o=OBJ[k],can=!!(push&&k&&!G.wait&&!G.stun);
   if(can){if(!G.push)G.held=0;G.held+=dt;G.rel=0}else G.rel+=dt;G.push=can;
-  if(h.t<=0){if(h.s==='back'){human(G,'warn');ev.push('warn')}else if(h.s==='warn'){if(h.fake)human(G,'back');else{human(G,'look');ev.push('look');if(!can&&G.rel<.32&&G.held>.35){G.mult=Math.min(8,G.mult+1);G.pelos++;G.score+=50*G.mult;ev.push('close')}}}else human(G,'back')}
-  if(h.s==='look'&&h.el>(G.round===1?.3:.12)&&can){G.phase='caught';G.t=1.7;G.x=0;G.v=0;
+  if(h.t<=0){if(h.s==='back'){human(G,'warn');ev.push('warn');if(h.fake&&mo.ve)ev.push('amaga')}else if(h.s==='warn'){if(h.fake)human(G,'back');else{human(G,'look');ev.push('look');if(!can&&G.rel<.32&&G.held>.35){G.mult=Math.min(8,G.mult+1);G.pelos++;G.score+=50*G.mult;ev.push('close')}}}else human(G,'back')}
+  if(h.s==='look'&&h.el>(G.round===1?.3:.12)+(mo.gra||0)&&can){G.phase='caught';G.t=1.7;G.x=0;G.v=0;
     // En la primera ronda, la primera vez es un aviso.
     if(G.round===1&&!m&&!G.perdon){G.perdon=1;G.mult=1;G.push=false;ev.push('perdona');return ev}
     lose(G,ev,'caught');return ev}
@@ -106,10 +108,11 @@ function step(G,dt,push){const ev=[],h=G.h;if(G.phase==='over'){if(G.fall){G.fal
   if(k==='cactus'&&can&&G.held>.95){G.stun=1;G.push=false;ev.push('ouch')}
   if(k==='celular'&&!G.wait){G.ring-=dt;if(G.ring<=0){G.ring=rr(3,5);ev.push('ring');if(h.s==='back'){human(G,'warn');h.fake=false}}}
   if(k==='pava'){G.calor=Math.max(0,G.calor+(can?dt/1.25:-dt/.9));if(G.calor>=1){G.calor=.35;ev.push('silba');if(m?.sil){G.phase='caught';G.t=1.7;G.x=0;G.v=0;lose(G,ev,'caught');return ev}if(h.s==='back'){human(G,'warn');h.fake=false}}}
+  if(mo.can&&!m?.suelta){G.fat=Math.max(0,(G.fat||0)+(can?dt:-dt*.85));if(can&&G.fat>mo.can){G.stun=.7;G.push=false;ev.push('cansa')}}
   if(mo.max&&can&&G.held>mo.max){G.stun=.55;G.push=false;ev.push('cansa')}
-  if(G.push)G.v=(k==='platos'?Math.min(135,22+G.held*62):o.v)*(mo.v||1);else if(m?.suelta)G.v=G.wait?0:-190;else if(k==='naranja')G.v*=Math.exp(-dt*5);else G.v=k==='gelatina'&&!G.wait?-38:0;
+  if(G.push)G.v=(k==='platos'?Math.min(135,(mo.pes?64:22)+G.held*62):mo.pes?Math.max(o.v,80)*(['naranja','gelatina','mate'].includes(k)?.72:1):o.v)*(mo.v||1);else if(m?.suelta)G.v=G.wait?0:-190;else if(k==='naranja')G.v*=Math.exp(-dt*5);else G.v=k==='gelatina'&&!G.wait?-38:0;
   G.x=Math.max(0,G.x+G.v*dt);
-  if(G.x>=D){G.score+=o.p*G.mult;ev.push('drop');G.gain=o.p*G.mult;G.mult=Math.min(8,G.mult+1);G.broken[k]=(G.broken[k]||0)+1;G.fall={k,t:0};G.q.shift();G.x=0;G.v=0;G.wait=.8;G.held=0;G.ring=2.5;G.calor=0;if(G.q[0]&&!G.vistos[G.q[0]]){G.vistos[G.q[0]]=1;G.tip=OBJ[G.q[0]].tip;G.aviso=3.2}else G.aviso=0;
+  if(G.x>=D){G.score+=o.p*G.mult;ev.push('drop');G.gain=o.p*G.mult;G.mult=Math.min(8,G.mult+(mo.des?2:1));G.broken[k]=(G.broken[k]||0)+1;G.fall={k,t:0};G.q.shift();G.x=0;G.v=0;G.wait=.8;G.held=0;G.ring=2.5;G.calor=0;if(G.q[0]&&!G.vistos[G.q[0]]){G.vistos[G.q[0]]=1;G.tip=OBJ[G.q[0]].tip;G.aviso=3.2}else G.aviso=0;
     if(m&&!G.q.length){G.phase='over';G.win=1;ev.push('clear','over');return ev}
     if(!G.q.length){G.phase='clear';G.t=2;G.bonus=Math.round(G.time)*10;G.score+=G.bonus;ev.push('clear')}}
   if(m?.meta&&G.phase==='play'&&logro(G)>=m.meta[1]){G.phase='over';G.win=1;G.push=false;ev.push('clear','over')}
@@ -178,10 +181,12 @@ function humanArt(x,y){const h=G.h,ang=G.phase==='caught'||G.phase==='over'&&!G.
 const GATOS=[['Mora','#5b4a86','#a08fd0'],['Tito','#f59a3e','#ffe0b3'],['Pelusa','#fff7ea','#ffb199'],['Carbón','#454154','#7d7893'],['Fideo','#ffe39a','#d9ab45'],['Niebla','#6f86a8','#b9c8de'],['Ñoqui','#f3d9c9','#c99a80']];
 const MIO=window.Gatos?.mio?.();if(MIO)GATOS.push([MIO.n,MIO.a,MIO.m==='liso'?Gatos.arma(MIO).c:MIO.b]);
 const osc=i=>window.Gatos?Gatos.luz(GATOS[i][1])<.5:[0,3,5].includes(i);
+// Lo que cambia al elegir a cada uno.
+const MANA=[' disimula: tarda en notarse que es ella, pero empuja despacio.',' es precavido: la ve venir antes, pero empuja despacio.',' rompe con ganas: el descaro sube de a dos, pero la humana mira más rato.',' empuja fuerte, pero tarda en frenar.',' va rapidísimo, pero se cansa y tiene que tomar aire.',' no cae en los amagues: sabe cuándo la humana no va a mirar.',' no siente lo pesado, pero la naranja, la gelatina y el mate lo distraen.',' empuja parejo, sin mañas.'];
 const DICE=['Yo ni estaba en la cocina.','Despacito también se rompe.','Todo lo que hay acá es mío.','Hacelo rápido, que tengo sueño.','¡Dale, dale, dale, empujá!','Observá y aprendé.','¿Y si cae algo rico?','Yo aprendí en casa.'];
 const VISTO=[['¡Fue Tito!','Yo recién llego.','Se cayó sola.'],['Puedo explicarlo.','Perdón, perdón.','Ya la junto.'],['¿Y? ¿Qué?','Era mía.','Quedan más.'],['No molestes.','Estaba en mi lugar.','Tenía sueño.'],['¡No fui! ¡No fui!','¡Fui yo! ¡No, no fui!','¡Una mosca!'],['Estudiaba la gravedad.','Predecible.','Tardaste.'],['Pensé que era queso.','¿Tenía comida?','Tengo hambre.'],['¿Quién, yo?','¡Te quiero!','Fue sin querer.']];
 const carita=i=>{const[,a,b]=GATOS[i],e=osc(i)?'#fff':INK;return`<svg viewBox="-48 -50 96 92" aria-hidden="true"><path d="M-40 2-42-44l25 16h34l25-16-2 46C43 26 24 36 0 36S-43 26-40 2Z" fill="${a}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-9-26H9L0-6Z" fill="${b}"/><ellipse cy="19" rx="15" ry="11" fill="${b}"/><circle cx="-15" r="6" fill="${e}"/><circle cx="15" r="6" fill="${e}"/><path d="M-5 12H5l-5 6Z" fill="#e2456b"/></svg>`};
-const elenco=()=>{$('gs').innerHTML=GATOS.map((g,i)=>`<button data-g="${i}" aria-pressed="${i===opt.gato}" aria-label="Jugar con ${g[0]}">${carita(i)}</button>`).join('');$('gd').textContent=GATOS[opt.gato][0]+': '+DICE[opt.gato]};
+const elenco=()=>{$('gs').innerHTML=GATOS.map((g,i)=>`<button data-g="${i}" aria-pressed="${i===opt.gato}" aria-label="Jugar con ${g[0]}">${carita(i)}</button>`).join('');$('gd').textContent=GATOS[opt.gato][0]+MANA[opt.gato]};
 const quien=()=>G.M?.g??opt.gato;
 function catArt(x,y,ox){const[,...P]=GATOS[quien()],E=osc(quien())?'#fff8e3':INK,h=G.h,inn=G.phase==='play'&&h.s==='look',wow=G.phase==='caught'||G.stun>0;arm+=((G.push?1:0)-arm)*Math.min(1,dtv*20);const lean=arm*9,tw=Math.sin(T*(G.push?9:3))*12;
   at(x,y,()=>{c.strokeStyle=INK;c.lineCap='round';for(const[w,f]of[[21,INK],[13,P[1]]]){c.beginPath();c.moveTo(-34,-14);c.bezierCurveTo(-76,-8,-78,-60+tw,-56,-78+tw);c.lineWidth=w;c.strokeStyle=f;c.stroke()}
@@ -215,6 +220,7 @@ function wrap(t,y=300){c.font='24px "Titan One",Figtree,sans-serif';const L=['']
 function burst(k){const x=(W-400)/2+335;const D2=['M-9-7 8-9 6 8Z','M-8-8 9-3-4 9Z','M-10-4 4-9 10 5-3 8Z'];for(let i=0;i<13;i++)bits.push({x,y:580,vx:rr(-90,90),vy:rr(-420,-120),r:rr(0,6),w:rr(-9,9),z:rr(0,24),s:rr(.6,1.4),d:D2[i%3],f:k==='naranja'&&i%2?'#ffd08a':k==='mate'&&i%2?'#5f9e3f':k==='harina'&&i%3===0?'#4a78e0':k==='florero'&&i%4===0?'#ff8fb0':k==='cactus'&&i%2?'#55b05c':SHARD[k],t:3})}
 function on(e){const x=(W-400)/2;({
   warn(){},look(){tone(330,.12,0,'square',.03)},
+  amaga(){pops.push({s:'Niebla: «No mira»',x:x+120,y:255,t:1,z:23})},
   close(){pops.push({s:'¡Por un pelo!',x:x+110,y:250,t:1.2,f:'#ef4a3c'});tone(660,.1,0,'triangle',.1);tone(990,.16,.09,'triangle',.1)},
   drop(){window.Vidas?.avance('pelusa');pops.push({s:'+'+G.gain,x:x+330,y:370,t:1.2,z:34});tone(700,.5,0,'sine',.06,180);if(G.mult===8)near=1},
   crash(){window.Vidas?.vibra(35);const k=G.fall.k;burst(k);shake=k==='olla'||k==='pava'?4:2.5;if(k==='olla'||k==='pava'){tone(240,.7,0,'square',.09,190);tone(367,.6,.05,'triangle',.1)}else if(k==='naranja')noise(.12,300,.25);else if(k==='gelatina')tone(260,.45,0,'sine',.12,90);else if(k==='harina')noise(.5,500,.22);else noise(.45,2200,.4);if(!['naranja','gelatina','harina','olla','pava','mate'].includes(k))for(let i=0;i<4;i++)tone(rr(2200,4200),.12,i*.05,'triangle',.05)},
@@ -243,7 +249,7 @@ function finMision(){mode='end';const k=mision,M=G.M,V=window.Vidas,e=G.lives,an
   opt.mis[k]=Math.max(antes,e);keep();V?.premio(e>antes?1+e:1,'m'+k+(e===3?'x':''));V?.fiesta();V?.maulla(quien()>6?'mio':GATOS[quien()][0],.4);ir=k<MIS.length?k+1:0;card('¡Misión cumplida!',`${M.n}. ${e===3?'No vio nada. No fuiste vos.':e===2?'Te vio una vez. Sin eso, eran tres estrellas.':'Te vio dos veces. Por poco.'} ${ir?`Sigue: ${MIS[k].n}.`:hechas()===MIS.length?'Ya están las veinte. No queda nada sano.':''}`,ir?'Siguiente':'Ver misiones');$('et').hidden=false;$('et').textContent=ES(e);$('et').setAttribute('aria-label',`${e} de 3 estrellas`);$('ot').hidden=false}
 function finish(){if(G.phase!=='over')return;if(G.M)return finMision();mode='end';if(G.score<500)window.Vidas?.pierde();else window.Vidas?.premio(Math.min(8,1+(G.score/2500|0)));const antes=opt.best,rec=G.score>antes;if(rec)setTimeout(()=>mode==='end'&&window.Vidas?.record(G.score),900);if(rec){opt.best=G.score;keep()}const L=Object.entries(G.broken).map(([k,n])=>n+' '+OBJ[k].n[n>1?1:0]),l=L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L[0];
   card(rec?'¡Nuevo récord!':'Afuera de la cocina',`${G.score.toLocaleString('es-AR')} puntos. ${l?'Rompiste '+l+'.':'No rompiste nada. Una vergüenza felina.'} ${rec?antes?`Le ganaste por ${(G.score-antes).toLocaleString('es-AR')} al anterior.`:'':G.score===antes?'Igualaste tu récord. Uno más y era tuyo.':`Te faltaron ${(antes-G.score).toLocaleString('es-AR')} para tu récord.`}`,'Otra vez');$('pr').hidden=!window.Vidas||!G.score;$('pr').onclick=()=>{const i=opt.gato,m=GATOS[i]===GATOS[7];Vidas.tarjeta({gato:m?'mio':Object.keys(Gatos.SIETE)[i],grande:G.score.toLocaleString('es-AR'),linea:'puntos en Gato en la mesada',p:G.score,nota:rec?'Nuevo récord':`Ronda ${G.round}`,texto:`Hice ${G.score.toLocaleString('es-AR')} puntos tirando cosas de la mesada. ¿Me ganás?`})}}
-function begin(){audio();if(mode!=='pause'){if(mision)window.partida?.('M'+mision,`Misión ${mision}, ${MIS[mision-1].n}`);else{window.partida?.('Libre');window.Vidas?.sesion()}G=newG(MIS[mision-1]);floor=[];bits=[];pops=[]}mode='play';down=false;$('ov').hidden=true;st.focus({preventScroll:true})}
+function begin(){audio();if(mode!=='pause'){if(mision)window.partida?.('M'+mision,`Misión ${mision}, ${MIS[mision-1].n}`);else{window.partida?.('Libre');window.Vidas?.sesion()}G=newG(MIS[mision-1]);G.mod=MODS[quien()];floor=[];bits=[];pops=[{s:DICE[quien()],x:W/2,y:178,t:2.2,z:22}]}mode='play';down=false;$('ov').hidden=true;st.focus({preventScroll:true})}
 function pause(){if(mode!=='play'||G.phase==='over')return;mode='pause';down=false;card('En pausa',G.M?`Misión ${mision}: ${G.M.d}`:'La taza te espera donde la dejaste.','Seguir')}
 const libre=()=>`Mantené apretado para empujar las cosas. Soltá antes de que la humana se dé vuelta. Si te ve tres veces, afuera.${opt.best?' Tu récord: '+opt.best.toLocaleString('es-AR')+'.':''}`;
 $('gs').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt.gato=+b.dataset.g;keep();elenco();$('gs').children[opt.gato].focus();window.Vidas?.maulla(opt.gato>6?'mio':GATOS[opt.gato][0])};let prox=0;const pide=()=>{prox=window.Vidas?.invitado?0:MIS.findIndex((_,i)=>!opt.mis[i+1])+1;const M=MIS[prox-1];card('Portate mal',M?prox>1?`Sigue la misión ${prox}: ${M.n}.`:'Mantené apretado para empujar. Soltá antes de que la humana se dé vuelta.':libre(),M?`Jugar la misión ${prox}`:'Jugar');$('li').hidden=!M};
