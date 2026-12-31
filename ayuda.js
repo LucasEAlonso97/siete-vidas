@@ -70,6 +70,6 @@ const abrir=()=>{let i=0;const d=document.createElement('dialog');d.className='v
   d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowRight'&&i<P.length-1){i++;ver()}else if(e.key==='ArrowLeft'&&i){i--;ver()}};d.onkeyup=e=>e.stopPropagation();d.onclick=e=>{if(e.target===d)d.close()};
   d.onclose=()=>{d.remove();try{localStorage.setItem('siete-vidas-reglas-'+juego,'1')}catch{}};document.body.append(d);ver();d.showModal();d.querySelectorAll('button')[1].focus({preventScroll:true})};
 window.Vidas&&(Vidas.reglas=abrir);
-addEventListener('DOMContentLoaded',()=>{const n=document.getElementById('v-bot');if(n){const b=document.createElement('button');b.className='v-n';b.textContent='Reglas';b.onclick=()=>{const p=document.getElementById('pause')||document.getElementById('pa');if(p&&!p.disabled&&p.textContent==='Pausa')p.click();abrir()};n.append(b)}
+addEventListener('DOMContentLoaded',()=>{const n=document.getElementById('v-bot');if(n){const b=document.createElement('button');b.className='v-n';b.textContent='Reglas';b.title='Reglas';b.dataset.i='reg';b.onclick=()=>{const p=document.getElementById('pause')||document.getElementById('pa');if(p&&!p.disabled&&p.textContent==='Pausa')p.click();abrir()};n.append(b)}
   let v;try{v=localStorage.getItem('siete-vidas-reglas-'+juego)}catch{}if(!v&&!document.querySelector('.c.aca')&&!window.Vidas?.invitado&&!/[?&](mesa|amigo)/.test(location.search))setTimeout(abrir,250)})}
 }

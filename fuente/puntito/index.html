@@ -27,7 +27,7 @@ aside{display:grid;gap:12px}.card{background:var(--panel);border-radius:18px;pad
 #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#tabs button{position:relative;padding:0 0 4px;font-size:15px;background:none;border:2px solid var(--dim);overflow:hidden}#tabs [aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tabs i{position:absolute;left:0;bottom:0;height:5px;background:var(--hot)}
 #map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#map button{padding:0;min-height:50px;display:grid;align-content:center;justify-items:center;line-height:1.1;background:var(--dim)}#map .ok{background:#ffc65c;color:#32121c}#map small{font-size:12px;letter-spacing:1px;min-height:13px}#map [aria-current=true]{outline:3px solid var(--ink);outline-offset:-1px}
 @media(max-width:350px){h1{font-size:21px}}
-@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){header{order:1}aside{order:2}}
 </style></head><body>
 <main>
 <header><h1>El puntito rojo</h1><div class="row"><button id="ay" class="main" hidden>Mirar cómo arranca</button><button id="du">Duelo en vivo</button></div></header>
@@ -231,7 +231,7 @@ const TE={};cv.onkeydown=e=>{if(e.key.startsWith('Arrow')){TE[e.key]=1;e.prevent
 setInterval(()=>{const k=5;if(TE.ArrowLeft)pt.x-=k;if(TE.ArrowRight)pt.x+=k;if(TE.ArrowUp)pt.y-=k;if(TE.ArrowDown)pt.y+=k;pt.x=Math.max(6,Math.min(AN-6,pt.x));pt.y=Math.max(6,Math.min(AL-6,pt.y))},30);
 $('ay').onclick=mira;$('re').onclick=()=>{if(conto&&!W.fin&&W.t>4)falla();abre(n)};$('ot').onclick=()=>{abre(n);cv.focus({preventScroll:true})};
 $('nx').onclick=()=>{if(W.fin===2){abre(n);cv.focus({preventScroll:true})}else if(n<30){abre(n+1);arriba()}else $('nv').scrollIntoView({behavior:'smooth'})};$('de').onclick=e=>V?.desafiar(e.target,'mudanza','P'+n,mand?mand.marca:S.best[n],mand?.nivel==='P'+n?mand:null);
-const arriba=(b='smooth')=>{const r=$('play').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('play').scrollIntoView({block:r.height<innerHeight?'end':'start',behavior:b})};
+const arriba=(b='smooth')=>{const r=$('play').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)if(r.bottom+scrollY<=innerHeight)scrollTo({top:0,behavior:b});else $('play').scrollIntoView({block:r.height<innerHeight?'end':'start',behavior:b})};
 
 // ---------- lista ----------
 function lista(){const ya=(a,b)=>NIV.slice(a,b).filter((_,i)=>S.niv[a+i+1]).length,tot=Object.values(S.niv).reduce((a,b)=>a+b,0);$('mu').textContent=MUN[mu];$('tt').textContent=`${tot} de 90 ★`;
