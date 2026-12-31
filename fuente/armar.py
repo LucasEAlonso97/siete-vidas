@@ -59,7 +59,7 @@ with P() as p:
         g=b.new_page(viewport={'width':w,'height':w});v=svg
         if z<1:v=v.replace('<g stroke',f'<g transform="translate(256 418) scale({z}) translate(-256 -418)" stroke',1)
         g.set_content('<style>body{margin:0}svg{display:block;width:100vw;height:100vh}</style>'+v);g.screenshot(path=f'{D}/img/icono-{n}.png')
-    g=page(1300,1000);g.goto('http://127.0.0.1:8123/siesta/');g.fill('#code','F4821');g.keyboard.press('Enter');g.wait_for_timeout(300)
+    g=page(1300,1000);g.add_init_script("localStorage.setItem('siesta-gatos-1',JSON.stringify({games:{},niv:{1:3,2:3,3:3}}))");g.goto('http://127.0.0.1:8123/siesta/');g.fill('#code','F4821');g.keyboard.press('Enter');g.wait_for_timeout(300)
     for i in g.evaluate("make('F',4821).sol")[:6]:g.locator('.c').nth(i).click(button='right')
     crop(g,'#quilt','siesta',cy=.3)
     g=page(1300,1000);g.goto('http://127.0.0.1:8123/truco/')

@@ -61,7 +61,7 @@ h3{margin:0;font-size:16px}
 .est{display:inline-flex;gap:3px;font-size:22px;letter-spacing:0}.est i{font-style:normal;opacity:.25}.est .si{opacity:1;color:var(--hot)}
 #sig{width:100%;margin-top:24px;min-height:54px;font-size:19px}
 .mano{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border-radius:14px;padding:4px;margin-top:24px}.mano button{background:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px}.mano [aria-pressed=true]{background:var(--btn)}.mano svg{width:30px;height:30px}.mano .x{width:17px;height:17px;opacity:1}
-.mano[hidden]{display:none}.mano+.tools{margin-top:8px}
+.mano[hidden],.nueva #levels,.nueva #tabs,.nueva .mano,.nueva .tools,.nueva .luego{display:none}.mano+.tools{margin-top:8px}
 .nt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#tt{font-weight:700;white-space:nowrap}#lg{font-size:15px;line-height:1.35}
 #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#tabs button{position:relative;padding:0 0 4px;font-size:15px;background:none;border:2px solid var(--soft);overflow:hidden}#tabs [aria-pressed=true]{background:var(--btn);color:var(--btnt)}#tabs i{position:absolute;left:0;bottom:0;height:5px;background:var(--hot)}
 #map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#map button{padding:0;min-height:50px;display:grid;align-content:center;justify-items:center;line-height:1.1}#map .ok{background:#f8c63f;color:#2d1640}#map small{font-size:12px;letter-spacing:1px;min-height:13px}#map [aria-current=true]{outline:3px solid var(--ink);outline-offset:-1px}
@@ -95,10 +95,10 @@ dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}d
 <aside>
 <section class="card" id="msg" aria-live="polite"><h2 id="mt"></h2><p id="mp"></p><div class="row" id="mb"></div></section>
 <section class="card" id="nv"><div class="nt"><h2 id="mu"></h2><span id="tt"></span></div><div id="tabs" role="group" aria-label="Mundos"></div><div id="map"></div><p id="lg"></p></section>
-<section class="card"><h2>Siestas de la semana</h2><div id="week"></div></section>
-<section class="card"><h2>Mantas al azar</h2><div id="azar" class="row"></div><h3>Tus mejores tiempos</h3><dl id="best"></dl>
+<section class="card luego"><h2>Siestas de la semana</h2><div id="week"></div></section>
+<section class="card luego"><h2>Mantas al azar</h2><div id="azar" class="row"></div><h3>Tus mejores tiempos</h3><dl id="best"></dl>
 <form id="cf"><input id="code" aria-label="Código de partida" placeholder="Código, ej. M4821" maxlength="9" autocomplete="off"><button class="main">Jugar</button></form></section>
-<details class="card"><summary>Opciones y controles</summary>
+<details class="card luego"><summary>Opciones y controles</summary>
 <label class="t"><input type="checkbox" id="o-auto">Tachar solo lo que cada gato descarta</label>
 <label class="t"><input type="checkbox" id="o-pat">Estampados en las telas (ayuda si confundís colores)</label>
 <label class="t"><input type="checkbox" id="o-warn">Despertar a los gatos en conflicto</label>
@@ -214,7 +214,9 @@ function pide(cs){const rs=L.r||[],P=$('pide');P.hidden=!rs.length;$('dice').hid
 // Las tres primeras mantas se aprenden jugando: siempre está marcada la próxima casilla y se explica por qué.
 let quedo=0;const guia=()=>{const n=nivel();if(!n||n>3||done||S.niv[n]||n===3&&!quedo)return null;const cs=catsOf(),s=step(L,abrir(L,cs),cs);if(!s||s.place==null)return null;const y=s.why.replace(': ahí va un gato.','.'),mi=y[0].toLowerCase()+y.slice(1);
   return{i:s.place,x:n===3?y+' Tocala.':!cs.size?n===1?'En cada tela duerme un solo gato. Esta tela tiene una sola casilla, así que va ahí. Tocala.':'Otra vez: la tela de una sola casilla es la más fácil. Tocala.':cs.size===1&&n===1?`¡A dormir! Se tacharon su fila, su columna y las casillas pegadas. Ahora, ${mi} Tocala.`:y+' Tocala.'}};
-function draw(){const cs=catsOf(),ex=abrir(L,cs),bad=clashes(cs),nv=nivel(),dz=nv?new Set([...cs].map(i=>L.z[i])):null,pri=nv&&L.r.length?new Set([...new Set(L.r.flatMap(q=>q.slice(1)))].map(k=>L.z.indexOf(k))):null,qm=nv&&mira>=0?L.r[mira]:null,gui=guia();pide(cs);
+// Quien recién llega ve solo la manta. Lo demás aparece cuando ya sabe jugar.
+const nueva=()=>nivel()>0&&nivel()<3&&!S.niv[2]&&!Object.keys(S.hist).length&&!Object.keys(S.best).length&&Object.keys(S.niv).length<2;
+function draw(){document.body.classList.toggle('nueva',nueva());const cs=catsOf(),ex=abrir(L,cs),bad=clashes(cs),nv=nivel(),dz=nv?new Set([...cs].map(i=>L.z[i])):null,pri=nv&&L.r.length?new Set([...new Set(L.r.flatMap(q=>q.slice(1)))].map(k=>L.z.indexOf(k))):null,qm=nv&&mira>=0?L.r[mira]:null,gui=guia();pide(cs);
 
   cells.forEach((b,i)=>{const w=S.o.warn&&bad.has(i),au=S.o.auto&&!g[i]&&!ex[i],st=g[i]===2?(w?'w':'c'):g[i]?'x':au?'a':'';
     const du=nv&&st==='c',ca=pri?.has(i)&&!dz.has(L.z[i]),ac=gui?.i===i;if(shown[i]!==st+ca+ac){shown[i]=st+ca+ac;b.innerHTML=(st==='w'||st==='c'?cat(L.z[i],w)+(du?`<span class="zz" style="animation-delay:${i%5*.4}s" aria-hidden="true">z</span>`:''):st?X(st==='a'):'')+(ca?`<span class="cara">${carita(L.z[i])}</span>`:'')+(ac?'<svg class="guia" viewBox="0 0 40 52" aria-hidden="true"><path d="M14 25V7a5 5 0 0 1 10 0v14l9 2q5 1 4 7l-2 11q-1 8-9 8h-7q-5 0-8-5L4 34q-2-5 2-6 3-1 8 4Z" fill="#fff" stroke="#2d1640" stroke-width="3" stroke-linejoin="round"/></svg>':'')}

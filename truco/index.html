@@ -68,7 +68,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 </section>
 <aside>
 <section class="panel"><div class="pts"><div><h2>Vos</h2><span class="big" id="p0"></span><div class="fos" id="f0"></div></div><div><h2 id="rn"></h2><span class="big" id="p1"></span><div class="fos" id="f1"></div></div></div>
-<p id="bio"></p><div class="row" id="ops"><button data-t="15">A 15</button><button data-t="30">A 30</button><button id="new">Empezar de nuevo</button></div></section>
+<p id="bio"></p><div class="row" id="ops"><button data-t="7">A 7</button><button data-t="15">A 15</button><button data-t="30">A 30</button><button id="new">Empezar de nuevo</button></div></section>
 </aside>
 </main>
 <script id="engine">
@@ -151,10 +151,11 @@ const BACK='<svg viewBox="0 0 100 150" aria-hidden="true"><rect x="1.500" y="1.5
 const LN=['M6 4v24','M4 6h24','M26 4v24','M4 26h24','M6 26 26 6'],TIP=[[6,4],[28,6],[26,28],[4,26],[26,6]];
 const fos=n=>{let o='';for(let i=0;i<n;i+=5){const k=Math.min(5,n-i);o+='<svg viewBox="0 0 32 32" aria-hidden="true">'+LN.slice(0,k).map((d,j)=>`<path d="${d}" stroke="#f1cf98" stroke-width="2.600"/><circle cx="${TIP[j][0]}" cy="${TIP[j][1]}" r="2.600" fill="#ff6847"/>`).join('')+'</svg>'}return o};
 
-let s,ci=0,mood='calm',tk=0,busy=false,said=['',''],note='',was=0,mem={},net=null;
+// GU: la partida a medias contra cada gato. Cambiar de rival no la borra.
+let GU={},s,ci=0,mood='calm',tk=0,busy=false,said=['',''],note='',was=0,mem={},net=null;
 const rival=()=>net?net.r:CATS[ci];
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),nm=p=>p?rival().id:'Vos';
-const save=()=>{if(net)return;try{localStorage.setItem(KEY,JSON.stringify({s,ci}))}catch{}};
+const save=()=>{if(net)return;try{GU[ci]=s.winner===null&&s.ct?s:null;localStorage.setItem(KEY,JSON.stringify({s,ci,GU}))}catch{}};
 const LB={quiero:'Quiero',no:'No quiero',envido:'Envido',real:'Real envido',falta:'Falta envido',mazo:'Irme al mazo'};
 function draw(){const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?legal(s):[],C=rival();
   $('cat').innerHTML=catArt(C.c,mood);$('backs').innerHTML=BACK.repeat(s.hands[1].length);
@@ -181,14 +182,17 @@ async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.las
   if(s.rounds.length>r0&&!s.over){draw();await wait(500);if(id!==tk)return}
   if(s.over||s.winner!==null)mood=(s.winner??s.over.p)?'happy':'sad';
   if(s.over||s.winner!==null){const k=s.winner===1?'partido':s.winner===0?'derrota':s.over.p===0?'pierde':s.over.why==='mazo'?'mazo':s.over.why==='no'&&Math.max(...s.orig[1].map(pow))<9?'mentira':'gana';if(s.winner!==null||Math.random()<.8){const f=REAC[rival().id][k];said[1]=f[Math.random()*f.length|0]}}
-  if(s.winner===0){window.Vidas?.premio(6);window.Vidas?.fiesta();if(rival().id==='Mora')window.Vidas?.avance('mora','gane')}else if(s.winner===1){window.Vidas?.tono(300,.6,0,140);window.Vidas?.pierde()}}
+  if(s.winner===0){window.Vidas?.premio(s.target<15?4:s.target<30?6:9);window.Vidas?.fiesta();if(rival().id==='Mora')window.Vidas?.avance('mora','gane')}else if(s.winner===1){window.Vidas?.tono(300,.6,0,140);window.Vidas?.pierde()}}
 async function run(){const id=tk;save();while(id===tk&&!s.over&&s.winner===null&&actor(s)===1){busy=true;draw();await wait(850);if(id!==tk)return;await move(brain(s,CATS[ci]),id);if(id===tk)save()}
   if(id!==tk)return;busy=false;draw();save()}
 async function play(m){if(m==='tarjeta'){const r=net?net.r.id:rival().id;return Vidas.tarjeta({gato:Gatos.mio()?'mio':'mora',grande:s.score.join(' a '),linea:'Truco de gatos',nota:'Le gané a '+r,texto:`Le gané ${s.score.join(' a ')} a ${r} en el Truco de gatos. ¿Quién sigue?`})}if(net)return envia(m);if(busy)return;const id=tk;if(m==='rematch')return fresh();if(m==='deal'){s.mano=1-s.mano;newHand(s);said=['',''];mood='calm';was=0;return run()}
   if(!legal(s).includes(m)||actor(s)!==0)return;if(!s.ct){s.ct=1;window.partida?.(CATS[ci].id,'contra '+CATS[ci].id)}await move(m,id);if(id===tk)run()}
-function fresh(t=s?.target||15){tk++;busy=false;s=newGame(t);said=['',''];note='';mood='calm';was=0;run()}
+// Vuelve a la partida que había quedado a medias con este gato, o empieza otra.
+const sigo=()=>{window.retoma?.(CATS[ci].id,'contra '+CATS[ci].id);if(s.score[0]+s.score[1])window.Vidas?.aviso(`Seguís contra ${CATS[ci].id}: vas ${s.score.join(' a ')}, a ${s.target}.`)};
+function contra(i){const t=s?.target;ci=i;const o=GU[i];if(!o?.hands||o.winner!==null)return fresh(t);tk++;busy=false;s=o;said=['',''];note='';mood='calm';was=9;sigo();run()}
+function fresh(t=s?.target||7){tk++;busy=false;s=newGame(t);said=['',''];note='';mood='calm';was=0;run()}
 $('who').innerHTML=CATS.map((c,i)=>`<button data-i="${i}">${c.id}</button>`).join('')+(window.mesaVidas?'<button id="on">Con un amigo</button>':'');
-$('who').onclick=e=>{const i=e.target.dataset.i;if(e.target.id==='on')return net?sala():invitar();if(net&&i!=null){if(net.hay&&s.winner===null)return sala();salir();ci=+i;fresh();return}if(i!=null&&+i!==ci){ci=+i;fresh()}};
+$('who').onclick=e=>{const i=e.target.dataset.i;if(e.target.id==='on')return net?sala():invitar();if(net&&i!=null){if(net.hay&&s.winner===null)return sala();salir();contra(+i);return}if(i!=null&&+i!==ci)contra(+i)};
 $('mesa').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)play(b.dataset.m)};
 $('new').onclick=()=>{if(net)salir();fresh()};document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(!net&&+b.dataset.t!==s.target)fresh(+b.dataset.t)});
 const REAC={
@@ -231,7 +235,7 @@ function conexion(n){const e=$('con');if(!e)return;const o=n.otro,on=o!=null&&o<
 async function mira(){const n=net;if(!n)return;try{const q=await pulsoMesa(n.id),v=q?q.v:null;if(q){n.otro=q.otro;conexion(n)}if(net!==n)return;if(v===null){V.aviso('La mesa se cerró.');salir();fresh();return}if(v>n.v){const x=await mesaVidas({a:'ver',mesa:n.id});if(net===n&&!x.error){await recibe(x);if(net===n)avisa(n)}}else if(!busy&&n.hay&&s.tr&&actor(s)===1&&Date.now()-n.t>95e3&&!$('acts').children.length)draw()}catch{}if(net===n)n.h=setTimeout(mira,document.hidden?5000:1400)}
 async function online(){const qs=new URLSearchParams(location.search);if(qs.has('amigo')){try{history.replaceState(null,'',location.pathname)}catch{}if(!V.lee(GM,null))return invitar()}const u=qs.get('mesa')?.toUpperCase(),g=V?.lee(GM,null),id=/^[A-HJ-NP-Z2-9]{6}$/.test(u||'')?u:g;if(u)try{history.replaceState(null,'',location.pathname)}catch{}if(!id||!window.mesaVidas)return;let x;try{x=await mesaVidas({a:'ver',mesa:id})}catch{if(u)V.aviso('No hay conexión con la mesa.');return}
   if(!x.error)return entra(x);if(id===g&&!u){try{localStorage.removeItem(GM)}catch{}return}if(x.error==='ajena'){const d=V.caja('Te invitaron al truco');form(d,'Elegí tu gato y un apodo para sentarte a la mesa.',['Sentarme',0,o=>mesaVidas({a:'unirse',mesa:id,...o})]);d.showModal();return}V.aviso(ERR[x.error]||'No pude entrar a la mesa.')}
-function boot(d){let o=d?.s?d:null;try{o=o||JSON.parse(localStorage.getItem(KEY))}catch{}if(o?.s?.hands){s=o.s;ci=CATS[o.ci]?o.ci:0;was=9;run()}else fresh(15)}
+function boot(d){let o=d?.s?d:null;try{o=o||JSON.parse(localStorage.getItem(KEY))}catch{}GU=o?.GU||{};if(o?.s?.hands){s=o.s;ci=CATS[o.ci]?o.ci:0;was=9;if(s.ct&&s.winner===null)sigo();run()}else fresh(7)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,ci}));hot?.ready?hot.ready(boot):boot(hot?.data);if(V)online();
 }
 ;window.arranco=1;</script>
