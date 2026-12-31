@@ -33,7 +33,7 @@ header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:ce
 <style>
 #play{max-width:74vh;width:100%;justify-self:center}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
-.niv{display:flex;align-items:center;gap:2px}.niv:has(.fle:not([hidden])){margin-left:-8px}.nueva .fle{display:none}#clock{font-size:24px;font-variant-numeric:tabular-nums}
+.niv{display:flex;align-items:center;gap:2px}.niv:has(.fle:not([hidden])){margin-left:-8px}.nueva .fle{display:none}.nueva #label{pointer-events:none;text-decoration:none}@media(prefers-color-scheme:dark){#board{filter:brightness(.88)}}#clock{font-size:24px;font-variant-numeric:tabular-nums}
 #quilt{background:var(--hot);padding:clamp(8px,1.6vw,15px);border-radius:20px;box-shadow:0 12px 0 #2d164038;position:relative}
 #quilt::before{content:"";position:absolute;inset:4px;border:2px dashed #ffd9e4;border-radius:16px;pointer-events:none}
 #board{display:grid;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid var(--line);border-radius:7px;overflow:hidden;background:var(--line)}
@@ -228,7 +228,7 @@ function draw(){document.body.classList.toggle('nueva',nueva());const cs=catsOf(
   document.querySelectorAll('.fle').forEach(b=>{const k=nv+ +b.dataset.v;b.hidden=!nv;b.disabled=k<1||k>40});$('label').textContent=nv?`${nv}. ${TIT[nv-1]}`:code[0]==='H'?`Del día ${+code.slice(7)}/${+code.slice(5,7)}, ${LV[lv].name.toLowerCase()}`:`${LV[lv].name}, ${code}`;
   document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(nv?'N':code[0]==='H'?(code===dc(new Date())?'H':''):'L')))}
 function say(h,p,bs=[]){$('mt').textContent=h;$('mp').textContent=p;$('mb').replaceChildren(...bs.map(([x,f,m])=>{const b=E('button');b.textContent=x;if(m)b.className='main';b.onclick=()=>f(b);return b}))}
-function intro(){if(nivel()&&nivel()<3&&!S.niv[nivel()])return say('Aprendé jugando','Seguí las casillas marcadas. Un gato por fila, uno por columna y uno por tela, y que no se toquen ni en diagonal.');if(nivel())return say(MUN[mu],L.r.length?'Los pedidos de arriba también cuentan. Tocá uno para ver de qué telas habla. Si un gato no puede dormir ahí, se levanta y perdés una estrella.':'Un gato por fila, uno por columna y uno por tela. No pueden tocarse, ni en diagonal. Si elegís mal, el gato se levanta y perdés una estrella.');say('Que duerman todos',`Poné un gato en cada fila, en cada columna y en cada tela. No pueden tocarse, ni siquiera en diagonal. El reloj arranca con tu primera jugada.`)}
+function intro(){if(nivel()&&nivel()<3&&!S.niv[nivel()])return say('Aprendé jugando','Seguí las casillas marcadas. Un gato por fila, uno por columna y uno por tela, y que no se toquen ni en diagonal.');if(nivel())return say(TIT[nivel()-1],L.r.length?'Los pedidos de arriba también cuentan. Tocá uno para ver de qué telas habla. Si un gato no puede dormir ahí, se levanta y perdés una estrella.':'Un gato por fila, uno por columna y uno por tela. No pueden tocarse, ni en diagonal. Si elegís mal, el gato se levanta y perdés una estrella.');say('Que duerman todos',`Poné un gato en cada fila, en cada columna y en cada tela. No pueden tocarse, ni siquiera en diagonal. El reloj arranca con tu primera jugada.`)}
 const empieza=()=>{if(!run&&!t&&!done)window.partida?.(...nom());if(!done)run=true};
 function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);hi++}empieza();window.Vidas?.tono(480,.05);run=true;after()}
 const di=x=>{hab=x;$('dice').textContent=x};
@@ -275,6 +275,7 @@ function week(){map();
 $('levels').innerHTML=[['N','Mantas'],['H','Del día'],['L','Al azar']].map(([a,b])=>`<button data-l="${a}">${b}</button>`).join('');
 const arriba=()=>{if(innerWidth<=680)$('play').scrollIntoView({block:'start',behavior:'smooth'})};
 $('levels').onclick=e=>{const l=e.target.dataset.l;if(l)start(l==='H'?dc(new Date()):l==='N'?sigue():fresh('M'))};
+window.Vidas?.ventana?.($('label'),[$('nv'),...document.querySelectorAll('section.luego')],'[data-n],[data-c],[data-l],form .main');
 $('azar').innerHTML=Object.entries(LV).map(([a,b])=>`<button data-l="${a}">${b.name}</button>`).join('');$('azar').onclick=e=>{const l=e.target.dataset.l;if(l){start(fresh(l));arriba()}};
 $('tabs').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m!=null){mu=+m;map();$('tabs').children[mu].focus({preventScroll:true})}};
 $('map').onclick=e=>{const n=e.target.closest('button')?.dataset.n;if(n){abre(+n);arriba()}};
