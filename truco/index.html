@@ -44,7 +44,7 @@ header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;justify-conten
 #hand button:not(:disabled):hover,#hand button:not(:disabled):focus-visible{transform:translateY(-10px)}#hand button:disabled{cursor:default;opacity:.8}
 #hand svg{width:100%;display:block}
 #acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:96px;align-content:start}
-#con{font-style:normal;font-size:13px;font-weight:500;opacity:.8;white-space:nowrap}#con.on::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#5fe08a;margin-right:4px}#fr{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}#fr button{flex:none;font-size:14px;padding:6px 11px;min-height:40px}#info{text-align:center;font-weight:600;min-height:24px}
+#backs.ve{animation:pop .25s ease-out}#backs.ve svg{margin-left:-14px;width:46px}#tor{display:flex;align-items:center;gap:8px;width:100%;background:#ffffff17;border-radius:14px;padding:5px 6px 5px 8px}#tor div{display:flex;gap:3px;flex:none}#tor span{width:38px;height:38px;border-radius:50%;background:#ffffff1c;padding:3px;position:relative;border:3px solid transparent}#tor .va{border-color:#ffd84a;background:#ffffff38}#tor .ya{opacity:.6}#tor .ya::after{content:'✓';position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#5fe08a;color:#10292d;font:700 13px/19px Figtree,sans-serif;text-align:center}#tor svg{width:100%;display:block}#tor b{flex:1;line-height:1.15;font-size:15px}#tor button{padding:6px 11px;font-size:14px;min-height:40px}#con{font-style:normal;font-size:13px;font-weight:500;opacity:.8;white-space:nowrap}#con.on::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#5fe08a;margin-right:4px}#fr{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}#fr button{flex:none;font-size:14px;padding:6px 11px;min-height:40px}#info{text-align:center;font-weight:600;min-height:24px}
 aside{display:grid;gap:14px}.panel{background:#ffffff14;border-radius:18px;padding:16px;display:grid;gap:10px}
 .pts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pts>div+div{border-left:2px solid #ffffff30;padding-left:12px}
 .pts .big{font-size:34px}.fos{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-content:start}.fos svg{width:32px;height:32px}
@@ -56,7 +56,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 @media(max-width:760px) and (max-height:690px){main{gap:8px;padding-top:4px}#mesa{gap:3px;padding:4px 8px 6px;border-width:6px}#rival{grid-template-columns:1fr 92px 1fr}#backs svg{width:30px}#table{grid-template-columns:repeat(3,minmax(0,43px))}#hand{min-height:88px}#hand button{width:58px}#acts{gap:6px;min-height:94px}#acts button{padding:6px 11px;font-size:15px}#info{font-size:15px;min-height:0;line-height:1.25}#tanto>div{padding:3px 10px}#who button{min-height:40px;padding:6px 12px}.say{font-size:15px;padding:6px 10px}}
 </style>
 <main>
-<header><h1>Truco de gatos</h1><div id="who" role="group" aria-label="Elegir rival"></div></header>
+<header><h1>Truco de gatos</h1><div id="who" role="group" aria-label="Elegir rival"></div><div id="tor" hidden><div></div><b></b><button>Dejar</button></div></header>
 <div id="tanto" role="status" aria-label="Puntaje"></div>
 <section id="mesa" style="view-transition-name:juego" aria-label="Mesa">
 <div id="rival"><div class="say" id="sr" aria-live="polite"></div><div id="cat"></div><div id="backs"></div></div>
@@ -69,7 +69,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 </section>
 <aside>
 <section class="panel"><div class="pts"><div><h2>Vos</h2><span class="big" id="p0"></span><div class="fos" id="f0"></div></div><div><h2 id="rn"></h2><span class="big" id="p1"></span><div class="fos" id="f1"></div></div></div>
-<p id="bio"></p><div class="row" id="ops"><button id="par"></button></div></section>
+<p id="bio"></p><div class="row" id="ops"><button id="par"></button><button id="tn">Torneo</button></div></section>
 </aside>
 </main>
 <style>
@@ -85,7 +85,7 @@ function deal(a,k=a.length){a=a.slice();for(let i=0;i<k;i++){const j=i+Math.rand
 function handWinner(r,mano){const[a,b,c]=r;if(r.length<2)return null;if(r.length===2)return a===2?(b===2?null:b):b===2||a===b?a:null;return c!==2?c:a!==2?a:mano}
 const newGame=target=>newHand({score:[0,0],target,mano:Math.random()<.5?0:1,winner:null});
 function newHand(s){const d=deal(DECK,6);s.hands=[d.slice(0,3),d.slice(3)];s.orig=[d.slice(0,3),d.slice(3)];s.played=[[],[]];s.rounds=[];s.turn=s.mano;
-  s.env={st:'no',chain:[],by:0,said:[null,null]};s.tr={lvl:0,ask:0,by:0,own:null};s.over=null;return s}
+  s.env={st:'no',chain:[],by:0,said:[null,null]};s.tr={lvl:0,ask:0,by:0,own:null};s.dijo=null;s.over=null;return s}
 const actor=s=>s.env.st==='ask'?1-s.env.by:s.tr.ask?1-s.tr.by:s.turn;
 const canEnv=(s,p)=>s.env.st==='no'&&!s.tr.lvl&&s.tr.ask<2&&!s.played[p].length&&!s.rounds.length;
 const EV={envido:2,real:3};
@@ -125,7 +125,7 @@ function brain(s,P){const p=actor(s),q=1-p,L=legal(s),R=Math.random,has=m=>L.inc
     if(e>.88&&has('real')&&R()<.6)return'real';if(e>.97&&has('falta')&&R()<.35)return'falta';if(e>.72&&has('envido')&&R()<.45)return'envido';if(e<.3&&has('real')&&R()<P.lie*.25)return'real';
     return e>.5+risk*.035-P.brave*.12?'quiero':'no'}
   if(has('envido')){if(e>.9&&R()<.35)return'real';if(e>.58&&R()<.75||R()<P.lie*.3)return'envido'}
-  const G=guess(s,p),mk=o=>p?[o,s.hands[1]]:[s.hands[0],o],turn=s.turn;
+  const G=guess(s,p,P.N),mk=o=>p?[o,s.hands[1]]:[s.hands[0],o],turn=s.turn;
   const val=h=>{const open2=turn===p?open:(mine||null);return sim(h,s.rounds,turn,open2,s.mano,p)};
   const w=G.reduce((a,o)=>a+val(mk(o)),0)/G.length;
   if(s.tr.ask){if(s.tr.ask>=need)return has('truco')&&w>.5?'truco':'quiero';if(has('truco')&&(w>.84&&R()<.7||w<.3&&R()<P.lie*.18))return'truco';return w>.47+s.tr.ask*.03-P.brave*.16?'quiero':'no'}
@@ -137,7 +137,9 @@ function brain(s,P){const p=actor(s),q=1-p,L=legal(s),R=Math.random,has=m=>L.inc
 <script>
 {
 const $=i=>document.getElementById(i),KEY='truco-gatos-1',ST='stroke="#10292d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-const CATS=[{id:'Mora',lie:.85,brave:.5,c:['#5b4a86','#3d2f63','#a08fd0'],bio:'Mora miente casi siempre. Si canta fuerte, dudá.'},{id:'Tito',lie:.08,brave:.15,c:['#f59a3e','#c96d1b','#ffe0b3'],bio:'Tito es prudente. Si te canta truco, algo tiene.'},{id:'Pelusa',lie:.4,brave:.75,c:['#fff7ea','#d9cbb8','#ffb199'],bio:'Pelusa quiere todo. Es difícil correrla con una mentira.'}];
+const CATS=[{id:'Mora',lie:.85,brave:.5,c:['#5b4a86','#3d2f63','#a08fd0'],bio:'Mora miente casi siempre. Si canta fuerte, dudá.'},{id:'Tito',lie:.08,brave:.15,c:['#f59a3e','#c96d1b','#ffe0b3'],bio:'Tito es prudente. Si te canta truco, algo tiene.'},{id:'Pelusa',lie:.4,brave:.75,c:['#fff7ea','#d9cbb8','#ffb199'],bio:'Pelusa quiere todo. Es difícil correrla con una mentira.'},{id:'Carbón',lie:.42,brave:.32,N:320,c:['#454154','#2b2836','#7d7893'],bio:'Carbón se acuerda de todas las cartas. Miente poco, y justo cuando no lo esperás.'}];
+// El torneo: tres partidos a 7 y la final a 15. Perder uno te deja afuera. Ganarlo suma a Carbón a los rivales de siempre.
+const ORD=[1,2,0,3],RON=['Primer partido','Segundo partido','Semifinal','La final'];
 function catArt([a,b,c],m,go=''){const eyes={calm:'<path d="M55 86h26M99 86h26" fill="none" stroke-width="4"/><circle cx="70" cy="92" r="6" fill="#10292d"/><circle cx="112" cy="92" r="6" fill="#10292d"/>',sly:'<path d="M54 82l28 7M126 82l-28 7" fill="none" stroke-width="5"/><circle cx="72" cy="93" r="6" fill="#10292d"/><circle cx="108" cy="93" r="6" fill="#10292d"/>',wow:'<circle cx="68" cy="88" r="14" fill="#fff"/><circle cx="112" cy="88" r="14" fill="#fff"/><circle cx="68" cy="89" r="5" fill="#10292d"/><circle cx="112" cy="89" r="5" fill="#10292d"/>',happy:'<path d="M55 92q13-16 26 0M99 92q13-16 26 0" fill="none" stroke-width="5"/>',sad:'<path d="M55 86q13 12 26 4M99 90q13 8 26-4" fill="none" stroke-width="5"/>'}[m];
 const mouth={calm:'M80 116q5 5 10 0 5 5 10 0',sly:'M78 114q18 14 30-4',wow:'M84 118q6-8 12 0-6 8-12 0',happy:'M74 112q16 20 32 0Z',sad:'M78 122q12-10 24 0'}[m];
 return`<svg viewBox="0 0 180 176" role="img" aria-label="Rival"><g ${ST}><path d="M22 176c0-36 26-54 68-54s68 18 68 54Z" fill="${a}"/><path d="M66 134l24 14 24-14v24l-24-10-24 10Z" fill="#ff6847"/><path d="M34 88 30 22l38 24c14-5 30-5 44 0l38-24-4 66c2 30-22 48-56 48S32 118 34 88Z" fill="${a}"/></g><path d="M40 40l18 12-16 12ZM140 40l-18 12 16 12Z" fill="#f493a4"/><path d="M74 46c10-3 22-3 32 0L90 74Z" fill="${c}"/><path d="M36 100l16 4M37 112l15 0M144 100l-16 4M143 112l-15 0" stroke="${b}" stroke-width="5" stroke-linecap="round"/><ellipse cx="90" cy="112" rx="24" ry="17" fill="${c}"/><g stroke="${(window.Gatos?Gatos.luz(a)<.5:a==='#5b4a86')?'#0c0815':'#10292d'}" stroke-linecap="round" stroke-width="3">${eyes}<path d="M84 103h12l-6 7Z" fill="#e8506e"/><path d="${mouth}" fill="${m==='happy'?'#e8506e':'none'}"/></g>${window.Gatos&&(go||Gatos.fecha()?.g)?`<g transform="translate(90 72) scale(.95)">${Gatos.GORRO[go||Gatos.fecha().g]}</g>`:''}</svg>`}
@@ -156,17 +158,26 @@ const LN=['M6 4v24','M4 6h24','M26 4v24','M4 26h24','M6 26 26 6'],TIP=[[6,4],[28
 const fos=n=>{let o='';for(let i=0;i<n;i+=5){const k=Math.min(5,n-i);o+='<svg viewBox="0 0 32 32" aria-hidden="true">'+LN.slice(0,k).map((d,j)=>`<path d="${d}" stroke="#f1cf98" stroke-width="2.600"/><circle cx="${TIP[j][0]}" cy="${TIP[j][1]}" r="2.600" fill="#ff6847"/>`).join('')+'</svg>'}return o};
 
 // GU: la partida a medias contra cada gato. Cambiar de rival no la borra.
-let GU={},s,ci=0,mood='calm',tk=0,busy=false,said=['',''],note='',was=0,mem={},net=null;
+let tor=null,car=0,cop=0,GU={},s,ci=0,mood='calm',tk=0,busy=false,said=['',''],note='',was=0,mem={},net=null;
 const rival=()=>net?net.r:CATS[ci];
 // Mientras el gato piensa o habla, un toque en la mesa lo apura.
 let apura=null;const wait=ms=>new Promise(r=>{const h=setTimeout(r,ms);apura=()=>{clearTimeout(h);apura=null;r()}}),nm=p=>p?rival().id:'Vos';
-const save=()=>{if(net)return;try{GU[ci]=s.winner===null&&s.ct?s:null;localStorage.setItem(KEY,JSON.stringify({s,ci,GU}))}catch{}};
+const save=()=>{if(net)return;try{if(tor)GU.tr=tor.r;GU[tor?'t':ci]=s.winner===null&&(s.ct||tor)?s:null;localStorage.setItem(KEY,JSON.stringify({s,ci,GU,tor,car,cop}))}catch{}};
 const LB={quiero:'Quiero',no:'No quiero',envido:'Envido',real:'Real envido',falta:'Falta envido',mazo:'Irme al mazo'};
 // Al terminar el partido, el mismo cartel de final que en los otros juegos.
 let toques=0,sabe=0;try{sabe=+localStorage.getItem('truco-apuro')||0}catch{}
-let rem=0;function remate(){const f=s.winner!==null&&!busy;if(!f){if(rem){rem=0;window.Vidas?.sinFinal?.()}return}if(rem||!window.Vidas?.final)return;rem=1;const g=s.winner===0,R=rival().id;Vidas.final({caja:$('mesa'),ms:500,t:g?'¡Ganaste el partido!':`Ganó ${R}`,p:`${s.score.join(' a ')}.${said[1]?` ${R}: «${said[1]}»`:''}`,b:[['Revancha',()=>play('rematch'),1],...(g?[['Compartir',()=>play('tarjeta')]]:[]),...(net?[]:[['Otro rival',()=>{Vidas.sinFinal();$('who').scrollIntoView({block:'center',behavior:'smooth'});$('who').animate?.([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:350})}]])]})}
-function draw(){remate();const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?legal(s):[],C=rival();
-  $('cat').innerHTML=catArt(C.c,mood,net?'':window.Gatos?.viste?.(C.id.toLowerCase()).g);$('backs').innerHTML=BACK.repeat(s.hands[1].length);
+const saleT=()=>{const t=tor;tor=null;GU.t=null;tk++;ci=0;s=null;contra(0)};
+function remateT(g,R){const fin=tor.r===3,p=`${s.score.join(' a ')}. `;if(!g)return Vidas.final({caja:$('mesa'),ms:500,t:fin?'Perdiste la final':'Afuera del torneo',p:`${p}${fin?'Carbón ni festejó. Ya estaba durmiendo.':`Te sacó ${R} en ${['el primer partido','el segundo partido','la semifinal'][tor.r]}.`}${said[1]?` ${R}: «${said[1]}»`:''}`,b:[['Otro torneo',()=>torneo(1),1],['Dejar el torneo',saleT]]});
+  if(!fin){const Q=CATS[ORD[tor.r+1]].id;return Vidas.final({caja:$('mesa'),ms:500,t:`Le ganaste a ${R}`,p:`${p}${tor.r===2?'Llegaste a la final, a 15 puntos. Te espera Carbón.':`Sigue ${Q}.`}`,b:[[tor.r===2?'Jugar la final':`Jugar contra ${Q}`,()=>{tor.r++;ci=ORD[tor.r];fresh()},1]]})}
+  const nu=cop===1;Vidas.final({caja:$('mesa'),ms:500,t:'¡Ganaste el torneo!',p:`${p}Les ganaste a los cuatro${cop>1?`, y ya van ${cop} copas`:''}. ${nu?'Carbón se quedó: ahora lo podés elegir cuando quieras.':'Carbón pidió revancha con un ojo cerrado.'}`,b:[['Compartir',()=>Vidas.tarjeta({gato:Gatos.mio()?'mio':'mora',grande:'Campeón',linea:'del torneo de Truco de gatos',nota:cop>1?`Copa número ${cop}`:'Les gané a los cuatro',texto:'Gané el torneo de Truco de gatos. ¿Quién se anima?'}),1],['Otro torneo',()=>torneo(1)],['Volver',saleT]]})}
+// Empieza un torneo o sigue el que quedó a medias.
+function torneo(nuevo){window.Vidas?.sinFinal?.();const o=!nuevo&&GU.t?.hands&&GU.tr!=null?GU.t:null;tk++;busy=false;if(!tor){save()}tor={r:o?GU.tr:0};ci=ORD[tor.r];if(o){s=o;said=['',''];note='';mood='calm';was=9;run()}else fresh()}
+function cuadro(){const e=$('tor');e.hidden=!tor;$('who').hidden=!!tor;$('tn').hidden=!!net||!!tor;$('tn').textContent=GU.t?.hands&&GU.t.winner===null&&!tor?'Seguir el torneo':'Torneo';$('par').hidden=!!tor;if(!tor)return;e.querySelector('b').textContent=`${RON[tor.r]}, a ${s.target}`;e.querySelector('div').innerHTML=ORD.map((i,k)=>`<span class="${k<tor.r?'ya':k===tor.r?'va':''}" role="img" aria-label="${CATS[i].id}${k<tor.r?', eliminado':k===tor.r?', jugando ahora':''}"><svg viewBox="-48 -50 96 92" aria-hidden="true">${window.Gatos?Gatos.cabeza(CATS[i].id.toLowerCase().normalize('NFD').replace(/[^a-z]/g,''),k<tor.r?'mal':''):''}</svg></span>`).join('')}
+let rem=0;function remate(){const f=s.winner!==null&&!busy;if(!f){if(rem){rem=0;window.Vidas?.sinFinal?.()}return}if(rem||!window.Vidas?.final)return;rem=1;const g=s.winner===0,R=rival().id;if(tor)return remateT(g,R);Vidas.final({caja:$('mesa'),ms:500,t:g?'¡Ganaste el partido!':`Ganó ${R}`,p:`${s.score.join(' a ')}.${said[1]?` ${R}: «${said[1]}»`:''}`,b:[['Revancha',()=>play('rematch'),1],...(g?[['Compartir',()=>play('tarjeta')]]:[]),...(net?[]:[['Otro rival',()=>{Vidas.sinFinal();$('who').scrollIntoView({block:'center',behavior:'smooth'});$('who').animate?.([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:350})}]])]})}
+// Al cerrar la mano se ven las cartas que le quedaron, y con qué cantó.
+const conQue=()=>{if(net||!s.over||busy||!s.dijo||!s.orig?.[1])return'';const h=s.orig[1],n=[...h].sort((a,b)=>pow(b)-pow(a)).map(c=>c.n),e=envPts(h),A=[];if(s.dijo.t)A.push(`${['Truco','Retruco','Vale cuatro'][s.dijo.t-1].toLowerCase()} con ${n[0]}, ${n[1]} y ${n[2]}`);if(s.dijo.e&&e<25)A.push(`envido con ${e}`);return A.length?` Cantó ${A.join(' y ')}.`:''};
+function draw(){remate();cuadro();const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,L=me?legal(s):[],C=rival();
+  $('cat').innerHTML=catArt(C.c,mood,net?'':window.Gatos?.viste?.(C.id.toLowerCase()).g);{const v=!net&&s.over&&!busy;$('backs').classList.toggle('ve',!!v);$('backs').innerHTML=v?s.hands[1].map(c=>card(c)).join(''):BACK.repeat(s.hands[1].length)}
   $('sr').textContent=said[1];$('sm').textContent=said[0];
   const tot=s.played[0].length+s.played[1].length;
   $('table').innerHTML=[0,1,2].map(r=>{const w=s.rounds[r],f=p=>{const c=s.played[p][r];if(!c)return'';const last=tot>was&&r===s.played[p].length-1&&(s.played[1-p].length<=r||s.lastP===p);return card(c,(p?'t':'b')+(w===p?' win':w===1-p?' lose':'')+(last?' new':''))};return`<div class="baza">${f(1)}${f(0)}</div>`}).join('');was=tot;
@@ -176,38 +187,40 @@ function draw(){remate();const me=!busy&&!s.over&&s.winner===null&&actor(s)===0,
   if(net&&!s.over&&s.winner===null&&!busy&&actor(s)===1&&Date.now()-net.t>95e3)b='<button data-m="reclamar">Se fue. Ganar el partido</button>';
   $('acts').innerHTML=b;$('fr').hidden=!net;
   const e=`Tu envido: ${envPts(s.orig[0])}`;
-  $('info').textContent=note||(s.winner!==null?(s.winner?`${C.id} ganó el partido`:'¡Ganaste el partido!'):s.over?`${s.over.p?C.id+' suma':'Sumás'} ${s.over.n} ${s.over.n>1?'puntos':'punto'}`:me?(s.env.st==='ask'||s.tr.ask?`Te toca responder. ${e}`:!s.played[0].length?`Jugá o cantá. ${e}${s.mano?'':', sos mano'}`:'Jugá una carta o cantá.'):net?`Piensa ${C.id}…`:`Piensa ${C.id}…${sabe||toques?'':' Tocá la mesa para apurar.'}`);
+  $('info').textContent=note||(s.winner!==null?(s.winner?`${C.id} ganó el partido`:'¡Ganaste el partido!'):s.over?`${s.over.p?C.id+' suma':'Sumás'} ${s.over.n} ${s.over.n>1?'puntos':'punto'}.${conQue()}`:me?(s.env.st==='ask'||s.tr.ask?`Te toca responder. ${e}`:!s.played[0].length?`Jugá o cantá. ${e}${s.mano?'':', sos mano'}`:'Jugá una carta o cantá.'):net?`Piensa ${C.id}…`:`Piensa ${C.id}…${sabe||toques?'':' Tocá la mesa para apurar.'}`);
   for(const p of[0,1]){$('p'+p).textContent=s.score[p];$('f'+p).innerHTML=fos(s.score[p])}
   $('tanto').innerHTML=[0,1].map(p=>`<div><b>${p?C.id:'Vos'}${p&&net?' <i id="con"></i>':''}</b><span class="big">${s.score[p]}</span><div class="fos" >${fos(s.score[p])}</div></div>`).join('');$('rn').textContent=C.id;$('ops').hidden=!!net;document.querySelector('aside').classList.toggle('net',!!net);$('bio').textContent=C.bio;
-  if(net)conexion(net);document.querySelectorAll('#who button').forEach((x,i)=>x.setAttribute('aria-pressed',net?i===3:i===ci));$('par').textContent=`Partido a ${s.target}. Cambiar`}
+  if(net)conexion(net);document.querySelectorAll('#who button').forEach((x,i)=>{x.setAttribute('aria-pressed',x.id==='on'?!!net:!net&&+x.dataset.i===ci);if(x.dataset.i==='3')x.hidden=!car});$('par').textContent=`Partido a ${s.target}`}
 async function talk(lines,id){for(const[p,x]of lines){said[p]=x;said[1-p]=lines.length>1&&p!==lines[0][0]?said[1-p]:'';draw();if(lines.length>1)await wait(1000);if(id!==tk)return false}return true}
 // Las frases ya cuentan lo que pasa: el rival maúlla solo cada tanto.
-async function move(m,id){const p=actor(s),e0=s.env.res,r0=s.rounds.length;s.lastP=p;const lines=act(s,m);note='';if(m==='truco'&&p)window.Vidas?.vibra(50);
+async function move(m,id){const p=actor(s);if(p&&!net){const d=s.dijo=s.dijo||{};if(m==='truco')d.t=(s.tr.ask||s.tr.lvl)+1;if(['envido','real','falta'].includes(m))d.e=1}const e0=s.env.res,r0=s.rounds.length;s.lastP=p;const lines=act(s,m);note='';if(m==='truco'&&p)window.Vidas?.vibra(50);
   if(m[0]==='c')said=['',''];if(p&&m!=='no'&&m[0]!=='c')mood='sly';if(!p&&['truco','falta','real'].includes(m))mood='wow';else if(!p)mood='calm';
   busy=true;if(lines.length){if(!await talk(lines,id))return}
   if(s.env.res&&s.env.res!==e0){const r=s.env.res;note=`${r.p?rival().id+' se lleva':'Te llevás'} ${r.n} ${r.n>1?'puntos':'punto'} del envido`;mood=r.p?'happy':'sad';draw();await wait(1500);if(id!==tk)return;note=''}
   if(s.rounds.length>r0&&!s.over){draw();await wait(500);if(id!==tk)return}
   if(s.over||s.winner!==null)mood=(s.winner??s.over.p)?'happy':'sad';
   if(s.over||s.winner!==null){const k=s.winner===1?'partido':s.winner===0?'derrota':s.over.p===0?'pierde':s.over.why==='mazo'?'mazo':s.over.why==='no'&&Math.max(...s.orig[1].map(pow))<9?'mentira':'gana';if(s.winner!==null||Math.random()<.8){const f=REAC[rival().id][k];said[1]=f[Math.random()*f.length|0]}}
-  if(s.winner===0){window.Vidas?.premio(s.target<15?4:s.target<30?6:9);window.Vidas?.fiesta();if(rival().id==='Mora')window.Vidas?.avance('mora','gane')}else if(s.winner===1){window.Vidas?.tono(300,.6,0,140);window.Vidas?.pierde()}}
+  if(s.winner===0){if(tor)GU.t=null;if(tor?.r===3){car=1;cop++}window.Vidas?.premio(tor?.r===3?14:s.target<15?4:s.target<30?6:9);window.Vidas?.fiesta();if(rival().id==='Mora')window.Vidas?.avance('mora','gane')}else if(s.winner===1){if(tor)GU.t=null;window.Vidas?.pierde()}}
 async function run(){const id=tk;save();while(id===tk&&!s.over&&s.winner===null&&actor(s)===1){busy=true;draw();await wait(850);if(id!==tk)return;await move(brain(s,CATS[ci]),id);if(id===tk)save()}
   if(id!==tk)return;busy=false;draw();save()}
 async function play(m){if(m==='tarjeta'){const r=net?net.r.id:rival().id;return Vidas.tarjeta({gato:Gatos.mio()?'mio':'mora',grande:s.score.join(' a '),linea:'Truco de gatos',nota:'Le gané a '+r,texto:`Le gané ${s.score.join(' a ')} a ${r} en el Truco de gatos. ¿Quién sigue?`})}if(net)return envia(m);if(busy)return;const id=tk;if(m==='rematch')return fresh();if(m==='deal'){s.mano=1-s.mano;newHand(s);said=['',''];mood='calm';was=0;return run()}
   if(!legal(s).includes(m)||actor(s)!==0)return;if(!s.ct){s.ct=1;window.partida?.(CATS[ci].id,'contra '+CATS[ci].id)}await move(m,id);if(id===tk)run()}
 // Vuelve a la partida que había quedado a medias con este gato, o empieza otra.
 const sigo=()=>{window.retoma?.(CATS[ci].id,'contra '+CATS[ci].id);if(s.score[0]+s.score[1])window.Vidas?.aviso(`Seguís contra ${CATS[ci].id}: vas ${s.score.join(' a ')}, a ${s.target}.`)};
-function contra(i){const t=s?.target;ci=i;const o=GU[i];if(!o?.hands||o.winner!==null)return fresh(t);tk++;busy=false;s=o;said=['',''];note='';mood='calm';was=9;sigo();run()}
-function fresh(t=s?.target||7){tk++;busy=false;s=newGame(t);said=['',''];note='';mood='calm';was=0;run()}
+function contra(i){const t=[7,15,30].includes(s?.target)?s.target:7;ci=i;const o=GU[i];if(!o?.hands||o.winner!==null)return fresh(t);tk++;busy=false;s=o;said=['',''];note='';mood='calm';was=9;sigo();run()}
+function fresh(t=s?.target||7){if(tor)t=tor.r===3?15:7;tk++;busy=false;s=newGame(t);said=['',''];note='';mood='calm';was=0;run()}
 $('who').innerHTML=CATS.map((c,i)=>`<button data-i="${i}">${c.id}</button>`).join('')+(window.mesaVidas?'<button id="on">Con un amigo</button>':'');
 $('who').onclick=e=>{const i=e.target.dataset.i;if(e.target.id==='on')return net?sala():invitar();if(net&&i!=null){if(net.hay&&s.winner===null)return sala();salir();contra(+i);return}if(i!=null&&+i!==ci)contra(+i)};
 $('mesa').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)play(b.dataset.m);else if(busy&&apura){if(++toques===1)try{localStorage.setItem('truco-apuro',1)}catch{}apura()}};
+$('tn').onclick=()=>{torneo();$('mesa').scrollIntoView({block:'nearest',behavior:'smooth'})};$('tor').querySelector('button').onclick=()=>{const V=window.Vidas,d=V.caja('¿Dejar el torneo?'),f=V.nodo('div','v-f'),a=V.nodo('button','v-b','Pausarlo'),b=V.nodo('button','v-b s','Abandonar'),c=V.nodo('button','v-b s','Seguir jugando');a.onclick=()=>{d.close();save();const k=ci;tor=null;ci=k===3&&!car?0:k;tk++;s=null;contra(ci)};b.onclick=()=>{d.close();if(ci===3&&!car)ci=0;tor=null;GU.t=null;tk++;s=null;contra(ci)};c.onclick=()=>d.close();f.append(a,b,c);d.append(V.nodo('p','','Si lo pausás, después seguís en este mismo partido.'),f);d.showModal()};
 // Un partido empezado no se borra sin preguntar.
 const borra=f=>{if(net||!s.ct||s.winner!==null||!window.Vidas?.seguro)return f();Vidas.seguro('¿Dejar este partido?',`Vas ${s.score.join(' a ')} contra ${rival().id}. Si empezás otro, se pierde.`,'Empezar otro',f)};
 $('par').onclick=()=>{const V=window.Vidas,d=V.caja('Partido'),g=V.nodo('div','v-se'),f=V.nodo('div','v-f'),b=V.nodo('button','v-b s','Empezar de nuevo'),c=V.nodo('button','v-b','Listo'),ya=F=>{d.close();setTimeout(()=>borra(F))};g.style.cssText='margin:0 0 14px;grid-template-columns:repeat(3,1fr)';for(const t of[7,15,30]){const x=V.nodo('button','','A '+t);x.setAttribute('aria-pressed',t===s.target);x.onclick=()=>t===s.target?d.close():ya(()=>fresh(t));g.append(x)}b.onclick=()=>ya(()=>fresh());c.onclick=()=>d.close();f.append(b,c);d.append(V.nodo('p','','¿Hasta cuántos puntos? Cada gato guarda su partido, así que podés cambiar de rival sin perder nada.'),g,f);d.showModal()};
 const REAC={
 Mora:{gana:['Te dije que tenía. O no te dije.','Facilísimo. No mentí ni una vez.','¿Viste mi cara? Yo tampoco.'],mentira:['No tenía nada. Bah, sí. Bah, no.','Con esas cartas no ganaba ni en sueños.','Gracias por creerme. Nadie lo hace.'],pierde:['Te dejé ganar.','Estaba distraída. A propósito.','Esa no cuenta.'],mazo:['¿Te vas? Justo que iba a perder.','Hacés bien. Tenía cuatro anchos.'],partido:['Gané. Esta vez es verdad.','Que quede escrito: sin una sola mentira.'],derrota:['Yo no estaba jugando.','Fue un empate. Preguntale a quien quieras.']},
 Tito:{gana:['Perdón. Es que tenía.','Lo pensé bastante, disculpá.','Gané un puntito. Con permiso.'],mentira:['Me temblaban los bigotes.','No sé qué me pasó. No lo hago más.'],pierde:['Bien jugado. Lo anoto.','Ya me parecía.','Tendría que haberlo pensado más.'],mazo:['Prudente. Yo hubiera hecho lo mismo.','Me parece muy razonable.'],partido:['Gané. ¿Estás bien? ¿Querés agua?','Ay, perdón. Fue sin querer.'],derrota:['Te lo merecés. De verdad.','Felicitaciones. Me voy a dormir.']},
-Pelusa:{gana:['¡Otra! ¡Quiero otra!','¡Tomá!','Cayó como taza de la mesa.'],mentira:['¡Quise igual! ¡Siempre quiero!','No miré mis cartas. ¿Eran malas?'],pierde:['¿Perdí? ¡Quiero otra!','Voy a tirar algo.','Ese vaso me está mirando.'],mazo:['¡Cobarde! Con cariño.','¿Ya? ¡Si recién empezaba!'],partido:['¡GANÉ! Se rompió un vaso. No fui yo.','¡Todo mío!'],derrota:['Revancha. Ya. Ahora.','Me llevo las cartas a debajo del sillón.']}};
+Pelusa:{gana:['¡Otra! ¡Quiero otra!','¡Tomá!','Cayó como taza de la mesa.'],mentira:['¡Quise igual! ¡Siempre quiero!','No miré mis cartas. ¿Eran malas?'],pierde:['¿Perdí? ¡Quiero otra!','Voy a tirar algo.','Ese vaso me está mirando.'],mazo:['¡Cobarde! Con cariño.','¿Ya? ¡Si recién empezaba!'],partido:['¡GANÉ! Se rompió un vaso. No fui yo.','¡Todo mío!'],derrota:['Revancha. Ya. Ahora.','Me llevo las cartas a debajo del sillón.']},
+Carbón:{gana:['Previsible.','Ya está. ¿Puedo dormir?','Conté las cartas.'],mentira:['Ni las miré.','No tenía nada. Funciona igual.'],pierde:['Anotado.','Tuviste suerte. Una vez.','Hmm.'],mazo:['Sensato.','Mejor así. Más silencio.'],partido:['Avisame cuando haya alguien que juegue.','Me despertaste para esto.'],derrota:['No está mal. No lo repitas.','Volvé en dieciséis horas.']}};
 // ---------- Online ----------
 const FRASES=['¡Buena mano!','¿Seguro?','Dale, que se enfría el mate.','Esa no te la creo.','¡Qué suerte tenés!','Miau.','Te tiembla el bigote.','¡Revancha!'],GM='truco-mesa',V=window.Vidas,ERR={apodo:'Ese apodo no va. Usá de 2 a 14 letras o números, sin malas palabras.',mesa:'Esa mesa ya no existe. Armá una nueva.',llena:'Esa mesa ya tiene dos jugadores.',ajena:'Esa mesa es de otras personas.'};
 $('fr').innerHTML=FRASES.map((f,i)=>`<button data-f="${i}">${f}</button>`).join('');
@@ -244,7 +257,7 @@ function conexion(n){const e=$('con');if(!e)return;const o=n.otro,on=o!=null&&o<
 async function mira(){const n=net;if(!n)return;try{const q=await pulsoMesa(n.id),v=q?q.v:null;if(q){n.otro=q.otro;conexion(n)}if(net!==n)return;if(v===null){V.aviso('La mesa se cerró.');salir();fresh();return}if(v>n.v){const x=await mesaVidas({a:'ver',mesa:n.id});if(net===n&&!x.error){await recibe(x);if(net===n)avisa(n)}}else if(!busy&&n.hay&&s.tr&&actor(s)===1&&Date.now()-n.t>95e3&&!$('acts').children.length)draw()}catch{}if(net===n)n.h=setTimeout(mira,document.hidden?5000:1400)}
 async function online(){const qs=new URLSearchParams(location.search);if(qs.has('amigo')){try{history.replaceState(null,'',location.pathname)}catch{}if(!V.lee(GM,null))return invitar()}const u=qs.get('mesa')?.toUpperCase(),g=V?.lee(GM,null),id=/^[A-HJ-NP-Z2-9]{6}$/.test(u||'')?u:g;if(u)try{history.replaceState(null,'',location.pathname)}catch{}if(!id||!window.mesaVidas)return;let x;try{x=await mesaVidas({a:'ver',mesa:id})}catch{if(u)V.aviso('No hay conexión con la mesa.');return}
   if(!x.error)return entra(x);if(id===g&&!u){try{localStorage.removeItem(GM)}catch{}return}if(x.error==='ajena'){const d=V.caja('Te invitaron al truco');form(d,'Elegí tu gato y un apodo para sentarte a la mesa.',['Sentarme',0,o=>mesaVidas({a:'unirse',mesa:id,...o})]);d.showModal();return}V.aviso(ERR[x.error]||'No pude entrar a la mesa.')}
-function boot(d){let o=d?.s?d:null;try{o=o||JSON.parse(localStorage.getItem(KEY))}catch{}GU=o?.GU||{};if(o?.s?.hands){s=o.s;ci=CATS[o.ci]?o.ci:0;was=9;if(s.ct&&s.winner===null)sigo();run()}else fresh(7)}
+function boot(d){let o=d?.s?d:null;try{o=o||JSON.parse(localStorage.getItem(KEY))}catch{}GU=o?.GU||{};car=o?.car||0;cop=o?.cop||0;tor=o?.tor&&ORD[o.tor.r]!=null?o.tor:null;if(o?.s?.hands){s=o.s;ci=CATS[o.ci]?o.ci:0;was=9;if(s.ct&&s.winner===null)sigo();run()}else fresh(7)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,ci}));hot?.ready?hot.ready(boot):boot(hot?.data);if(V)online();
 }
 ;window.arranco=1;</script>
