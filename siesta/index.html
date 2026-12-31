@@ -38,7 +38,7 @@ header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:ce
 <style>
 #play{max-width:74vh;width:100%;justify-self:center}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
-#clock{font-size:24px;font-variant-numeric:tabular-nums}
+.niv{display:flex;align-items:center;gap:2px}.niv:has(.fle:not([hidden])){margin-left:-8px}.nueva .fle{display:none}#clock{font-size:24px;font-variant-numeric:tabular-nums}
 #quilt{background:var(--hot);padding:clamp(8px,1.6vw,15px);border-radius:20px;box-shadow:0 12px 0 #2d164038;position:relative}
 #quilt::before{content:"";position:absolute;inset:4px;border:2px dashed #ffd9e4;border-radius:16px;pointer-events:none}
 #board{display:grid;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border:3px solid var(--line);border-radius:7px;overflow:hidden;background:var(--line)}
@@ -74,7 +74,7 @@ h3{margin:0;font-size:16px}
 .tools button{background:var(--panel);padding:8px 4px}.tools .main{background:var(--btn)}
 </style>
 <section id="play" aria-label="Tablero">
-<div class="bar"><span id="label"></span><span id="count"></span><span id="clock">0:00</span></div>
+<div class="bar"><span class="niv"><button class="fle" data-v="-1" aria-label="Manta anterior"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M14 4 6 12l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="label"></span><button class="fle" data-v="1" aria-label="Manta siguiente"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M6 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><span id="count"></span><span id="clock">0:00</span></div>
 <div id="pide" hidden></div>
 <p id="dice" aria-live="polite" hidden></p>
 <div id="quilt"><div id="board" role="group" aria-label="Manta"></div></div>
@@ -107,7 +107,7 @@ dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}d
 <label class="t"><input type="checkbox" id="o-auto">Tachar solo lo que cada gato descarta</label>
 <label class="t"><input type="checkbox" id="o-pat">Estampados en las telas (ayuda si confundís colores)</label>
 <label class="t"><input type="checkbox" id="o-warn">Despertar a los gatos en conflicto</label>
-<ul><li>Un toque acuesta un gato. Con «Tachar» elegido, marca una cruz.</li><li>Arrastrá para tachar varias casillas.</li><li>Con mouse, el clic derecho tacha.</li><li>Con teclado: flechas, espacio para tachar, Enter para el gato, Z deshace, Y rehace, P pide pista.</li></ul></details>
+<ul><li>Un toque acuesta un gato. Con «Tachar» elegido, marca una cruz.</li><li>Mantené apretada una casilla para tacharla sin cambiar de modo.</li><li>Arrastrá para tachar varias casillas.</li><li>Con mouse, el clic derecho tacha.</li><li>Con teclado: flechas, espacio para tachar, Enter para el gato, Z deshace, Y rehace, P pide pista.</li></ul></details>
 </aside>
 </main>
 <script id="engine">
@@ -215,7 +215,7 @@ const carita=z=>{const i=DUO[z%10],[a,b,c]=COAT[i],e=[0,3,5].includes(i)?'#fff6d
 function pide(cs){const rs=L.r||[],P=$('pide');P.hidden=!rs.length;$('dice').hidden=!nivel();if(!nivel())return;
   const pos=k=>[...cs].some(i=>L.z[i]===k);P.innerHTML=rs.map((q,i)=>`<button data-q="${i}" aria-pressed="${mira===i}" class="${pos(q[1])&&(q[2]==null||pos(q[2]))?'ya':''}"><span style="--f:${COL[q[1]]}">${carita(q[1])}</span>${dicho(q)}</button>`).join('');
   const gu=guia();if(gu&&!/^Esa todav|quedó descartada/.test(hab)){$('dice').textContent=gu.x;return}
-  $('dice').textContent=hab||(done?'Todos duermen. Shh.':nivel()<4?'Empezá por la tela más chica y mirá qué se tacha solo.':'Acostá un gato por fila, por columna y por tela, sin que se toquen.')}
+  $('dice').textContent=hab||(done?'Todos duermen. Shh.':nivel()<4?'Empezá por la tela más chica y mirá qué se tacha solo.':nivel()<7&&!S.niv[nivel()]?'Un toque acuesta al gato. Si mantenés apretado, la casilla se tacha.':'Acostá un gato por fila, por columna y por tela, sin que se toquen.')}
 // Las tres primeras mantas se aprenden jugando: siempre está marcada la próxima casilla y se explica por qué.
 let quedo=0;const guia=()=>{const n=nivel();if(!n||n>3||done||S.niv[n]||n===3&&!quedo)return null;const cs=catsOf(),s=step(L,abrir(L,cs),cs);if(!s||s.place==null)return null;const y=s.why.replace(': ahí va un gato.','.'),mi=y[0].toLowerCase()+y.slice(1);
   return{i:s.place,x:n===3?y+' Tocala.':!cs.size?n===1?'En cada tela duerme un solo gato. Esta tela tiene una sola casilla, así que va ahí. Tocala.':'Otra vez: la tela de una sola casilla es la más fácil. Tocala.':cs.size===1&&n===1?`¡A dormir! Se tacharon su fila, su columna y las casillas pegadas. Ahora, ${mi} Tocala.`:y+' Tocala.'}};
@@ -230,7 +230,7 @@ function draw(){document.body.classList.toggle('nueva',nueva());const cs=catsOf(
   $('count').textContent=nv?'':`${cs.size}/${L.n} gatos`;if(nv){const e=done?S.niv[nv]:estrellas();$('clock').innerHTML=`<span class="est" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>`<i class="${x<=e?'si':''}">★</i>`).join('')}</span>`}else $('clock').textContent=fmt(t);
   $('undo').hidden=$('redo').hidden=!!nv;document.querySelector('.tools').style.gridTemplateColumns=nv?'1fr 1fr':'';$('reset').textContent=nv?'Empezar de nuevo':'Limpiar';document.querySelector('.mano').hidden=done;document.querySelectorAll('.mano button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===S.h));$('sig').hidden=!(nv&&done);$('sig').textContent=nv<40?`Siguiente manta`:'Ver las mantas';
   $('undo').disabled=done||hi<1;$('redo').disabled=done||hi>=H.length-1;$('hint').disabled=done;$('hint').textContent=reg===1&&!done?'Pista de regalo':'Pista';$('hint').classList.toggle('reg',reg===1&&!done);$('reset').disabled=!g.some(Boolean);
-  $('label').textContent=nv?`${nv}. ${TIT[nv-1]}`:code[0]==='H'?`Del día ${+code.slice(7)}/${+code.slice(5,7)}, ${LV[lv].name.toLowerCase()}`:`${LV[lv].name}, ${code}`;
+  document.querySelectorAll('.fle').forEach(b=>{const k=nv+ +b.dataset.v;b.hidden=!nv;b.disabled=k<1||k>40});$('label').textContent=nv?`${nv}. ${TIT[nv-1]}`:code[0]==='H'?`Del día ${+code.slice(7)}/${+code.slice(5,7)}, ${LV[lv].name.toLowerCase()}`:`${LV[lv].name}, ${code}`;
   document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(nv?'N':code[0]==='H'?(code===dc(new Date())?'H':''):'L')))}
 function say(h,p,bs=[]){$('mt').textContent=h;$('mp').textContent=p;$('mb').replaceChildren(...bs.map(([x,f,m])=>{const b=E('button');b.textContent=x;if(m)b.className='main';b.onclick=()=>f(b);return b}))}
 function intro(){if(nivel()&&nivel()<3&&!S.niv[nivel()])return say('Aprendé jugando','Seguí las casillas marcadas. Un gato por fila, uno por columna y uno por tela, y que no se toquen ni en diagonal.');if(nivel())return say(MUN[mu],L.r.length?'Los pedidos de arriba también cuentan. Tocá uno para ver de qué telas habla. Si un gato no puede dormir ahí, se levanta y perdés una estrella.':'Un gato por fila, uno por columna y uno por tela. No pueden tocarse, ni en diagonal. Si elegís mal, el gato se levanta y perdés una estrella.');say('Que duerman todos',`Poné un gato en cada fila, en cada columna y en cada tela. No pueden tocarse, ni siquiera en diagonal. El reloj arranca con tu primera jugada.`)}
@@ -285,19 +285,21 @@ $('tabs').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(m!=null){
 $('map').onclick=e=>{const n=e.target.closest('button')?.dataset.n;if(n){abre(+n);arriba()}};
 // Una manta ya resuelta se abre limpia, para volver a jugarla.
 const abre=n=>{if(S.games['N'+n]?.done)delete S.games['N'+n];start('N'+n)};
-$('sig').onclick=()=>{const n=nivel();if(n<40){abre(n+1);arriba()}else $('nv').scrollIntoView({behavior:'smooth'})};
+document.querySelectorAll('.fle').forEach(b=>b.onclick=()=>abre(nivel()+ +b.dataset.v));$('sig').onclick=()=>{const n=nivel();if(n<40){abre(n+1);arriba()}else $('nv').scrollIntoView({behavior:'smooth'})};
 $('pide').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(q!=null){mira=mira===+q?-1:+q;tip=null;draw();$('pide').children[q].focus({preventScroll:true})}};
 document.querySelector('.mano').innerHTML=`<button data-h="2">${carita(1)}Acostar</button><button data-h="1">${X()}Tachar</button>`;document.querySelector('.mano').onclick=e=>{const b=e.target.closest('button');if(b){S.h=+b.dataset.h;draw();save()}};
 $('week').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.c)};
 $('cf').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();if(valid(c)){$('code').value='';start(c)}else say('No encuentro esa manta','El código es una letra (F, M, D o E) seguida de números, por ejemplo M4821.')};
 $('undo').onclick=()=>go(-1);$('redo').onclick=()=>go(1);$('hint').onclick=hint;
 $('reset').onclick=()=>{if(nivel()){delete S.games[code];return start(code)}g.fill(0);if(done){done=false;t=0;hints=0;H=[g.join('')];hi=0;run=false;draw();intro();save()}else{tip=null;commit()}};
-const B=$('board');let dr=null;
+const B=$('board');let dr=null,lar=0;
+// Mantener apretada una casilla la tacha (o le saca la cruz), sin cambiar de modo.
+const largo=()=>{if(!dr||dr.mv||done||g[dr.i]===2||document.body.classList.contains('nueva'))return;dr.mv=dr.lar=true;clearTip();set(dr.i,dr.v);window.Vidas?.vibra(18);window.Vidas?.tono(300,.05);draw()};
 const at=e=>{const c=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.c');return c?+c.dataset.i:-1};
-B.onpointerdown=e=>{const i=at(e);if(i<0||done||dr)return;if(e.button===2){put(i,1);return}if(e.button)return;dr={i,id:e.pointerId,v:g[i]===1?0:1,mv:false};try{B.setPointerCapture(e.pointerId)}catch{}};
+B.onpointerdown=e=>{const i=at(e);if(i<0||done||dr)return;if(e.button===2){put(i,1);return}if(e.button)return;dr={i,id:e.pointerId,v:g[i]===1?0:1,mv:false};clearTimeout(lar);lar=setTimeout(largo,380);try{B.setPointerCapture(e.pointerId)}catch{}};
 B.onpointermove=e=>{if(!dr||e.pointerId!==dr.id)return;const i=at(e);if(i<0||!dr.mv&&i===dr.i)return;const p=j=>{if(g[j]===1-dr.v&&g[j]!==2)set(j,dr.v)};if(!dr.mv){dr.mv=true;clearTip();p(dr.i)}p(i);draw()};
-B.onpointerup=e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;enfoca(d.i,true);d.mv?commit():tap(d.i)};
-B.onpointercancel=()=>{if(dr?.mv)commit();dr=null};
+B.onpointerup=e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;clearTimeout(lar);enfoca(d.i,true);d.mv?commit():tap(d.i)};
+B.onpointercancel=()=>{clearTimeout(lar);if(dr?.mv)commit();dr=null};
 B.oncontextmenu=e=>e.preventDefault();
 function enfoca(i,quiet){cells[cur].tabIndex=-1;cur=i;cells[i].tabIndex=0;cells[i].focus({preventScroll:true,focusVisible:!quiet})}
 B.onfocusin=e=>{const i=e.target.dataset.i;if(i!=null)cur=+i};
