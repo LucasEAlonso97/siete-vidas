@@ -16,11 +16,11 @@ NAV='''<style>.casa{max-width:1180px;margin:auto;padding:6px max(12px,2vw) 0}.ca
 for k,p in J.items():
     s=open(p).read();d=re.search(r'<meta name="claude:search" content="([^"]*)">\n?',s);s=s.replace(d[0],'<meta name="description" content="%s">\n'%d[1].split('. ')[0])
     u,k=k,CUENTA.get(k,k.split('/')[0])
-    s=s.replace('</head><body>','</head><body>'+NAV+f'<script src="/contador.js" data-juego="{k}"></script><script src="/comun.js" data-juego="{k}"></script><script src="/gatos.js"></script>'+('<script src="/imanes.js"></script>' if k in('mesada','salto') else '')+(f'<script src="/duelo.js" data-juego="{k}"></script>' if k in('salto','mudanza') else '')+f'<script src="/ayuda.js" data-juego="{u.split("/")[-1]}"></script>',1);k=u
+    s=s.replace('</head><body>','</head><body>'+NAV+f'<script src="/contador.js" data-juego="{k}"></script><script src="/comun.js" data-juego="{k}"></script><script src="/gatos.js"></script>'+('<script src="/imanes.js"></script>' if k in('mesada','salto') else '')+(f'<script src="/duelo.js" data-juego="{k}"></script><script src="/carrera.js" data-juego="{k}"></script>' if k in('salto','mudanza') else '')+f'<script src="/ayuda.js" data-juego="{u.split("/")[-1]}"></script>',1);k=u
     if k=='mesada':s=s.replace('main{height:100%;','body{display:flex;flex-direction:column}.casa{width:100%;flex:none}main{width:100%;flex:1;',1)
     s=fuentes(s).replace('</title>','</title>\n'+CAB+'\n'+og(re.search('<title>(.*?)</title>',s)[1],d[1].split('. ')[0].replace(' en español','')+'.',f'/{k}/'),1);os.makedirs(D+'/'+k);open(D+'/'+k+'/index.html','w').write(s)
 x=fuentes(open(R+'/sitio/index.html').read());open(D+'/index.html','w').write(x.replace('</title>','</title>\n'+og('Siete vidas, juegos de gatos','Siete gatos, siete juegos, siete vidas. Gratis, en el navegador y sin registrarse.','/'),1));shutil.copy(R+'/sitio/contador.js',D+'/contador.js')
-for f in('icono.svg','manifest.webmanifest','comun.js','ayuda.js','gatos.js','imanes.js','duelo.js'):shutil.copy(R+'/sitio/'+f,D+'/'+f)
+for f in('icono.svg','manifest.webmanifest','comun.js','ayuda.js','gatos.js','imanes.js','duelo.js','carrera.js','pistas.json'):shutil.copy(R+'/sitio/'+f,D+'/'+f)
 for k,t,d in(('casa','La casa de los gatos','Juntá sobrecitos jugando y armales la casa a los siete gatos.'),('mi-gato','Tu gato','Dibujá a tu gato con sus colores y su nombre, y se muda con los siete.')):
     s=fuentes(open(f'{R}/sitio/{k}.html').read()).replace('</title>','</title>\n<meta name="description" content="'+d+'">\n'+CAB+'\n'+og(t,d,f'/{k}/'),1).replace('</head><body>','</head><body>'+NAV+'<script src="/contador.js"></script><script src="/comun.js"></script><script src="/gatos.js"></script>'+('<script src="/imanes.js"></script>' if k=='casa' else ''),1)
     os.makedirs(D+'/'+k);open(f'{D}/{k}/index.html','w').write(s)
@@ -95,7 +95,7 @@ import re as _re
 for k in list(J)+['']:
     f=f'{R}/{k}/index.html' if k and k!='siesta' else f'{R}/index.html'
     m=_re.findall(r'function (open|close|stop|print|find|focus|blur|alert|confirm|prompt|fetch|scroll|postMessage)\(',open(f).read());assert not m,(f,m)
-L=['/','/fuentes.css','/contador.js','/comun.js','/ayuda.js','/gatos.js','/imanes.js','/duelo.js','/casa/','/mi-gato/','/icono.svg','/manifest.webmanifest']+[f'/{k}/' for k in J]+sorted('/'+os.path.relpath(f,D) for f in glob.glob(D+'/fuentes/*')+glob.glob(D+'/img/*.webp')+glob.glob(D+'/img/icono-1*.png'))
+L=['/','/fuentes.css','/contador.js','/comun.js','/ayuda.js','/gatos.js','/imanes.js','/duelo.js','/carrera.js','/pistas.json','/casa/','/mi-gato/','/icono.svg','/manifest.webmanifest']+[f'/{k}/' for k in J]+sorted('/'+os.path.relpath(f,D) for f in glob.glob(D+'/fuentes/*')+glob.glob(D+'/img/*.webp')+glob.glob(D+'/img/icono-1*.png'))
 h=hashlib.sha1(b''.join(open(f,'rb').read() for f in sorted(glob.glob(D+'/**/*.*',recursive=True)))).hexdigest()[:10]
 import json
 open(D+'/sw.js','w').write('''// Guarda el sitio para jugar sin internet. Con conexión, siempre usa la versión más nueva.

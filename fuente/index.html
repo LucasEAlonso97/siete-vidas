@@ -18,6 +18,7 @@ button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hint.reg{background:#ffd84a!important;color:#2d1640!important}
 @media(max-width:350px){#undo,#redo,#reset,#hint{font-size:14px;padding-inline:4px}}
 </style></head><body>
 <style>
@@ -182,7 +183,7 @@ const TIT=["La primera cabezada","Después del almuerzo","Domingo sin planes","L
 // Lo que dice cada gato al dormirse, en el orden de las telas.
 const DUERME=[['«Cierro los ojos para observar mejor.»','«Cama aceptable. Siete puntos.»','«No me molesten hasta las seis.»','«Dormir también es investigar.»'],['«Medí la tela. Entro justo.»','«Dejo la caja de herramientas acá al lado.»','«Cinco minutitos y sigo.»','«Esta costura está bien hecha.»'],['«¿Después de la siesta se come?»','«Salté y caí justo. Fue a propósito.»','«Sueño con una heladera abierta.»','«Acá huele a tostada.»'],['«¡Qué suave! ¡Qué suave! Zzz.»','«¿Los truenos ya se fueron?»','«Me duermo si alguien me cuida.»','«Prometo no patear.»'],['«Ya estaba dormido.»','«Mm.»','«Esto es lo mío.»','«Avisen cuando sea mañana.»'],['«No duermo. Pienso con los ojos cerrados.»','«Este lugar era mío desde antes.»','«Que nadie me mire.»','«Lo acepto. Por hoy.»'],['«No rompí nada. Todavía.»','«Desde acá veo un vaso. Después.»','«Me porto bien hasta que me despierte.»','«¿Esta tela se deshilacha? A ver. Zzz.»']],
 DESP=['Acá hay corriente.','Me estás mirando mucho.','Este lugar ya tiene pelos de otro.','No me convence.','Acá da la luz en la cara.','Escuché una bolsa y me levanté.'];
-let w=0,mu=0,mira=-1,hab='',quieta=0;const nivel=()=>code[0]==='N'?+code.slice(1):0,est=x=>x?1:0;
+let w=0,mu=0,mira=-1,hab='',quieta=0,reg=0,trab=0;const nivel=()=>code[0]==='N'?+code.slice(1):0,est=x=>x?1:0;
 const estrellas=()=>{const m=w+hints;return m?m<3?2:1:3};
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.games)S={...S,...d,o:{...S.o,...d.o},niv:d.niv||{}}}catch{}};
 const save=()=>{S.games[code]={g:g.join(''),t,hints,done,w};const ks=Object.keys(S.games);if(ks.length>40)delete S.games[ks.find(x=>x!==code)];S.cur=code;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -195,8 +196,8 @@ const levelOf=c=>c[0]==='N'?'N':c[0]==='H'?(c<'H20261228'?'EFFMMDD':'MFFMMDE')[d
 const valid=c=>/^N([1-9]|[1-3]\d|40)$/.test(c)||/^[FMDE]\d{1,6}$/.test(c)||/^H\d{8}$/.test(c)&&dc(dayOf(c))===c&&c<=dc(new Date());
 const catsOf=()=>new Set(g.flatMap((v,i)=>v===2?[i]:[]));
 
-function start(c){code=c;lv=levelOf(c);if(lv==='N'){const m=MANTAS[+c.slice(1)-1];L={n:m.n,z:[...m.z].map(Number),r:m.r};L.sol=solve(L.n,L.z,1,L.r)[0].map((c,r)=>r*L.n+c);prep(L);mu=(c.slice(1)-1)/10|0}else L=make(lv,+c.slice(1));const N=L.n*L.n,s0=S.games[c],s=s0&&s0.g.length===N?s0:null;
-  g=s&&s.g.length===N?[...s.g].map(Number):Array(N).fill(0);t=s?.t||0;hints=s?.hints||0;done=!!s?.done;w=s?.w||0;mira=-1;hab='';quedo=quieta=0;if(t>0&&!done)window.retoma?.(...nom());run=t>0&&!done;H=[g.join('')];hi=0;cur=0;tip=null;
+function start(c){window.Vidas?.sinFinal?.();code=c;lv=levelOf(c);if(lv==='N'){const m=MANTAS[+c.slice(1)-1];L={n:m.n,z:[...m.z].map(Number),r:m.r};L.sol=solve(L.n,L.z,1,L.r)[0].map((c,r)=>r*L.n+c);prep(L);mu=(c.slice(1)-1)/10|0}else L=make(lv,+c.slice(1));const N=L.n*L.n,s0=S.games[c],s=s0&&s0.g.length===N?s0:null;
+  g=s&&s.g.length===N?[...s.g].map(Number):Array(N).fill(0);t=s?.t||0;hints=s?.hints||0;done=!!s?.done;w=s?.w||0;mira=-1;hab='';quedo=quieta=trab=0;reg=0;if(t>0&&!done)window.retoma?.(...nom());run=t>0&&!done;H=[g.join('')];hi=0;cur=0;tip=null;
   const B=$('board');B.style.gridTemplateColumns=`repeat(${L.n},minmax(0,1fr))`;B.innerHTML='';shown=[];
   cells=L.z.map((q,i)=>{const b=E('button'),n=L.n;b.className='c';b.dataset.i=i;b.tabIndex=i?-1:0;b.style.setProperty('--f',COL[q]);
     b.style.borderRightWidth=i%n<n-1&&L.z[i+1]!==q?'3px':0;b.style.borderBottomWidth=i<N-n&&L.z[i+n]!==q?'3px':0;B.append(b);return b});
@@ -221,7 +222,7 @@ function draw(){const cs=catsOf(),ex=abrir(L,cs),bad=clashes(cs),nv=nivel(),dz=n
     b.setAttribute('aria-label',`Fila ${(i/L.n|0)+1}, columna ${i%L.n+1}, tela ${FAB[L.z[i]]}: ${g[i]===2?(w?'gato en conflicto':'gato'):st?'tachada':'vacía'}`)});
   $('count').textContent=nv?'':`${cs.size}/${L.n} gatos`;if(nv){const e=done?S.niv[nv]:estrellas();$('clock').innerHTML=`<span class="est" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(x=>`<i class="${x<=e?'si':''}">★</i>`).join('')}</span>`}else $('clock').textContent=fmt(t);
   $('undo').hidden=$('redo').hidden=!!nv;document.querySelector('.tools').style.gridTemplateColumns=nv?'1fr 1fr':'';$('reset').textContent=nv?'Empezar de nuevo':'Limpiar';document.querySelector('.mano').hidden=done;document.querySelectorAll('.mano button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===S.h));$('sig').hidden=!(nv&&done);$('sig').textContent=nv<40?`Siguiente manta`:'Ver las mantas';
-  $('undo').disabled=done||hi<1;$('redo').disabled=done||hi>=H.length-1;$('hint').disabled=done;$('reset').disabled=!g.some(Boolean);
+  $('undo').disabled=done||hi<1;$('redo').disabled=done||hi>=H.length-1;$('hint').disabled=done;$('hint').textContent=reg===1&&!done?'Pista de regalo':'Pista';$('hint').classList.toggle('reg',reg===1&&!done);$('reset').disabled=!g.some(Boolean);
   $('label').textContent=nv?`${nv}. ${TIT[nv-1]}`:code[0]==='H'?`Del día ${+code.slice(7)}/${+code.slice(5,7)}, ${LV[lv].name.toLowerCase()}`:`${LV[lv].name}, ${code}`;
   document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(nv?'N':code[0]==='H'?(code===dc(new Date())?'H':''):'L')))}
 function say(h,p,bs=[]){$('mt').textContent=h;$('mp').textContent=p;$('mb').replaceChildren(...bs.map(([x,f,m])=>{const b=E('button');b.textContent=x;if(m)b.className='main';b.onclick=()=>f(b);return b}))}
@@ -231,27 +232,31 @@ function commit(){H=H.slice(0,hi+1);const s=g.join('');if(H[hi]!==s){H.push(s);h
 const di=x=>{hab=x;$('dice').textContent=x};
 // En las mantas numeradas se sabe al momento si el gato puede dormir ahí.
 function acuesta(i){const z=L.z[i];if(done||g[i]===2)return;const gu=guia();if(gu&&nivel()<3&&i!==gu.i){cells[gu.i].animate?.([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:320});return di('Esa todavía no se sabe. Tocá la que está marcada.')}if([...catsOf()].some(j=>L.att[j].has(i))){cells[i].animate?.([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'none'}],{duration:180});return di('Esa casilla ya quedó descartada por un gato que duerme.')}
-  empieza();tip=null;mira=-1;quedo=quieta=0;if(L.sol.includes(i)){set(i,2);const k=catsOf().size;[0,.16,.32].forEach(d=>window.Vidas?.tono(78,.13,d,62,'sawtooth',.05));window.Vidas?.tono(392*2**(k/7),.22,.05);window.Vidas?.vibra(20);hab=`${GATO[z]}: ${DUERME[z][(nivel()+k)%4]}`;commit();return}
+  empieza();tip=null;mira=-1;quedo=quieta=trab=0;if(L.sol.includes(i)){set(i,2);const k=catsOf().size;[0,.16,.32].forEach(d=>window.Vidas?.tono(78,.13,d,62,'sawtooth',.05));window.Vidas?.tono(392*2**(k/7),.22,.05);window.Vidas?.vibra(20);hab=`${GATO[z]}: ${DUERME[z][(nivel()+k)%4]}`;commit();return}
   w++;const pos=[...L.sol].find(j=>L.z[j]===z),m=L.r.find(q=>{const o=q[1]===z?q[2]:q[2]===z?q[1]:-1;if(q[1]!==z&&q[2]!==z)return 0;if(q[2]==null)return!cumple(q,i,0,L.n);const p=[...catsOf()].find(j=>L.z[j]===o);return p!=null&&!(q[1]===z?cumple(q,i,p,L.n):cumple(q,p,i,L.n))});
   shown[i]='';cells[i].innerHTML=cat(z,true);cells[i].classList.add('huye');window.Vidas?.maulla(GATO[z]);window.Vidas?.vibra(60);di(`${GATO[z]}: «${m?dicho(m).replace(GATO[z],'Yo')+'.':DESP[(w+i)%6]}»`.replace('Yo solo duerme','Yo solo duermo').replace('Yo no quiere','Yo no quiero').replace('Yo duerme','Yo duermo'));g[i]=1;save();setTimeout(()=>{shown[i]='';draw()},860);
   if(w===1)say('Se levantó',`${m?dicho(m)+'.':`Si ${GATO[z]} se acuesta ahí, algún otro se queda sin lugar.`} Esa casilla ya quedó tachada.`)}
-function after(){const cs=catsOf(),bad=clashes(cs);if(cs.size===L.n&&!bad.size&&!done&&nivel()){const n=nivel(),e=estrellas(),an=S.niv[n]||0;done=true;run=false;tip=null;S.niv[n]=Math.max(an,e);hab='';window.Vidas?.fiesta();window.Vidas?.premio(e===3?4:2,code+(e===3?'p':''));window.Vidas?.vibra([40,50,90]);if(n>30&&e===3)window.Vidas?.avance('niebla',code);draw();won();week();return save()}
+function after(){const cs=catsOf(),bad=clashes(cs);if(cs.size===L.n&&!bad.size&&!done&&nivel()){const n=nivel(),e=estrellas(),an=S.niv[n]||0;done=true;run=false;tip=null;S.niv[n]=Math.max(an,e);hab='';window.Vidas?.fiesta();window.Vidas?.premio(e===3?4:2,code+(e===3?'p':''));window.Vidas?.vibra([40,50,90]);if(n>30&&e===3)window.Vidas?.avance('niebla',code);recien=1;draw();won();week();return save()}
   if(cs.size===L.n&&!bad.size&&!done){done=true;run=false;tip=null;
     if(code[0]==='H'&&!S.hist[code])S.hist[code]=code===dc(new Date())?1:2;
-    if(!hints&&(!S.best[lv]||t<S.best[lv]))S.best[lv]=t;window.Vidas?.fiesta();window.Vidas?.premio({F:3,M:4,D:5,E:6}[lv],code);window.Vidas?.vibra([40,50,90]);if(!hints&&'DE'.includes(lv))window.Vidas?.avance('niebla',code);draw();won();week()}
+    if(!hints&&(!S.best[lv]||t<S.best[lv]))S.best[lv]=t;window.Vidas?.fiesta();window.Vidas?.premio({F:3,M:4,D:5,E:6}[lv],code);window.Vidas?.vibra([40,50,90]);if(!hints&&'DE'.includes(lv))window.Vidas?.avance('niebla',code);recien=1;draw();won();week()}
   else{draw();if(S.o.warn&&bad.size){const[a,b]=[...bad].flatMap(x=>[...bad].filter(y=>L.att[x].has(y)).map(y=>[x,y]))[0],n=L.n;
       window.Vidas?.tono(620,.4,0,330,'sawtooth',.05);window.Vidas?.vibra(60);say('¡Se despertaron!','Hay dos gatos '+((a/n|0)===(b/n|0)?'en la fila '+((a/n|0)+1):a%n===b%n?'en la columna '+(a%n+1):L.z[a]===L.z[b]?'en la tela '+FAB[L.z[a]]:'tocándose')+'.')}
     else if(!tip)intro()}
   save()}
-function won(){const me=code;if(nivel()){const e=estrellas(),T=['','Durmieron, con idas y vueltas','Casi en silencio','Siesta perfecta'][e];say(T,`${w?`${w} ${w>1?'gatos se levantaron':'gato se levantó'}. `:''}${hints?`${hints} ${hints>1?'pistas':'pista'}. `:''}${e===3?'Tres estrellas: nadie se despertó.':'Con cero despertares y sin pistas son tres estrellas.'} Tardaste ${fmt(t)}.${window.Vidas?.comparo(me,t)||''}`,[...(window.Vidas?[['Desafiar a alguien',b=>Vidas.desafiar(b,'siesta',me,t)]]:[]),['Jugarla otra vez',()=>$('reset').onclick()]]);return}say('Todos duermen',`Terminaste en ${fmt(t)}${hints?` con ${hints} ${hints>1?'pistas':'pista'}`:' y sin pistas'}. ${code[0]==='H'?'':`Pasale el código ${code} a alguien para que juegue la misma manta.`}${window.Vidas?.comparo(me,t)||''}`,[['Otra manta',()=>start(fresh(code[0]==='H'?'M':lv)),1],...(window.Vidas?[['Desafiar a alguien',b=>Vidas.desafiar(b,'siesta',me,t)]]:[]),['Copiar resultado',async b=>{const x=`Siesta de gatos ${me[0]==='H'?`del ${+me.slice(7)}/${+me.slice(5,7)}`:me} (${LV[lv].name.toLowerCase()}): ${fmt(t)}, ${hints?hints+(hints>1?' pistas':' pista'):'sin pistas'}`;try{await navigator.clipboard.writeText(x);b.textContent='Copiado'}catch{$('mp').textContent=x}}]])}
+// Al terminar, el cartel espera un momento para que se vea la manta con todos dormidos.
+let recien=0;function cartel(e,b){if(!recien||!window.Vidas)return;recien=0;Vidas.final({caja:$('quilt'),ms:1300,t:$('mt').textContent,e,p:$('mp').textContent,b})}
+function won(){const me=code;if(nivel()){const e=estrellas(),T=['','Durmieron, con idas y vueltas','Casi en silencio','Siesta perfecta'][e];say(T,`${w?`${w} ${w>1?'gatos se levantaron':'gato se levantó'}. `:''}${hints?`${hints} ${hints>1?'pistas':'pista'}. `:''}${e===3?'Tres estrellas: nadie se despertó.':'Con cero despertares y sin pistas son tres estrellas.'} Tardaste ${fmt(t)}.${window.Vidas?.comparo(me,t)||''}`,[...(window.Vidas?[['Desafiar a alguien',b=>Vidas.desafiar(b,'siesta',me,t)]]:[]),['Jugarla otra vez',()=>$('reset').onclick()]]);cartel(e,[[nivel()<40?'Siguiente manta':'Ver las mantas',()=>$('sig').onclick(),1],['Desafiar',b=>Vidas.desafiar(b,'siesta',me,t)],['Otra vez',()=>$('reset').onclick()]]);return}say('Todos duermen',`Terminaste en ${fmt(t)}${hints?` con ${hints} ${hints>1?'pistas':'pista'}`:' y sin pistas'}. ${code[0]==='H'?'':`Pasale el código ${code} a alguien para que juegue la misma manta.`}${window.Vidas?.comparo(me,t)||''}`,[['Otra manta',()=>start(fresh(code[0]==='H'?'M':lv)),1],...(window.Vidas?[['Desafiar a alguien',b=>Vidas.desafiar(b,'siesta',me,t)]]:[]),['Copiar resultado',async b=>{const x=`Siesta de gatos ${me[0]==='H'?`del ${+me.slice(7)}/${+me.slice(5,7)}`:me} (${LV[lv].name.toLowerCase()}): ${fmt(t)}, ${hints?hints+(hints>1?' pistas':' pista'):'sin pistas'}`;try{await navigator.clipboard.writeText(x);b.textContent='Copiado'}catch{$('mp').textContent=x}}]]);cartel(null,[['Otra manta',()=>start(fresh(code[0]==='H'?'M':lv)),1],['Desafiar',b=>Vidas.desafiar(b,'siesta',me,t)]])}
 const fresh=l=>l+(1000+Math.random()*9000|0);
 function clearTip(){if(tip){tip=null}}
 function set(i,v){g[i]=v}
 function tap(i){if(done)return;if(nivel()){if(g[i]===2)return;if(S.h===2)return acuesta(i);clearTip();set(i,g[i]===1?0:1);return commit()}clearTip();if(S.h===2){set(i,g[i]===2?0:2);return commit()}set(i,g[i]===1?0:1);return commit();const au=S.o.auto&&!g[i]&&!abrir(L,catsOf())[i];set(i,g[i]===2?0:g[i]===1||au?2:1);commit()}
 function put(i,v){if(done)return;if(nivel()){if(g[i]===2)return;if(v===2)return acuesta(i)}clearTip();set(i,g[i]===v?0:v);commit()}
 function go(d){if(done||!H[hi+d])return;hi+=d;g=[...H[hi]].map(Number);clearTip();after()}
+// Si alguien se traba (dos gatos levantados, o un minuto y medio sin acostar a ninguno), Tito regala una pista que no resta.
+function regalo(){trab++;if(reg||done||nivel()&&nivel()<4&&!w)return;if(w>1||trab>90){reg=1;draw();if(!tip)say('Tito te regala una pista','Vio que está difícil. Esta no te saca estrellas.',[['Usarla',()=>hint(),1]])}}
 function hint(){if(done)return;const cs=catsOf(),sol=new Set(L.sol),apply=(txt,f)=>[[txt,()=>{tip=null;f();if(!done)commit();if(innerWidth<=680)$('play').scrollIntoView({block:'start',behavior:'smooth'})},1]];
-  empieza();hints++;const wrong=[...cs].filter(i=>!sol.has(i)),wx=L.sol.filter(i=>g[i]===1);
+  empieza();if(reg===1)reg=2;else hints++;trab=0;const wrong=[...cs].filter(i=>!sol.has(i)),wx=L.sol.filter(i=>g[i]===1);
   if(wrong.length){tip={target:wrong.slice(0,1)};draw();say('Este gato no va acá','Con él en ese lugar, la manta no se puede completar.',apply('Sacarlo',()=>set(wrong[0],0)))}
   else if(wx.length){tip={target:[wx[0]]};draw();say('Tachaste de más','Esta casilla todavía puede tener un gato.',apply('Destachar',()=>set(wx[0],0)))}
   else{const can=abrir(L,cs).map((v,i)=>v&&g[i]!==1),s=step(L,can,cs);if(!s||!s.tier)return;
@@ -292,7 +297,7 @@ B.onfocusin=e=>{const i=e.target.dataset.i;if(i!=null)cur=+i};
 B.onkeydown=e=>{const n=L.n,r=cur/n|0,c=cur%n,m={ArrowUp:r&&-n,ArrowDown:r<n-1&&n,ArrowLeft:c&&-1,ArrowRight:c<n-1&&1};
   if(e.key in m){e.preventDefault();if(m[e.key])enfoca(cur+m[e.key])}else if(e.key===' '){e.preventDefault();put(cur,1)}else if(e.key==='Enter'){e.preventDefault();put(cur,2)}};
 addEventListener('keydown',e=>{if(e.target.matches('input')||e.altKey)return;const q=e.key.toLowerCase();if(q==='z'){e.preventDefault();go(e.shiftKey?1:-1)}else if(q==='y'){e.preventDefault();go(1)}else if(q==='p'&&!e.ctrlKey&&!e.metaKey)hint()});
-setInterval(()=>{if(nivel()===3&&!done&&!quedo&&!document.hidden&&!document.querySelector('dialog[open]')&&++quieta>11){quedo=1;draw()}if(run&&!done&&!document.hidden){t++;if(!nivel())$('clock').textContent=fmt(t);if(t%5===0)save()}},1000);
+setInterval(()=>{if(nivel()===3&&!done&&!quedo&&!document.hidden&&!document.querySelector('dialog[open]')&&++quieta>11){quedo=1;draw()}if(run&&!done&&!document.hidden){t++;regalo();if(!nivel())$('clock').textContent=fmt(t);if(t%5===0)save()}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&L)save()});
 const boot=d=>{load();if(d?.S)S=d.S;for(const x of['auto','pat','warn']){$('o-'+x).checked=S.o[x];$('o-'+x).onchange=e=>{S.o[x]=e.target.checked;skin();draw();save()}}
   const c=S.cur,R=window.Vidas?.reto;

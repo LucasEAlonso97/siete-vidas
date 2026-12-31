@@ -9,7 +9,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;background:conic-gradient(var(--tile) 25%,var(--bg) 0 50%,var(--tile) 0 75%,var(--bg) 0) 0 0/96px 96px}
-h1,h2,.L{font-family:"Luckiest Guy",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(25px,4.4vw,42px)}h2{font-size:23px}p{margin:0}
+h1,h2,.L{font-family:"Luckiest Guy",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(21px,6vw,42px)}h2{font-size:23px}p{margin:0}
 button{font:inherit;font-weight:700;color:inherit;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--panel);cursor:pointer}
 button:disabled{opacity:.45;cursor:default}button.main{background:var(--btn);color:var(--btnt)}
 :focus-visible{outline:3px solid #2f5bff;outline-offset:2px}[hidden]{display:none!important}
@@ -71,20 +71,20 @@ const COM=['leche','atun','croquetas','pollo'],DOOR=5;
 // col: Pelusa se cuela. luz: apagones. vec: gato del vecino. bol: el plato se vacía. mor: Mora cambia de idea. dos: Tito come dos veces. mud: los platos cambian de lugar. des: despertador. car: Carbón apurado. sue: Niebla se duerme en el plato. ola: llegan de a cuatro.
 const DIAS=[
 {p:2,n:8,gap:3.1,x:'',t:'Lunes tranquilo',d:'Cada gato pide algo. Arrastralo hasta su plato antes de que maúlle.',e:'Dos platos, dos filas. En informática le dicen «atender en paralelo». Vos, «desayuno».'},
-{p:3,n:23,gap:1.75,x:'',t:'Se sumó el atún',d:'Tres platos. Si un plato está ocupado, un gato más puede esperar al lado.',e:'El que espera al lado del plato está en cola. Primero en llegar, primero en comer.'},
-{p:3,n:24,gap:1.7,x:'col',t:'Pelusa se cuela',d:'Pelusa ya desayunó, pero igual se mete en los platos. Tocala para echarla.',e:'Eso fue una inyección de Pelusa. No figura en ningún manual.'},
-{p:3,n:25,gap:1.6,x:'luz',t:'Se cortó la luz',d:'Cada tanto se apaga todo y ves solo alrededor de tu dedo.',e:'Volvió la luz. Nadie preguntó por el gato que quedó arriba del horno.'},
-{p:3,n:27,gap:1.45,x:'vec',t:'El gato del vecino',d:'Hay un gato verde con bigote postizo. No vive acá. Tocalo para que se vaya, no lo sirvas.',e:'El vecino llamó. Dice que su gato volvió ofendido y con bigote.'},
-{p:3,n:27,gap:1.45,x:'bol',t:'Se acaba la bolsa',d:'Cada plato alcanza para tres. Cuando queda vacío, tocalo para llenarlo.',e:'Rellenar antes de que falte se llama «precarga». O tener una abuela.'},
-{p:3,n:28,gap:1.42,x:'mor',t:'Mora cambia de idea',d:'Mora pide una cosa y a los tres segundos pide otra. Mirá bien antes de soltarla.',e:'Mora quiere aclarar que siempre quiso lo último que pidió.'},
-{p:3,n:25,gap:1.6,x:'dos',t:'Tito come por dos',d:'Tito desayuna en dos partes. Cuando termina la primera, vuelve a la fila a pedir la segunda.',e:'Volver a la cola a buscar otro turno se llama «round robin». Tito le dice «planificar».'},
-{p:4,n:30,gap:1.32,x:'mud',t:'Ñoqui empuja los platos',d:'Cuatro platos, y Ñoqui los cambia de lugar. Guiate por el color, no por el lugar.',e:'Ñoqui dice que los platos se movieron solos. Hay testigos.'},
-{p:4,n:30,gap:1.3,x:'des',t:'El despertador',d:'Si suena el despertador, tocalo enseguida. Si lo dejás, cuenta como maullido.',e:'Eso es una interrupción: dejás todo, la atendés y seguís donde estabas.'},
-{p:4,n:31,gap:1.27,x:'car',t:'El remedio de Carbón',d:'Carbón toma un remedio con la comida y no puede esperar. Cuando llegue, va primero.',e:'Lo urgente pasa antes. Es una cola con prioridad, y Carbón ya está mejor.'},
-{p:4,n:31,gap:1.27,x:'sue',t:'Niebla se durmió en el plato',d:'Niebla come y se queda dormida ahí mismo. Tocala para despertarla.',e:'Un proceso que terminó y no suelta el lugar. Se los conoce como zombis. Niebla aprueba.'},
-{p:4,n:32,gap:1.22,x:'ola',t:'Llegan todos juntos',d:'Hoy vienen de a cuatro. Aprovechá el respiro entre tanda y tanda.',e:'A eso le dicen «pico de tráfico». Se sobrevive con platos libres.'},
-{p:4,n:29,gap:1.36,x:'luz col vec',t:'Tormenta',d:'Apagones, Pelusa colada y el del vecino, que vino a refugiarse.',e:'Dejó de llover. El del vecino pregunta qué hay de almuerzo.'},
-{p:4,n:26,gap:1.5,x:'col des car dos mud',t:'Las siete menos cinco',d:'Hoy pasa todo junto. Respirá hondo.',e:'La humana se despertó sola, descansada, y preguntó: «¿Ya comieron?». Los siete dijeron que no.'},
+{p:3,n:14,gap:2.6,x:'',t:'Se sumó el atún',d:'Tres platos. Si un plato está ocupado, un gato más puede esperar al lado.',e:'El que espera al lado del plato está en cola. Primero en llegar, primero en comer.'},
+{p:3,n:15,gap:2.55,x:'col',t:'Pelusa se cuela',d:'Pelusa ya desayunó, pero igual se mete en los platos. Tocala para echarla.',e:'Eso fue una inyección de Pelusa. No figura en ningún manual.'},
+{p:3,n:16,gap:2.5,x:'luz',t:'Se cortó la luz',d:'Cada tanto se apaga todo y ves solo alrededor de tu dedo.',e:'Volvió la luz. Nadie preguntó por el gato que quedó arriba del horno.'},
+{p:3,n:18,gap:2.3,x:'vec',t:'El gato del vecino',d:'Hay un gato verde con bigote postizo. No vive acá. Tocalo para que se vaya, no lo sirvas.',e:'El vecino llamó. Dice que su gato volvió ofendido y con bigote.'},
+{p:3,n:19,gap:2.2,x:'bol',t:'Se acaba la bolsa',d:'Cada plato alcanza para tres. Cuando queda vacío, tocalo para llenarlo.',e:'Rellenar antes de que falte se llama «precarga». O tener una abuela.'},
+{p:3,n:21,gap:2.05,x:'mor',t:'Mora cambia de idea',d:'Mora pide una cosa y a los tres segundos pide otra. Mirá bien antes de soltarla.',e:'Mora quiere aclarar que siempre quiso lo último que pidió.'},
+{p:3,n:20,gap:2.05,x:'dos',t:'Tito come por dos',d:'Tito desayuna en dos partes. Cuando termina la primera, vuelve a la fila a pedir la segunda.',e:'Volver a la cola a buscar otro turno se llama «round robin». Tito le dice «planificar».'},
+{p:4,n:24,gap:1.8,x:'mud',t:'Ñoqui empuja los platos',d:'Cuatro platos, y Ñoqui los cambia de lugar. Guiate por el color, no por el lugar.',e:'Ñoqui dice que los platos se movieron solos. Hay testigos.'},
+{p:4,n:24,gap:1.85,x:'des',t:'El despertador',d:'Si suena el despertador, tocalo enseguida. Si lo dejás, cuenta como maullido.',e:'Eso es una interrupción: dejás todo, la atendés y seguís donde estabas.'},
+{p:4,n:27,gap:1.6,x:'car',t:'El remedio de Carbón',d:'Carbón toma un remedio con la comida y no puede esperar. Cuando llegue, va primero.',e:'Lo urgente pasa antes. Es una cola con prioridad, y Carbón ya está mejor.'},
+{p:4,n:27,gap:1.65,x:'sue',t:'Niebla se durmió en el plato',d:'Niebla come y se queda dormida ahí mismo. Tocala para despertarla.',e:'Un proceso que terminó y no suelta el lugar. Se los conoce como zombis. Niebla aprueba.'},
+{p:4,n:28,gap:1.6,x:'ola',t:'Llegan todos juntos',d:'Hoy vienen de a cuatro. Aprovechá el respiro entre tanda y tanda.',e:'A eso le dicen «pico de tráfico». Se sobrevive con platos libres.'},
+{p:4,n:26,gap:1.8,x:'luz col vec',t:'Tormenta',d:'Apagones, Pelusa colada y el del vecino, que vino a refugiarse.',e:'Dejó de llover. El del vecino pregunta qué hay de almuerzo.'},
+{p:4,n:25,gap:1.85,x:'col des car dos mud',t:'Las siete menos cinco',d:'Hoy pasa todo junto. Respirá hondo.',e:'La humana se despertó sola, descansada, y preguntó: «¿Ya comieron?». Los siete dijeron que no.'},
 {p:4,n:9999,gap:2,x:'vec des car',t:'Sin fin',d:'Llegan cada vez más rápido y no paran. ¿Cuántos podés atender?',e:'Cuando llegan más rápido de lo que podés atender, no hay cola que aguante. Se llama saturación.'}];
 const tiene=(G,x)=>G.x.includes(x),baraja=(a,R)=>{for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function nuevo(m,R=Math.random){const D=DIAS[m];return{m,x:D.x.split(' '),t:0,next:.5,left:D.n,door:[],pl:COM.slice(0,D.p).map((f,i)=>({id:i,f,c:null,q:null,s:3,ll:0})),mia:0,combo:0,mejor:0,score:0,serv:0,id:1,end:0,bg:[],bf:[],luz:0,nl:6,al:0,na:8,nc:6,nm:8,ola:0}}
@@ -106,7 +106,9 @@ function echa(G,id){const i=G.door.findIndex(c=>c.id===id);if(i<0||G.door[i].k!=
 // Toque sobre un plato: echa a Pelusa, despierta a Niebla o lo llena.
 function toca(G,pid){const P=G.pl.find(p=>p.id===pid);if(!P)return[];if(P.c?.col){const c=P.c;P.c=P.q;P.q=null;G.score+=30;return[['fuera',c,P,30]]}if(P.c?.dur){const c=P.c;P.c=P.q;P.q=null;G.score+=30;return[['desp',c,P,30]]}if(P.s<=0&&!P.ll){P.ll=.7;return[['llena',null,P]]}return[]}
 const apaga=G=>{if(!G.al)return[];G.al=0;G.score+=40;return[['apaga',null,null,40]]};
-function step(G,dt,R=Math.random){const ev=[];if(G.end)return ev;const D=DIAS[G.m];G.t+=dt;
+// La mano de Tito: cada tanto atiende él a quien peor viene. Se ofrece después de perder dos veces.
+function ayudin(G,dt){if((G.nt=(G.nt??3)-dt)>0)return[];const c=G.door.filter(c=>c.k!=='vecino'&&c.pat/c.max<.6&&G.pl.some(p=>p.f===c.f&&!(p.c&&p.q)&&!p.ll&&p.s>0)).sort((a,b)=>a.pat-b.pat)[0];if(!c){G.nt=.4;return[]}G.nt=3.6;const k=G.combo,P=G.pl.find(p=>p.f===c.f),ev=sirve(G,c.id,P.id);G.combo=k;return[['tito',c,P],...ev.filter(e=>e[0]!=='bien')]}
+function step(G,dt,R=Math.random){const ev=[];if(G.end)return ev;const D=DIAS[G.m];G.t+=dt;if(G.mano)ev.push(...ayudin(G,dt));
   if(G.left>0&&(G.next-=dt)<=0){const c=llega(G,R);G.left--;const g=D.n>999?Math.max(.9,D.gap-G.t*.009):D.gap;if(tiene(G,'ola')){G.ola++;G.next=G.ola%4?.45:g*4-1.35}else G.next=g*(.75+R()*.5);
     if(G.door.length>=DOOR){if(c.k!=='vecino')maulla(G,ev,c)}else{G.door.push(c);ev.push(['entra',c])}}
   if(tiene(G,'luz')){if((G.nl-=dt)<=0){G.luz=G.luz?0:1;G.nl=G.luz?6.5:5;ev.push(['luz'])}}
@@ -170,10 +172,11 @@ const plato=P=>P&&$('ps').querySelector(`[data-p="${P.id}"]`);
 // ---------- lo que pasa ----------
 function pasa(ev){for(const[e,c,P,pt]of ev){
   if(e==='bien'){const k=Math.min(12,G.combo);tono(392*Math.pow(2,[0,2,4,5,7,9,11,12,14,16,17,19][k-1]/12),.13,0,undefined,'triangle',.08);racimo();pinta();flota('+'+pt,plato(P),G.combo>8?'#ffd23f':'#fff')}
+  else if(e==='tito'){tono(330,.09,0,440);pinta();flota('Tito: «Voy yo»',plato(P),'#ffd23f')}
   else if(e==='puaj'){tono(190,.2,0,120,'sawtooth',.05);V?.vibra(40);racimo();pinta();flota('¡Eso no!',plato(P),'#ff9d9d');const x=plato(P);x?.classList.add('puaj')}
   else if(e==='enga'){tono(300,.3,0,150);racimo();pinta();flota('¡Era el del vecino!',plato(P),'#ff9d9d')}
   else if(e==='lleno'){tono(230,.1);flota('Ocupado',plato(P))}
-  else if(e==='miau'){V?.maulla(c?.g||'mio');V?.vibra([60,40,60]);racimo();flota('¡MIAAAU!',$('ds'),'#ff6b81')}
+  else if(e==='miau'){V?.maulla(c?c.k:'mio');V?.vibra([60,40,60]);racimo();flota('¡MIAAAU!',$('ds'),'#ff6b81')}
   else if(e==='fuera'){tono(500,.14,0,900);flota('¡Fuera! +'+pt,P?plato(P):$('ds'))}
   else if(e==='desp'){tono(500,.1);flota('Eh, ¿qué? +'+pt,plato(P))}
   else if(e==='apaga'){tono(880,.08);flota('¡Uf! +'+pt)}
@@ -187,14 +190,15 @@ function pasa(ev){for(const[e,c,P,pt]of ev){
   if(G.end&&vivo())return fin();
   for(const[e,c,P]of ev){if(e==='cuela')guiar('cuela',`[data-p="${P.id}"]`);else if(e==='entra'&&c.k==='vecino')guiar('vecino',`[data-id="${c.id}"]`);else if(e==='entra'&&c.rem)guiar('carbon',`[data-id="${c.id}"]`);else if(e==='entra'&&G.x.includes('ola')&&G.ola===4)guiar('ola','#ds');else if(e==='suena')guiar('suena','#rel');else if(e==='duerme')guiar('duerme',`[data-p="${P.id}"]`);else if(e==='comio'&&P.s<=0)guiar('vacio',`[data-p="${P.id}"]`);else if(e==='luz'&&G.luz)guiar('luz','#ds');else if(e==='cambia')guiar('cambia',`[data-id="${c.id}"]`);else if(e==='vuelve')guiar('vuelve',`[data-id="${c.id}"]`);else if(e==='muda')guiar('muda','#ps')}}
 function tarj(h,p,s,b,e){$('oh').textContent=h;$('op').textContent=p;$('os').innerHTML='';$('os').textContent=s;$('os').hidden=!s;$('oe').hidden=e==null;if(e!=null)$('oe').innerHTML=[1,2,3].map(i=>`<i class="${i<=e?'si':''}">★</i>`).join('');$('ob').replaceChildren(...b.map(([t,f,m])=>{const x=document.createElement('button');x.textContent=t;x.className=m?'main':'';x.onclick=f;return x}));$('ov').hidden=false}
-function abre(k){gu=null;$('gu').hidden=true;n=k;G=nuevo(n-1);S.cur=n;save();modo='menu';sel=0;dr=null;$('ghost')?.remove();VIS.clear(),AVI.clear(),LUG=[];racimo();const D=DIAS[n-1];tarj(n<16?`${n}. ${D.t}`:D.t,D.d,S.best[n]?`Tu mejor puntaje: ${S.best[n].toLocaleString('es-AR')}.`:'',[['Abrir la cocina',va,1]]);pinta();lista()}
-function va(){if(modo==='menu'||modo==='fin'){if(modo==='fin'){G=nuevo(n-1);VIS.clear(),AVI.clear(),LUG=[];racimo()}window.partida?.(n<16?'M'+n:'SF',n<16?'Mañana '+n:'Sin fin');if(n===16)V?.sesion();tono(523,.1);tono(784,.16,.1)}modo='play';ult=performance.now();$('ov').hidden=true;pinta();arriba()}
+function abre(k){gu=null;$('gu').hidden=true;n=k;G=nuevo(n-1);S.cur=n;save();modo='menu';sel=0;dr=null;$('ghost')?.remove();VIS.clear(),AVI.clear(),LUG=[];racimo();const D=DIAS[n-1];tarj(n<16?`${n}. ${D.t}`:D.t,D.d,S.best[n]?`Tu mejor puntaje: ${S.best[n].toLocaleString('es-AR')}.`:'',[['Abrir la cocina',va,1],...(mal[n]>1&&n<16?[['Que ayude Tito',()=>va(1)]]:[])]);pinta();lista()}
+let mal={};
+function va(mano){mano=mano===1;if(modo==='menu'||modo==='fin'){if(modo==='fin'){G=nuevo(n-1);VIS.clear(),AVI.clear(),LUG=[];racimo()}G.mano=mano;window.partida?.(n<16?'M'+n:'SF',n<16?'Mañana '+n:'Sin fin');if(n===16)V?.sesion();tono(523,.1);tono(784,.16,.1)}modo='play';ult=performance.now();$('ov').hidden=true;pinta();arriba()}
 function pausa(){if(gu)return;if(modo==='play'){modo='pausa';sel=0;tarj('Cocina en pausa','Los gatos también están quietos. Es raro, aprovechalo.','',[['Seguir',va,1],['Empezar de nuevo',()=>abre(n)]])}else if(modo==='pausa')va();pinta()}
-function fin(){modo='fin';sel=0;dr=null;$('ghost')?.remove();const D=DIAS[n-1],sf=n===16,win=G.end===1,e=win?3-G.mia:0,rec=G.score>(S.best[n]||0);if(rec)S.best[n]=G.score;if(win)S.niv[n]=Math.max(S.niv[n]||0,e);save();
+function fin(){modo='fin';sel=0;dr=null;$('ghost')?.remove();const D=DIAS[n-1],sf=n===16,win=G.end===1,e=win?Math.min(G.mano?2:3,3-G.mia):0,rec=!G.mano&&G.score>(S.best[n]||0);if(win)mal[n]=0;else if(!sf)mal[n]=(mal[n]||0)+1;const pide=!win&&!sf&&mal[n]>1;if(rec)S.best[n]=G.score;if(win)S.niv[n]=Math.max(S.niv[n]||0,e);save();
   if(win){V?.fiesta();V?.premio(3+(n/5|0),'M'+n);if(n===10)V?.avance('carbon','tanda5')}else{tono(220,.8,0,110,'sawtooth');if(sf&&G.serv>9)V?.premio(Math.min(8,G.serv/10|0));else V?.pierde()}
   if(sf&&rec)setTimeout(()=>modo==='fin'&&V?.record(G.score),900);
   const st=`${G.score.toLocaleString('es-AR')} puntos, ${G.serv} ${G.serv===1?'desayuno':'desayunos'} y ${G.mejor} ${G.mejor===1?'acierto':'aciertos'} al hilo.${rec&&S.best[n]?' Es tu mejor marca.':''}`;
-  tarj(win?['','Por poco','Casi en silencio','Mañana perfecta'][e]:sf?'Se despertó la humana':'¡Se despertó!',win||sf?D.e:'Fueron tres maullidos. Atendé primero a los que tienen la barra roja.',st,[win?[n<15?'Mañana siguiente':'Modo sin fin',()=>{abre(n+1);arriba()},1]:['Otra vez',va,1],...(win?[['Repetir',va]]:[]),...(V&&G.serv?[['Compartir',()=>V.tarjeta({gato:'carbon',grande:G.score.toLocaleString('es-AR'),linea:'puntos en Las siete de la mañana',p:G.score,nota:sf?'Modo sin fin':`${n}. ${D.t}`,texto:`Serví ${G.serv} desayunos a las siete de la mañana. ¿Aguantás más?`})]]:[])],win?e:null);pinta();lista()}
+  tarj(win?['','Por poco','Casi en silencio','Mañana perfecta'][e]:sf?'Se despertó la humana':'¡Se despertó!',win||sf?D.e+(G.mano&&win?' Con la mano de Tito son dos estrellas como mucho.':''):pide?'Fueron tres maullidos. Tito dice que si querés te da una mano: atiende él a los que ya no aguantan más.':'Fueron tres maullidos. Atendé primero a los que tienen la barra roja.',st,[win?[n<15?'Mañana siguiente':'Modo sin fin',()=>{abre(n+1);arriba()},1]:pide?['Que ayude Tito',()=>va(1),1]:['Otra vez',va,1],...(pide?[['Sin ayuda',va]]:[]),...(win?[['Repetir',va]]:[]),...(V&&G.serv?[['Compartir',()=>V.tarjeta({gato:'carbon',grande:G.score.toLocaleString('es-AR'),linea:'puntos en Las siete de la mañana',p:G.score,nota:sf?'Modo sin fin':`${n}. ${D.t}`,texto:`Serví ${G.serv} desayunos a las siete de la mañana. ¿Aguantás más?`})]]:[])],win?e:null);pinta();lista()}
 const arriba=()=>{const r=$('play').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight){const t=$('top');t.scrollIntoView({block:'start',behavior:'smooth'})}};
 
 // ---------- manos: arrastrar, o tocar gato y plato ----------
