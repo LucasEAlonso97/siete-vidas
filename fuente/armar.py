@@ -29,7 +29,7 @@ for f in('icono.svg','manifest.webmanifest','comun.js','ayuda.js','gatos.js','im
 for k,t,d in(('casa','La casa de los gatos','Juntá sobrecitos jugando y armales la casa a los siete gatos.'),('mi-gato','Tu gato','Dibujá a tu gato con sus colores y su nombre, y se muda con los siete.')):
     s=fuentes(open(f'{R}/sitio/{k}.html').read()).replace('</title>','</title>\n<meta name="description" content="'+d+'">\n'+CAB+'\n'+og(t,d,f'/{k}/'),1).replace('</head><body>','</head><body>'+NAV+'<script src="/contador.js"></script><script src="/comun.js"></script><script src="/gatos.js"></script>'+('<script src="/imanes.js"></script>' if k=='casa' else ''),1)
     os.makedirs(D+'/'+k);open(f'{D}/{k}/index.html','w').write(s)
-shutil.copytree(R+'/sitio/api',D+'/api');os.makedirs(D+'/audio');shutil.copy(R+'/sitio/audio/siesta-en-fa.mp3',D+'/audio/');shutil.copy(R+'/sitio/vercel.json',D+'/vercel.json');os.makedirs(D+'/panel');shutil.copy(R+'/sitio/panel.html',D+'/panel/index.html')
+shutil.copytree(R+'/sitio/api',D+'/api');os.makedirs(D+'/audio');[shutil.copy(m,D+'/audio/') for m in glob.glob(R+'/sitio/audio/*.mp3')];shutil.copy(R+'/sitio/vercel.json',D+'/vercel.json');os.makedirs(D+'/panel');shutil.copy(R+'/sitio/panel.html',D+'/panel/index.html')
 # Marca de que el juego llegó hasta el final de su código. Si no aparece, contador.js avisa y ofrece reintentar.
 for f in glob.glob(D+'/**/index.html',recursive=True):
     s=open(f).read();k=os.path.basename(os.path.dirname(f))
